@@ -17,7 +17,7 @@ import { executeEnemyTurn } from './game/ai/executeEnemyTurn.ts';
 import type { CommandContext } from './game/commands/CommandContext.ts';
 import { activateReward, rewardTargetCandidates } from './game/commands/rewardCommand.ts';
 import type { RewardRejection } from './game/commands/rewardCommand.ts';
-import { buildStructure, sellStructure } from './game/commands/structureCommands.ts';
+import { buildStructure, sellRefund, sellStructure } from './game/commands/structureCommands.ts';
 import { idleFactories, liveFactories, trainUnit as trainUnitCommand } from './game/commands/trainCommand.ts';
 import { placeDiagnosticStructure } from './dev/diagnosticStructures.ts';
 import { NEXUS_HEALTH } from './game/definitions/structures.ts';
@@ -69,6 +69,8 @@ import { countEntities, createEntityCensus } from './dev/entityCensus.ts';
 import { MetricRing } from './dev/MetricRing.ts';
 import { checkVisualConsistency, describeInconsistencies, isConsistent } from './dev/visualConsistency.ts';
 import type { ConsistencyReport } from './dev/visualConsistency.ts';
+
+const STRUCTURE_GONE_MESSAGE = 'La estructura ya no existe';
 
 interface AudioWindow extends Window {
     webkitAudioContext?: typeof AudioContext;
@@ -654,10 +656,23 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         dispatchInteraction({ type: 'reset' });
     }
 
+    /** A structure chosen for sale can fall before the player confirms: go back to selling and say so. */
+    function dropVanishedSaleTarget(): void {
+        const mode = interaction;
+        if (mode.kind !== 'confirmingSale') return;
+        const world = battleSimulation?.world;
+        const health = world?.getComponent(mode.entity, ECS_COMPONENTS.health);
+        const building = world?.getComponent(mode.entity, ECS_COMPONENTS.building);
+        if (building !== undefined && health !== undefined && health.current > 0) return;
+        dispatchInteraction({ type: 'targetGone' });
+        showToast(STRUCTURE_GONE_MESSAGE);
+    }
+
     /** One presenter update per playing frame; the UI port draws the shared view. */
     function renderHud(): void {
         const input = hudInput;
         if (!input) return;
+        dropVanishedSaleTarget();
         input.nowMs = gameplayClockMs;
         input.mode = interaction;
         const view = hudPresenter.update(input);
@@ -713,6 +728,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         interaction = next;
         if (next.kind === 'placing') placementGhost?.show(next.structure);
         else placementGhost?.hide();
+        battlefieldView.highlight(next.kind === 'confirmingSale' ? next.entity : null);
         ui.setPlacementActive(next.kind === 'placing');
         ui.setDemolishMode(next.kind === 'selling' || next.kind === 'confirmingSale');
     }
@@ -726,8 +742,25 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         dispatchInteraction({ type: 'cancel' });
     }
 
-    /** Selling still happens in one step; the confirmation arrives with the two-step sale. */
-    function confirmSale() {}
+    /** The second step of a sale: the bar's VENDER button. A structure that fell meanwhile sells nothing. */
+    function confirmSale() {
+        const mode = interaction;
+        if (mode.kind !== 'confirmingSale') return;
+        const simulation = battleSimulation;
+        if (!simulation) return;
+        const sale = sellStructure(commandContext(simulation), ECS_FACTIONS.player, mode.entity);
+        if (!sale.accepted) {
+            dispatchInteraction({ type: 'targetGone' });
+            showToast(STRUCTURE_GONE_MESSAGE);
+            return;
+        }
+        syncGoldMirrors();
+        SFX.playBuild();
+        battlefieldView.removedWithoutEffects(mode.entity, 'sold');
+        dispatchInteraction({ type: 'saleConfirmed' });
+        showToast(`${structurePresentation(sale.kind).fullName} vendida · +${sale.refund} de oro`);
+        hudPresenter.invalidateRewards();
+    }
 
     function selectBuildingToPlace(type: BuildingType) {
         if (!placementGhost) return;
@@ -810,23 +843,15 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         const committedPosition = getPlacementPosition();
         updatePlacementGhost();
 
-        // Demolish Click
-        if (interaction.kind === 'selling') {
+        // Selling, step one: choose the structure; VENDER in the bar completes it.
+        if (interaction.kind === 'selling' || interaction.kind === 'confirmingSale') {
             raycaster.setFromCamera(mouse, camera);
             const entity = battlefieldView.pickOwnStructure(raycaster, ECS_FACTIONS.player);
             if (entity !== undefined) {
-                const simulation = battleSimulation;
-                if (!simulation) return;
-                const sale = sellStructure(commandContext(simulation), ECS_FACTIONS.player, entity);
-                // Only non-Nexus structures are hit-tested above, so a rejection only happens outside play.
-                if (!sale.accepted) return;
-                syncGoldMirrors();
-
-                SFX.playBuild();
-                battlefieldView.removedWithoutEffects(entity, 'sold');
-
-                showToast(`🗑️ Estructura vendida. Recuperas +${sale.refund} Oro.`);
-                hudPresenter.invalidateRewards();
+                const kind = battleSimulation?.world.getComponent(entity, ECS_COMPONENTS.building)?.kind;
+                // The Nexus is never hit-tested, but the type still has to be narrowed.
+                if (kind === undefined || kind === 'hq') return;
+                dispatchInteraction({ type: 'pickStructure', entity, structure: kind, refund: sellRefund(kind) });
                 return;
             }
         }

@@ -83,6 +83,11 @@ const FACTION_ORDER = [FACTIONS.player, FACTIONS.enemy] as const;
 const PLAYER_COLOR = 0x00f0ff;
 const ENEMY_COLOR = 0xff3344;
 const SHIELD_COLORS: Readonly<Record<Faction, number>> = { player: 0x22d3ee, enemy: 0xfb7185 };
+const HIGHLIGHT_COLOR = 0x67e8f9;
+const HIGHLIGHT_INNER_RADIUS = 2.5;
+const HIGHLIGHT_OUTER_RADIUS = 3.1;
+/** Just above the ground so the ring never z-fights with it. */
+const HIGHLIGHT_HEIGHT = 0.06;
 
 /**
  * Owns the visual of every building and soldier, indexed by its ECS entity. It reads the
@@ -106,6 +111,9 @@ export class BattlefieldView {
   /** Entities that are deliberately invisible (C5); the dev consistency check skips them. */
   readonly #exempt = new Set<Entity>();
   #counts = { built: 0, produced: 0, unitDied: 0, structureDestroyed: 0, sold: 0, discarded: 0, clears: 0 };
+  /** The one selection ring; its geometry and material live as long as the view. It is in the scene only while shown. */
+  readonly #highlightRing: THREE.Mesh;
+  #highlighted: Entity | undefined;
 
   constructor(options: BattlefieldViewOptions) {
     this.#scene = options.scene;
@@ -113,6 +121,26 @@ export class BattlefieldView {
     this.#effects = options.effects;
     this.#healthBarsVisible = options.healthBarsVisible;
     this.#remains = new BattlefieldRemains(options.scene, options.effects);
+    this.#highlightRing = new THREE.Mesh(
+      new THREE.RingGeometry(HIGHLIGHT_INNER_RADIUS, HIGHLIGHT_OUTER_RADIUS, 40),
+      new THREE.MeshBasicMaterial({ color: HIGHLIGHT_COLOR, side: THREE.DoubleSide, depthWrite: false })
+    );
+    this.#highlightRing.rotation.x = -Math.PI / 2;
+  }
+
+  /**
+   * Rings one structure (the one chosen for sale) or, with null, removes the ring. The ring follows
+   * the structure in syncStructures and goes away with it; nothing is created per call.
+   */
+  highlight(entity: Entity | null): void {
+    const visual = entity === null ? undefined : this.#visuals.get(entity);
+    if (entity === null || !visual || visual.kind !== 'structure') {
+      this.#hideHighlight();
+      return;
+    }
+    this.#highlighted = entity;
+    this.#placeHighlight(visual.group.position);
+    if (this.#highlightRing.parent !== this.#scene) this.#scene.add(this.#highlightRing);
   }
 
   attach(world: WorldReader): void {
@@ -261,6 +289,10 @@ export class BattlefieldView {
   syncStructures(camera: THREE.Camera): void {
     const world = this.#world;
     if (!world) return;
+    if (this.#highlighted !== undefined) {
+      const position = world.getComponent(this.#highlighted, COMPONENTS.transform);
+      if (position) this.#placeHighlight(position);
+    }
     for (const faction of FACTION_ORDER) {
       for (const structure of this.#structures[faction]) {
         const health = world.getComponent(structure.entity, COMPONENTS.health);
@@ -349,8 +381,18 @@ export class BattlefieldView {
     }
     this.#soldiers.clear();
     this.#remains.clear();
+    this.#hideHighlight();
     this.#world = undefined;
     this.#counts.clears++;
+  }
+
+  #placeHighlight(position: Readonly<Position>): void {
+    this.#highlightRing.position.set(position.x, position.y + HIGHLIGHT_HEIGHT, position.z);
+  }
+
+  #hideHighlight(): void {
+    this.#highlighted = undefined;
+    this.#scene.remove(this.#highlightRing);
   }
 
   #attachedWorld(): WorldReader {
@@ -399,6 +441,7 @@ export class BattlefieldView {
 
   /** Takes one visual out of the registry, the scene and its lists, disposing what it owns. */
   #remove(visual: EntityVisual): void {
+    if (this.#highlighted === visual.entity) this.#hideHighlight();
     this.#visuals.delete(visual.entity);
     if (visual.kind === 'rifleman') {
       this.#soldiers.remove(visual.entity);

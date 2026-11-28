@@ -865,3 +865,85 @@ test('exemptions: declared without a visual, checked, and emptied by clear', () 
   h.view.clear();
   assert.equal(h.view.exemptions().size, 0);
 });
+
+function highlightRings(scene: THREE.Scene): THREE.Mesh[] {
+  return scene.children.filter(
+    (child): child is THREE.Mesh =>
+      child instanceof THREE.Mesh
+      && child.geometry instanceof THREE.RingGeometry
+      && child.geometry.parameters.innerRadius === 2.5
+      && child.geometry.parameters.outerRadius === 3.1
+  );
+}
+
+test('highlight places one ring under the entity and hides it with null', () => {
+  const h = setup();
+  const barracks = build(h, 'player', 'barracks', at(10, 30));
+  const other = build(h, 'player', 'generator', at(-10, 30));
+
+  assert.equal(highlightRings(h.match.scene).length, 0);
+  h.view.highlight(barracks);
+  const [ring] = highlightRings(h.match.scene);
+  assert.equal(highlightRings(h.match.scene).length, 1);
+  assert.equal(ring.position.x, 10);
+  assert.equal(ring.position.z, 30);
+  assert.ok(ring.position.y > 0);
+
+  h.view.highlight(other);
+  assert.equal(highlightRings(h.match.scene).length, 1);
+  assert.equal(highlightRings(h.match.scene)[0].position.x, -10);
+
+  h.view.highlight(null);
+  assert.equal(highlightRings(h.match.scene).length, 0);
+  assertConsistent(h);
+});
+
+test('highlight ignores unknown entities and Nexus-free scenes stay clean', () => {
+  const h = setup();
+  h.view.highlight(9999);
+  assert.equal(highlightRings(h.match.scene).length, 0);
+});
+
+test('the ring follows the structure in syncStructures', () => {
+  const h = setup();
+  const barracks = build(h, 'player', 'barracks', at(10, 30));
+  h.view.highlight(barracks);
+  const transform = h.world.getComponent(barracks, COMPONENTS.transform);
+  assert.ok(transform);
+  transform.x = 14;
+  transform.z = 33;
+  h.view.syncStructures(h.match.camera);
+  const [ring] = highlightRings(h.match.scene);
+  assert.equal(ring.position.x, 14);
+  assert.equal(ring.position.z, 33);
+});
+
+test('the ring hides when the highlighted entity is removed or on clear', () => {
+  const h = setup();
+  const barracks = build(h, 'player', 'barracks', at(10, 30));
+  h.view.highlight(barracks);
+  h.view.removedWithoutEffects(barracks, 'sold');
+  assert.equal(highlightRings(h.match.scene).length, 0);
+
+  const generator = build(h, 'player', 'generator', at(-10, 30));
+  h.view.highlight(generator);
+  assert.equal(highlightRings(h.match.scene).length, 1);
+  h.view.clear();
+  assert.equal(highlightRings(h.match.scene).length, 0);
+});
+
+test('highlighting twice creates no new geometry or material', () => {
+  const h = setup();
+  const barracks = build(h, 'player', 'barracks', at(10, 30));
+  const generator = build(h, 'player', 'generator', at(-10, 30));
+  h.view.highlight(barracks);
+  const [ring] = highlightRings(h.match.scene);
+  const { geometry, material } = ring;
+  h.view.highlight(generator);
+  h.view.highlight(null);
+  h.view.highlight(barracks);
+  const [again] = highlightRings(h.match.scene);
+  assert.equal(again, ring);
+  assert.equal(again.geometry, geometry);
+  assert.equal(again.material, material);
+});
