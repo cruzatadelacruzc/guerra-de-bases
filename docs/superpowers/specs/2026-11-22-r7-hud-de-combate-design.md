@@ -425,3 +425,80 @@ No cambian reglas, costes, reembolso, tiempos, cooldowns, IA ni balance.
 - Dibujo exacto de los iconos nuevos (tanque, generador, torreta, vender, categorías), en el estilo de trazo de `uiIcons.ts`.
 - Valores exactos de color, radio y duración de animaciones, dentro de los tokens de §6.6.
 - Nombres exactos de tipos y métodos, respetando las responsabilidades de §6.
+
+## 15. Informe de entrega (2026-11-28)
+
+**Estado:** las Tareas 1 a 10 del plan están hechas y en `main`. Commits de `0a4641e` a `925f340`: 18. Cambio neto en `web/` (sin `docs/` ni `graphify-out/`): 46 archivos, +3.870 −1.833. `npm test`: **535 pruebas, 0 fallos**; `npm run typecheck` y `npm run build` sin errores.
+
+### 15.1 Qué cambió respecto al diseño aprobado
+
+Cambios pedidos por el usuario al probar el HUD; ninguno toca la simulación salvo el de colocación.
+
+| # | Diseño aprobado | Entregado | Motivo |
+|---|---|---|---|
+| 1 | Cada grupo muestra siempre su icono de categoría (decisión 2, §5.3) | Con todo desplegado no hay iconos de categoría: franja de color en las casillas (Construir cian, Ejército verde, Vender gris), raya vertical entre grupos y `role="group"` con nombre. Con un grupo plegado, el grupo abierto muestra solo sus casillas y el plegado solo su icono, con el color de su grupo | El icono repetía lo que ya mostraban las casillas. El color no es la única señal |
+| 2 | Barra alineada a la derecha en horizontal (§5.8) | Centrada, con la columna de recompensas a la derecha (`--hud-rewards-width` reserva su espacio a ambos lados) | Pedido del usuario |
+| 3 | Casilla sin oro: coste en naranja | Además borde, fondo y texto grises, sin `opacity`; sigue respondiendo al toque con «Faltan N de oro para …» (`aria-disabled`) | Se confundía con una casilla disponible |
+| 4 | Reorganizar la barra sin animación | Los controles se deslizan a su sitio (FLIP, 220 ms) y la línea de modo sube; ambos respetan `prefers-reduced-motion` | Pedido del usuario |
+| 5 | Línea de modo a todo el ancho: «Colocando Generador · toca tu zona» | Ancho del contenido, centrada: «Toca un lugar libre» (el nombre sigue en `aria-label`); Vender: «Toca una estructura tuya» | Ganar campo visible |
+| 6 | Pastilla de recompensa «faltan N» | «−N» con la moneda; desde 1000, «−1,3k». Mide 42-47 px en un botón de 52 | El número se salía del contenedor |
+| 7 | Fila de acciones con scroll | Desplazamiento suave, sin barra, con `touch-action: pan-x` y `overscroll-behavior-x: contain` | Pedido del usuario |
+| 8 | Aviso en la posición heredada del cajón (horizontal, a 43 % del alto) | Centrado bajo la franja superior y por encima de las recompensas | En horizontal quedaba medio tapado por las recompensas: el aviso «Ubicación ocupada» no se veía |
+| 9 | Fantasma sin indicación de validez | El fantasma lleva un cuadrado del suelo que ocupará: cian si cabe, rojo si no | Se veía hueco y no se podía construir |
+| 10 | Distancia mínima entre estructuras fija de 3,8 (§R4) | **Regla de juego tocada a petición del usuario:** las estructuras se rechazan solo si sus huellas, más 0,3, se solapan (`STRUCTURE_HALF_EXTENT`: generador 1,3, barraca 1,8, torreta 1,6). Dos generadores caben a 3 unidades | La regla dejaba más de una unidad de hueco libre entre dos generadores |
+
+**El Nexo conserva su alcance de siempre** (3,8 desde su centro para un generador; `hq: 2.2` en `STRUCTURE_HALF_EXTENT`). Su malla mide 8,8, y darle su huella real cambia lo que construye la IA enemiga alrededor de su Nexo: fallan las tres pruebas que fijan sus resultados (`current executor reproduces its pinned results`, easy, normal y hard). Queda como decisión de balance aparte.
+
+### 15.2 Paso 1: recorrido en el navegador (móvil emulado 390×844 táctil; después 844×390)
+
+`npm run dev` con `NODE_ENV=development` y `?diagnostics=1&overlay=0`, Chrome 155 del sistema. Resultado: **0 errores de página** (`playwright-cli console`: 0 errores, 0 avisos de la aplicación) y ningún `unhandledrejection`.
+
+| # | Resultado observado |
+|---|---|
+| 1 | Franja de 44 px; Construir abierto, solo el icono de Ejército plegado; tres recompensas en `missing-points` |
+| 2 | Generador en `(10, 30)`: oro 226 → 148 (−100 y unos +22 de ingreso); aviso «Generador construido» |
+| 3 | Dos barracas construidas; al abrir Ejército, chip «Barracas 2/2 libres» |
+| 4 | Doble toque con **una** barraca: la primera orden se acepta (insignia 1, «Barracas 0/1 libres») y la segunda se rechaza con «Todas las Barracas están produciendo.»; la cámara se mueve 0,3 px. No se repitió con dos barracas libres dentro del plazo del doble toque |
+| 5 | Oro 71 y Torreta (125): aviso «Faltan 57 de oro para Torreta láser», casilla `is-unaffordable` y `aria-disabled="true"`, sin comando |
+| 6 | Vender → barraca: «Barraca · +105 de oro»; `setHealth(·, 0)`: vuelve a «Toca una estructura tuya», aviso «La estructura ya no existe», el oro solo sube por el ingreso |
+| 7 | Torreta elegida → 844×390 → 390×844: el modo se conserva y ningún control queda fuera del viewport ni hay scroll horizontal |
+| 8 | Esc cancela el modo; pausa con modo elegido muestra el menú y, al reanudar, conserva el modo. **El botón «atrás» de Android no se puede emular en el navegador:** su lógica la cubren las pruebas de `InteractionMode` |
+| 9 | `setNexusHealth('player', 300)`: un aviso «NEXO 25 %»; tras «Reiniciar batalla»: sin modo, Construir abierto, 100 % y el aviso vuelve a salir |
+| 10 | `prepareRewardScenario('ready')` y artillería: «Bombardeo de artillería activado…»; estados `active`, `cooldown`, `cooldown` |
+| 11 | Arrastre desde 10 px sobre la barra: la cámara se mueve de (270, 428) a (343, 177) píxeles; no se construye ni se vende nada (el oro solo sube por ingreso) |
+| 12 | Tras el arrastre, AUTO queda con `aria-pressed="false"`; al tocarlo vuelve a `true` |
+
+### 15.3 Paso 2: medidas automáticas
+
+`hud-fixture.html?items=11&gold=500`, en reposo y con la confirmación de venta (el modo más ancho), en los cinco tamaños. En **todos**: 0 controles fuera del viewport, 0 por debajo de 44 px, separación mínima 8 px (0 pares por debajo), 0 textos por debajo de 11 px, **0 contrastes por debajo de 4,5:1** y sin scroll horizontal.
+
+| Viewport | Controles medidos (reposo / venta) |
+|---|---|
+| 360×740 | 9 / 7 |
+| 390×844 | 10 / 7 |
+| 844×390 | 13 / 7 |
+| 820×1180 | 17 / 7 |
+| 1280×720 | 17 / 7 |
+
+En 390×844 con 11 acciones, las casillas fuera de la fila visible se cuentan como recortadas por el scroll, no como desbordadas.
+
+### 15.4 Paso 3: rendimiento
+
+Ver `docs/performance/2026-11-14-referencia-rendimiento.md` §8.7. En resumen: combate de 30 s, dos ejecuciones por perfil, dentro o por debajo del rango de R6 en fotograma, CPU, `gameplayOtherMs` y draw calls, y sin crecimiento de geometrías. Durante 10 s de combate con un `MutationObserver` sobre `#game-hud` se añadieron **11 elementos** (8 al construir la barra al empezar y 3 al crear los botones de recompensa) y ninguno después; el resto son textos que cambian con el valor (oro, insignias, costes).
+
+### 15.5 Paso 4: crítica de Impeccable
+
+**No se ejecutó la crítica completa.** El flujo exige dos sub-agentes aislados (evaluación de diseño y detector) y esa herramienta no está disponible aquí. Se aplicó su guía en una sola pasada, sin puntuación, a tres decisiones concretas: el mensaje de colocar, la distinción entre grupos (regla de que el significado no dependa solo del color) y el desplazamiento de la fila. Además, `PRODUCT.md` no existe en el proyecto. **El criterio «> 25/40 y ningún P0» queda sin comprobar**; hay que ejecutar `/impeccable critique` en una sesión de Claude Code.
+
+### 15.6 Paso 5: dispositivo real
+
+El usuario probó el HUD en su móvil durante el desarrollo y confirmó que «por ahora» funciona bien. No hay medición de rendimiento en el dispositivo (ver el Galaxy A05 de §4.4 de la referencia de rendimiento).
+
+### 15.7 Limitaciones y hallazgos para registrar (no corregidos aquí)
+
+- **El aviso «Barraca construido» concuerda mal:** debería ser «construida». Procede del texto de `GameApplication` para el aviso de construcción, no del HUD.
+- **`NODE_ENV=production` en el shell** desactiva el panel de diagnóstico, porque `import.meta.env.DEV` queda en falso con `npm run dev`. Para medir hay que lanzar `NODE_ENV=development npm run dev`.
+- **`prepareRewardScenario` deja objetivos enemigos que destruyen las estructuras del jugador** pocos segundos después. Es un escenario de diagnóstico; conviene no mezclarlo con pruebas de construcción.
+- **El botón «atrás» de Android** no se puede emular en el navegador (fila 8).
+- **Revisión independiente** de `0a4641e..HEAD` (prevista tras la Tarea 10): pendiente.
+- **Decisión pendiente:** el tamaño real del Nexo en la regla de colocación (§15.1).

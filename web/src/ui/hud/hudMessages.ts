@@ -35,10 +35,10 @@ export function rewardHint(reward: Readonly<RewardButtonView>): string | null {
 }
 
 /** The short label under a reward button. */
-/** A gold amount that always fits the 52 px reward pill: 40, 950, 1.2k. */
+/** A gold amount that always fits the 52 px reward pill: 40, 950, 1,2k (comma, like `formatGold`). */
 function compactAmount(amount: number): string {
   if (amount < 1000) return String(amount);
-  return `${(amount / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+  return `${(amount / 1000).toFixed(1).replace(/\.0$/, '').replace('.', ',')}k`;
 }
 
 export function rewardPill(reward: Readonly<RewardButtonView>): string {

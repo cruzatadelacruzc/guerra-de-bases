@@ -99,7 +99,7 @@ test('a reward that lacks points shows its progress and what is missing', () => 
 test('a reward that lacks gold shows the missing amount', () => {
   const missing = reward({ state: 'missing-gold', missingGold: 40 });
   assert.equal(rewardPill(missing), '−40');
-  assert.equal(rewardPill(reward({ state: 'missing-gold', missingGold: 1250 })), '−1.3k');
+  assert.equal(rewardPill(reward({ state: 'missing-gold', missingGold: 1250 })), '−1,3k');
   assert.equal(rewardPill(reward({ state: 'missing-gold', missingGold: 2000 })), '−2k');
   assert.equal(rewardHint(missing), 'Artillería: faltan 40 de oro');
 });

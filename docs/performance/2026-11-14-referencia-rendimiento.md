@@ -640,6 +640,35 @@ Repetición en R6: tres combates seguidos terminan con 105, 105 y 105 geometría
   - coincide con más carga del portátil. No se presenta como efecto de R6, ni como mejora ni como empeoramiento.
 - **Sin dispositivo real:** no hay medición en el teléfono para R6.
 
+### 8.7 R7 — HUD de combate
+
+Cambio medido:
+- `HudPresenter` (`ui/hud/`) construye un `HudView` por fotograma de juego desde el dominio; `FactionStrip`, `ActionBar` y `RewardButtons` escriben el DOM solo cuando cambia un valor. `BuildMenu` y `ControlsDrawer` desaparecen;
+- `BattlefieldView` añade un anillo de resalte (1 geometría y 1 material, creados una vez; entra en la escena solo mientras se vende una estructura);
+- la colocación comprueba huellas en lugar de una distancia fija, y el fantasma lleva un cuadrado del suelo que ocupará (una geometría y un material más, mientras dura la colocación).
+
+Misma batería de §6 en lo que afecta al combate: `runCombatScenario({ barracksPerSide: 4, warmupSeconds: 10, durationSeconds: 30 })`, dos ejecuciones por perfil, recargando la página entre ellas. Chrome 155 del sistema por Vulkan (Intel UHD 620), `NODE_ENV=development npm run dev` en el puerto 5173 y los mismos flags y perfiles de §2. **Carga media del portátil: ~2-3**, sin otro Chrome abierto. No se repitieron partida, menú, estrés ni repetición: R7 no toca la simulación, el render ni el ciclo de vida de la partida.
+
+| Perfil · métrica | R6 (1 / 2 / 3 / 4) | R7 (1 / 2) |
+|---|---:|---:|
+| Escritorio · fotograma · CPU (ms) | 40,72 · 19,70 / 32,57 · 10,86 / 32,93 · 10,41 / 33,05 · 11,38 | 26,99 · 11,03 / 28,06 · 10,65 |
+| Escritorio · simulación · resto gameplay (ms) | 0,899 · 1,883 / 0,552 · 1,115 / 0,597 · 1,125 / 0,642 · 1,221 | 0,530 · 0,933 / 0,533 · 0,844 |
+| Escritorio · draw calls medios · geometrías máx. | 208 · 329 / 204 · 319 / 206 · 315 / 209 · 323 | 212,6 · 339 / 210,6 · 324 |
+| Escritorio · `renderMs` | 16,35 / 8,85 / 8,37 / 9,15 | 9,14 / 8,88 |
+| Móvil emulado · fotograma · CPU (ms) | 28,28 · 8,79 / 27,39 · 8,10 | 19,81 · 6,92 / 19,41 · 7,21 |
+| Móvil emulado · simulación · resto gameplay (ms) | 0,572 · 1,055 / 0,542 · 1,004 | 0,288 · 0,537 / 0,341 · 0,573 |
+| Móvil emulado · draw calls medios · geometrías máx. | 205 · 337 / 209 · 331 | 207,8 · 316 / 211,8 · 319 |
+| Móvil emulado · `renderMs` | 6,81 / 6,23 | 5,81 / 5,96 |
+
+Durante 12 s de combate con un `MutationObserver` sobre `#game-hud` (`childList`, `subtree`): **11 elementos añadidos** (8 en `hud-bar` al construir la barra y 3 en `hud-rewards` al crear los botones, ambos al empezar) y **ninguno durante el combate sostenido**. Los 815 nodos de texto añadidos son las escrituras de `textContent` de valores que cambian: el oro (721, el oro cambia casi cada fotograma en este escenario), costes, insignias y chips.
+
+**Conclusión:**
+
+- **Sin cambios estructurales:** los draw calls medios (207-213) y las geometrías máximas (316-339) están en el rango de R0-R6; el combate depende de las unidades vivas en cada instante (§8.5, §8.6). El anillo y el cuadrado del fantasma solo existen durante la venta y la colocación, así que no entran en esta batería.
+- **Resto gameplay** (donde está el presentador del HUD): 0,84-0,93 ms en escritorio y 0,54-0,57 en móvil emulado, **por debajo** de los 1,12-1,22 y 1,00-1,06 de R6.
+- **Fotograma y CPU:** también por debajo de R6 (27,0-28,1 frente a 32,6-33,1 ms en escritorio y 19,4-19,8 frente a 27,4-28,3 en móvil emulado). **No se presenta como mejora de R7:** R7 no toca la simulación ni el render, y esta sesión tuvo menos carga que la de R6 (sin otro Chrome abierto y con el portátil encendido desde hacía 20 minutos). Lo que sí permite decir es que el HUD nuevo **no empeora** ninguna de esas métricas.
+- **Sin dispositivo real:** no hay medición en el teléfono para R7.
+
 ## 9. Próximos pasos de medición
 
 - **Referencia definitiva en el Samsung Galaxy A05 de §4.4**, con el procedimiento de §6 y estas condiciones (decisión del usuario):

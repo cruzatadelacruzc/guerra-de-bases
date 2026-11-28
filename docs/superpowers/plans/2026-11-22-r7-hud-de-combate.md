@@ -1,6 +1,6 @@
 # R7 — HUD de combate — Plan de implementación
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Sustituir el cajón «Centro de Mando» por un HUD de combate compacto: franja superior compartida por los dos bandos, barra de acciones B+ con grupos que se pliegan y que se transforma en el modo activo, venta en dos pasos y botones de recompensa. Todo alimentado por un presentador puro que escribe en el DOM solo cuando algo cambia.
 
@@ -71,16 +71,16 @@
   export function producerAvailability(world: WorldReader, faction: Faction, producer: BuildableStructureKind, scratch: Entity[], out: ProducerAvailability): ProducerAvailability;
   ```
 
-- [ ] **Paso 1: Pruebas que fallan**
+- [x] **Paso 1: Pruebas que fallan**
   - `sellRefund matches what sellStructure returns`: para `generator`, `barracks` y `turret`, `sellRefund(kind) === sellStructure(...).refund` (`70`, `105`, `87`).
   - `every unit names a buildable producer`: para cada clave de `SOLDIER_PRODUCTION`, `producer` está en `STRUCTURE_DEFINITIONS`.
   - `producerAvailability counts live and idle producers of the faction`: con dos barracas del jugador (una con orden) y una enemiga → `{ total: 2, free: 1 }`; una barraca con `health.current = 0` no cuenta.
   - `liveFactories filters by producer`: con un generador y una barraca, `liveFactories(world, 'player', 'generator')` está vacío.
   - `requestUnitProduction rejects a building that is not the unit's producer`: un edificio con `factory` y `kind: 'turret'` (creado en la prueba) → `{ accepted: false, reason: 'invalid-factory' }` y el oro no cambia.
-- [ ] **Paso 2:** `npx tsx --test web/src/game/commands/structureCommands.test.ts web/src/game/commands/trainCommand.test.ts` → FAIL.
-- [ ] **Paso 3: Implementar** las interfaces de arriba. `liveFactories` usa un predicado compartido `isLiveProducer(world, entity, faction, producer)` que también usa `producerAvailability`. `requestUnitProduction` compara `building.kind` del edificio con `SOLDIER_PRODUCTION[kind].producer` antes de cobrar. `GameApplication.trainUnit` pasa `SOLDIER_PRODUCTION[unitType].producer` a `liveFactories`/`idleFactories`; sus avisos no cambian en esta tarea.
-- [ ] **Paso 4:** pruebas del paso 2 → PASS; `npm test` (todas las anteriores sin cambios de resultado, incluidas las de IA); `npm run typecheck`; `npm run build`.
-- [ ] **Paso 5: Commit**
+- [x] **Paso 2:** `npx tsx --test web/src/game/commands/structureCommands.test.ts web/src/game/commands/trainCommand.test.ts` → FAIL.
+- [x] **Paso 3: Implementar** las interfaces de arriba. `liveFactories` usa un predicado compartido `isLiveProducer(world, entity, faction, producer)` que también usa `producerAvailability`. `requestUnitProduction` compara `building.kind` del edificio con `SOLDIER_PRODUCTION[kind].producer` antes de cobrar. `GameApplication.trainUnit` pasa `SOLDIER_PRODUCTION[unitType].producer` a `liveFactories`/`idleFactories`; sus avisos no cambian en esta tarea.
+- [x] **Paso 4:** pruebas del paso 2 → PASS; `npm test` (todas las anteriores sin cambios de resultado, incluidas las de IA); `npm run typecheck`; `npm run build`.
+- [x] **Paso 5: Commit**
   ```bash
   git add web/src/game/commands/structureCommands.ts web/src/game/commands/structureCommands.test.ts \
     web/src/game/ecs/initialBattle.ts web/src/game/commands/trainCommand.ts web/src/game/commands/trainCommand.test.ts \
@@ -119,7 +119,7 @@
   export function nextInteractionMode(mode: InteractionMode, event: InteractionEvent): InteractionMode;
   ```
 
-- [ ] **Paso 1: Pruebas que fallan** — una por fila; la tabla es la especificación de `nextInteractionMode`:
+- [x] **Paso 1: Pruebas que fallan** — una por fila; la tabla es la especificación de `nextInteractionMode`:
 
   | Desde | Evento | Resultado |
   |---|---|---|
@@ -139,17 +139,17 @@
   | cualquiera | reset | none |
   | cualquiera ≠ los de arriba | evento sin fila | el mismo objeto (`===`) |
 
-- [ ] **Paso 2:** `npx tsx --test web/src/game/InteractionMode.test.ts` → FAIL.
-- [ ] **Paso 3: Implementar** `nextInteractionMode` (pura, sin asignar si no hay cambio).
-- [ ] **Paso 4: Cablear en `GameApplication`.** `let interaction: InteractionMode = NO_INTERACTION` sustituye a `selectedBuildType` e `isDemolishMode`; todos los cambios pasan por `nextInteractionMode`:
+- [x] **Paso 2:** `npx tsx --test web/src/game/InteractionMode.test.ts` → FAIL.
+- [x] **Paso 3: Implementar** `nextInteractionMode` (pura, sin asignar si no hay cambio).
+- [x] **Paso 4: Cablear en `GameApplication`.** `let interaction: InteractionMode = NO_INTERACTION` sustituye a `selectedBuildType` e `isDemolishMode`; todos los cambios pasan por `nextInteractionMode`:
   - `onEscape` y `onCancelPlacement` (clic derecho) → `cancel` si el modo no es `none`; el clic derecho devuelve `true` solo en ese caso.
   - `onNativeBack`: en `PLAYING` con modo ≠ `none` → `back` y `return true`; en el resto de casos, el comportamiento actual (`:491-507`).
   - `startNewGame`, `exitToMainMenu`, `teardownMatch` y la entrada en `MATCH_ENDING` → `reset`.
   - La pausa y `onApplicationInactive` **no** tocan el modo.
   - `onPointerUp`: el doble toque sigue limitado a `kind === 'none'`; colocar con `placing`; con `selling` el toque sigue vendiendo **de inmediato** en esta tarea (la confirmación llega en la Tarea 8). Construir con éxito → `built`; `insufficient-gold` → `cancel` (comportamiento actual).
   - El fantasma de colocación se muestra u oculta según `interaction.kind === 'placing'`, en una función `applyInteraction(next)` que también llama a los métodos de UI que siguen existiendo (`setPlacementActive`, `setDemolishMode`).
-- [ ] **Paso 5:** pruebas → PASS; `npm test`; `npm run typecheck`; `npm run build`.
-- [ ] **Paso 6: Commit** `feat(game): drive placing and selling through InteractionMode`.
+- [x] **Paso 5:** pruebas → PASS; `npm test`; `npm run typecheck`; `npm run build`.
+- [x] **Paso 6: Commit** `feat(game): drive placing and selling through InteractionMode`.
 
 ---
 
@@ -195,16 +195,16 @@
   | rifleman | Soldado | Soldado ráfaga | — | — | soldier |
   | tank | Tanque | Tanque blindado | — | — | tank |
 
-- [ ] **Paso 1: Pruebas que fallan**
+- [x] **Paso 1: Pruebas que fallan**
   - `every buildable structure and every unit has exactly one entry` (claves de `STRUCTURE_DEFINITIONS` y `SOLDIER_PRODUCTION`).
   - `short names have at most 9 characters`.
   - `every unit producer is a catalogued structure`.
   - `formatGold`: `0 → '0'`, `225.9 → '225'`, `9999 → '9999'`, `10000 → '10,0k'`, `10234 → '10,2k'`.
   - `formatPercent(83) === '83 %'`; `formatSeconds(4.1) === '5 s'`, `formatSeconds(0) === '0 s'`.
-- [ ] **Paso 2:** `npx tsx --test web/src/ui/hud/actionCatalog.test.ts web/src/ui/hud/hudFormat.test.ts` → FAIL.
-- [ ] **Paso 3: Implementar.** Los iconos nuevos siguen el estilo de trazo de `uiIcons.ts` (rejilla 24×24, `stroke`).
-- [ ] **Paso 4:** pruebas → PASS; `npm test`; `npm run typecheck`.
-- [ ] **Paso 5: Commit** `feat(ui): add the HUD action catalog, icons and formatters`.
+- [x] **Paso 2:** `npx tsx --test web/src/ui/hud/actionCatalog.test.ts web/src/ui/hud/hudFormat.test.ts` → FAIL.
+- [x] **Paso 3: Implementar.** Los iconos nuevos siguen el estilo de trazo de `uiIcons.ts` (rejilla 24×24, `stroke`).
+- [x] **Paso 4:** pruebas → PASS; `npm test`; `npm run typecheck`.
+- [x] **Paso 5: Commit** `feat(ui): add the HUD action catalog, icons and formatters`.
 
 ---
 
@@ -258,7 +258,7 @@
   - **Recompensas:** activa si `strikeActiveUntilMs[id] > nowMs` o, para el escudo, `shieldUntilMs > nowMs`; si no, el estado sale de `validateRewardActivation` (`insufficient-points → missing-points`, `insufficient-gold → missing-gold`, `no-valid-target → no-target`, `shield-active → active`, `cooldown → cooldown`, aceptada → `ready`). `ringFraction`: `points / pointsCost` en `missing-points`; `1 - restante / (REWARD_COOLDOWN_MS / 1000)` en `cooldown`; `restante / durationSeconds` en `active`; `1` en el resto. `title` = `getRewardDefinitionForDifficulty(id, difficulty).title`.
   - **Modo:** copia de `InteractionMode` con la presentación del catálogo.
 
-- [ ] **Paso 1: Pruebas que fallan**
+- [x] **Paso 1: Pruebas que fallan**
   - `player and enemy summaries come from the same rules` (mismos números con los dos bandos en el mismo estado).
   - `health percent rounds up and reaches 0 only at 0`: `1/1200 → 1`, `1199/1200 → 100`, `0 → 0`.
   - `30 percent is critical; criticalEntered fires once`: 31 % → 30 % → 25 % da `criticalEntered` `false, true, false`; subir a 40 % y bajar a 30 % lo vuelve a disparar.
@@ -271,10 +271,10 @@
   - `active strikes and shield report remaining seconds`.
   - `targets are counted at most every 250 ms unless invalidated` (espía sobre `countRewardTargets`: llamadas en `t = 0, 100, 249, 250` → 2; tras `invalidateRewards()` → 3).
   - `update reuses the view` (`update(a) === update(b)` y `view.actions` es el mismo array).
-- [ ] **Paso 2:** `npx tsx --test web/src/ui/hud/HudPresenter.test.ts` → FAIL.
-- [ ] **Paso 3: Implementar** con un array `scratch` de entidades propio del presentador; ninguna asignación en una `update` sin cambios de recompensas.
-- [ ] **Paso 4:** pruebas → PASS; `npm test`; `npm run typecheck`.
-- [ ] **Paso 5: Commit** `feat(ui): add the HUD presenter`.
+- [x] **Paso 2:** `npx tsx --test web/src/ui/hud/HudPresenter.test.ts` → FAIL.
+- [x] **Paso 3: Implementar** con un array `scratch` de entidades propio del presentador; ninguna asignación en una `update` sin cambios de recompensas.
+- [x] **Paso 4:** pruebas → PASS; `npm test`; `npm run typecheck`.
+- [x] **Paso 5: Commit** `feat(ui): add the HUD presenter`.
 
 ---
 
@@ -286,11 +286,11 @@ Sin cambio visual: prepara `hud.css` y quita las reglas que se reactivarían al 
 - Create: `web/src/styles/hud.css`
 - Modify: `web/src/style.css` (borrar los selectores `#game-hud > div:first-child…`, `#game-hud > div:last-child…`, `#game-hud > div:nth-child(2)…` y las reglas que solo los neutralizaban, como `#game-hud > div.game-status-rail > div.game-center-controls`); `web/src/main.ts` (importar `./styles/hud.css`)
 
-- [ ] **Paso 1: Capturas «antes»** con `playwright-cli` en 360×740, 390×844, 844×390 y 820×1180 (`?diagnostics=1`): HUD con el cajón cerrado y abierto.
-- [ ] **Paso 2:** crear `hud.css` con los tokens: `--hud-player` (cian actual `#22d3ee`), `--hud-enemy` (`#f43f5e`), `--hud-gold` (`#facc15`), `--hud-cp` (el violeta de `main-menu.css`), `--hud-warn` (naranja), `--hud-panel`, `--hud-text-min: 11px`, `--hud-target: 44px`, `--hud-gap: 8px`, `--hud-tile: 60px`.
-- [ ] **Paso 3:** borrar las reglas por posición; las que el HUD actual necesite se reescriben con sus clases (`.game-status-rail`, `.game-faction-status`, `.game-controls-drawer`…).
-- [ ] **Paso 4: Capturas «después»**, mismas vistas. Expected: iguales a las del paso 1 a simple vista. `grep -nE '#game-hud > div:(first|last|nth)-child' web/src/style.css` → sin resultados.
-- [ ] **Paso 5:** `npm test`; `npm run typecheck`; `npm run build`. **Commit** `refactor(styles): drop the positional HUD selectors and add HUD tokens`.
+- [x] **Paso 1: Capturas «antes»** con `playwright-cli` en 360×740, 390×844, 844×390 y 820×1180 (`?diagnostics=1`): HUD con el cajón cerrado y abierto.
+- [x] **Paso 2:** crear `hud.css` con los tokens: `--hud-player` (cian actual `#22d3ee`), `--hud-enemy` (`#f43f5e`), `--hud-gold` (`#facc15`), `--hud-cp` (el violeta de `main-menu.css`), `--hud-warn` (naranja), `--hud-panel`, `--hud-text-min: 11px`, `--hud-target: 44px`, `--hud-gap: 8px`, `--hud-tile: 60px`.
+- [x] **Paso 3:** borrar las reglas por posición; las que el HUD actual necesite se reescriben con sus clases (`.game-status-rail`, `.game-faction-status`, `.game-controls-drawer`…).
+- [x] **Paso 4: Capturas «después»**, mismas vistas. Expected: iguales a las del paso 1 a simple vista. `grep -nE '#game-hud > div:(first|last|nth)-child' web/src/style.css` → sin resultados.
+- [x] **Paso 5:** `npm test`; `npm run typecheck`; `npm run build`. **Commit** `refactor(styles): drop the positional HUD selectors and add HUD tokens`.
 
 ---
 
@@ -313,11 +313,11 @@ Sin cambio visual: prepara `hud.css` y quita las reglas que se reactivarían al 
   }
   ```
 
-- [ ] **Paso 1: Presentador en `GameApplication`.** Una instancia; `presenter.update({ …, countRewardTargets: () => rewardTargetCandidates(world, 'player').length })` una vez por fotograma en `PLAYING` y `ui.render(view)`. `invalidateRewards()` tras cada comando del jugador y tras el turno de la IA. `reset()` en `startNewGame`. Se borran `updateResourceUI`, `updateRewardUI`, `lastRewardUiUpdateMs` y el bloque de `:1437-1440`. Si `view.player.criticalEntered`: `showToast(`NEXO ${formatPercent(view.player.healthPercent)}`)` y `haptics.nexusUnderAttack()`.
-- [ ] **Paso 2: `FactionStrip`** (§5.1): panel con borde del color del bando; anillo SVG con `stroke-dasharray` actualizado solo si cambia el porcentaje; texto `formatPercent` dentro; oro (`coin` + `formatGold`) y CP (`bolt` + número + etiqueta «CP» en `--hud-cp`). Clase `is-critical` con pulso del color del bando; con `prefers-reduced-motion`, trazo más grueso sin animación. El enemigo en espejo (`row-reverse`). Pausa de 44×44 px en el centro. Altura ≤ 48 px. Etiquetas accesibles: «Nexo aliado: 83 %, 225 de oro, 3 CP» / «Nexo enemigo: …».
-- [ ] **Paso 3: Adaptador temporal en `GameUI.render`:** la franja usa `FactionStrip`; el cajón todavía existente se alimenta desde `view` con sus métodos internos actuales (`BuildMenu.updateResources`, `GameHud.setRewardState`), llamados solo cuando cambian sus datos. Se borra en las Tareas 7 y 9.
-- [ ] **Paso 4: Verificar** (`playwright-cli`, 360×740, 390×844 y 844×390): la franja mide ≤ 48 px de alto; con 4 cifras de oro no se corta en 360; `setNexusHealth('player', 360)` (30 % de 1200) muestra el pulso y un solo aviso «NEXO 30 %»; el enemigo no muestra «IA: CONSTRUYENDO».
-- [ ] **Paso 5:** `npm test`; `npm run typecheck`; `npm run build`. **Commit** `feat(ui): show both Nexus in a shared strip fed by the presenter`.
+- [x] **Paso 1: Presentador en `GameApplication`.** Una instancia; `presenter.update({ …, countRewardTargets: () => rewardTargetCandidates(world, 'player').length })` una vez por fotograma en `PLAYING` y `ui.render(view)`. `invalidateRewards()` tras cada comando del jugador y tras el turno de la IA. `reset()` en `startNewGame`. Se borran `updateResourceUI`, `updateRewardUI`, `lastRewardUiUpdateMs` y el bloque de `:1437-1440`. Si `view.player.criticalEntered`: `showToast(`NEXO ${formatPercent(view.player.healthPercent)}`)` y `haptics.nexusUnderAttack()`.
+- [x] **Paso 2: `FactionStrip`** (§5.1): panel con borde del color del bando; anillo SVG con `stroke-dasharray` actualizado solo si cambia el porcentaje; texto `formatPercent` dentro; oro (`coin` + `formatGold`) y CP (`bolt` + número + etiqueta «CP» en `--hud-cp`). Clase `is-critical` con pulso del color del bando; con `prefers-reduced-motion`, trazo más grueso sin animación. El enemigo en espejo (`row-reverse`). Pausa de 44×44 px en el centro. Altura ≤ 48 px. Etiquetas accesibles: «Nexo aliado: 83 %, 225 de oro, 3 CP» / «Nexo enemigo: …».
+- [x] **Paso 3: Adaptador temporal en `GameUI.render`:** la franja usa `FactionStrip`; el cajón todavía existente se alimenta desde `view` con sus métodos internos actuales (`BuildMenu.updateResources`, `GameHud.setRewardState`), llamados solo cuando cambian sus datos. Se borra en las Tareas 7 y 9.
+- [x] **Paso 4: Verificar** (`playwright-cli`, 360×740, 390×844 y 844×390): la franja mide ≤ 48 px de alto; con 4 cifras de oro no se corta en 360; `setNexusHealth('player', 360)` (30 % de 1200) muestra el pulso y un solo aviso «NEXO 30 %»; el enemigo no muestra «IA: CONSTRUYENDO».
+- [x] **Paso 5:** `npm test`; `npm run typecheck`; `npm run build`. **Commit** `feat(ui): show both Nexus in a shared strip fed by the presenter`.
 
 ---
 
@@ -372,12 +372,12 @@ Sin cambio visual: prepara `hud.css` y quita las reglas que se reactivarían al 
 
   Textos de `GameApplication` que cambian: `"Haz click en tu territorio…"` → ninguno (lo dice la barra); `"🗑️ MODO BORRAR…"` → ninguno; `` `¡${type.toUpperCase()} CONSTRUIDO!` `` → `` `${fullName} construido` `` (con `structurePresentation`).
 
-- [ ] **Paso 1: Pruebas que fallan**
+- [x] **Paso 1: Pruebas que fallan**
   - `layoutActionBar`: todo cabe → `['build','army']`; 360 px con el catálogo actual → solo el grupo abierto; el grupo abierto más ancho que `available` → `scrollOpenGroup: true`; con 11 elementos (`{ build: 6, army: 5 }`) a 390 px no devuelve un ancho mayor que `available` salvo con `scrollOpenGroup`.
   - `hudMessages`: cada fila de la tabla con los datos reales del catálogo; `actionHint` de una acción disponible → `null`.
-- [ ] **Paso 2:** `npx tsx --test web/src/ui/hud/actionBarLayout.test.ts web/src/ui/hud/hudMessages.test.ts` → FAIL.
-- [ ] **Paso 3: Implementar** `actionBarLayout.ts` y `hudMessages.ts`.
-- [ ] **Paso 4: `ActionBar` y `ActionHint`** (§5.3, §5.4):
+- [x] **Paso 2:** `npx tsx --test web/src/ui/hud/actionBarLayout.test.ts web/src/ui/hud/hudMessages.test.ts` → FAIL.
+- [x] **Paso 3: Implementar** `actionBarLayout.ts` y `hudMessages.ts`.
+- [x] **Paso 4: `ActionBar` y `ActionHint`** (§5.3, §5.4):
   - Un `ResizeObserver` sobre la barra guarda el ancho disponible; `layoutActionBar` se evalúa solo al cambiar ese ancho, el grupo abierto o el número de acciones.
   - Casillas `<button>` con `aria-disabled` según el estado (§5.2), `data-hud-action="${key}"`; el icono de categoría abre su grupo (`data-hud-group`). Tocar una casilla de un grupo lo deja abierto. Ejército no se cierra al pedir.
   - Estados por clase, sin opacidad: `is-unaffordable` (coste en `--hud-warn`), `is-requirement` (candado y `requirement.shortName` en lugar del coste), `is-busy` (fondo distinto, progreso), `is-selected` (contorno).
@@ -386,14 +386,14 @@ Sin cambio visual: prepara `hud.css` y quita las reglas que se reactivarían al 
   - Vender fijo al final (`data-hud-sell`), fuera de los grupos.
   - Al tocar una acción no disponible, `ActionHint.show(casilla, actionHint(action))`; no se llama a `GameActions`.
   - Vertical: barra abajo a lo ancho. Horizontal: alineada a la derecha, con ancho máximo = ancho − bloque de recompensas − márgenes. Márgenes seguros; contenedor con `pointer-events: none`.
-- [ ] **Paso 5: `GameUI`** delega `data-hud-*` en `ActionBar`/`GameActions`; `enterGameplay` llama a `actionBar.reset()`. `GameApplication` implementa `toggleSellMode`, `cancelMode` y `confirmSale` (vacío) con `nextInteractionMode`. Se borra `BuildMenu` y el adaptador correspondiente de la Tarea 6. Hasta la Tarea 9, `GameUI.setDemolishMode` queda vacío y `GameUI.setPlacementActive` solo pliega el cajón (que ya no contiene construir ni entrenar); los dos desaparecen del puerto en la Tarea 9.
-- [ ] **Paso 6: Página de prueba** `web/hud-fixture.html` + `web/src/dev/hudFixture.ts`: monta `FactionStrip`, `ActionBar` y (desde la Tarea 9) `RewardButtons` con un `HudView` falso, con el catálogo real o uno de 11 elementos (`?items=11`, claves únicas reutilizando presentaciones reales). Vite no la incluye en `npm run build` (solo construye `web/index.html`); comprobar que `dist/` no contiene `hud-fixture`.
-- [ ] **Paso 7: Verificar** con `playwright-cli` en el juego (360×740, 390×844, 844×390, 820×1180) y en la página de prueba con `?items=11`:
+- [x] **Paso 5: `GameUI`** delega `data-hud-*` en `ActionBar`/`GameActions`; `enterGameplay` llama a `actionBar.reset()`. `GameApplication` implementa `toggleSellMode`, `cancelMode` y `confirmSale` (vacío) con `nextInteractionMode`. Se borra `BuildMenu` y el adaptador correspondiente de la Tarea 6. Hasta la Tarea 9, `GameUI.setDemolishMode` queda vacío y `GameUI.setPlacementActive` solo pliega el cajón (que ya no contiene construir ni entrenar); los dos desaparecen del puerto en la Tarea 9.
+- [x] **Paso 6: Página de prueba** `web/hud-fixture.html` + `web/src/dev/hudFixture.ts`: monta `FactionStrip`, `ActionBar` y (desde la Tarea 9) `RewardButtons` con un `HudView` falso, con el catálogo real o uno de 11 elementos (`?items=11`, claves únicas reutilizando presentaciones reales). Vite no la incluye en `npm run build` (solo construye `web/index.html`); comprobar que `dist/` no contiene `hud-fixture`.
+- [x] **Paso 7: Verificar** con `playwright-cli` en el juego (360×740, 390×844, 844×390, 820×1180) y en la página de prueba con `?items=11`:
   - nada sale de la pantalla; casillas ≥ 44 px, separación ≥ 8 px, texto ≥ 11 px (medido con `getComputedStyle` y `getBoundingClientRect`);
   - colocar → la barra muestra el modo → `Cancelar` vuelve a la barra; Esc y clic derecho también;
   - vender (todavía en un paso) entra y sale del modo;
   - tocar Torreta sin oro muestra el aviso junto a la casilla.
-- [ ] **Paso 8:** `npm test`; `npm run typecheck`; `npm run build`. **Commit** `feat(ui): replace the build drawer with the B+ action bar`.
+- [x] **Paso 8:** `npm test`; `npm run typecheck`; `npm run build`. **Commit** `feat(ui): replace the build drawer with the B+ action bar`.
 
 ---
 
@@ -411,21 +411,21 @@ Sin cambio visual: prepara `hud.css` y quita las reglas que se reactivarían al 
   highlight(entity: Entity | null): void;   // un único anillo con geometría y material creados una vez en el constructor
   ```
 
-- [ ] **Paso 1: Pruebas que fallan** en `BattlefieldView.test.ts`:
+- [x] **Paso 1: Pruebas que fallan** en `BattlefieldView.test.ts`:
   - `highlight places one ring under the entity and hides it with null`;
   - `the ring follows the structure in syncStructures`;
   - `the ring hides when the highlighted entity is removed or on clear`;
   - `highlighting twice creates no new geometry or material`.
-- [ ] **Paso 2:** `npx tsx --test web/src/rendering/BattlefieldView.test.ts` → FAIL.
-- [ ] **Paso 3: Implementar** `highlight`. El anillo cuenta como recurso permanente de la vista (+1 geometría y +1 material respecto a la línea base de R6); se anota en el informe.
-- [ ] **Paso 4: Cablear la venta:**
+- [x] **Paso 2:** `npx tsx --test web/src/rendering/BattlefieldView.test.ts` → FAIL.
+- [x] **Paso 3: Implementar** `highlight`. El anillo cuenta como recurso permanente de la vista (+1 geometría y +1 material respecto a la línea base de R6); se anota en el informe.
+- [x] **Paso 4: Cablear la venta:**
   - `selling` o `confirmingSale` + toque sobre estructura propia (`pickOwnStructure`) → `pickStructure` con `kind` del componente `building` y `sellRefund(kind)`; `battlefieldView.highlight(entity)`.
   - `confirmSale()` → `sellStructure`; aceptada: `saleConfirmed`, sonido, `removedWithoutEffects`, aviso `` `${fullName} vendida · +${refund} de oro` ``; rechazada: `targetGone`.
   - Cada fotograma en `PLAYING`: si el modo es `confirmingSale` y la entidad ya no tiene `building` con vida > 0 → `targetGone` y aviso `La estructura ya no existe` (Review Focus 2).
   - Al salir de `confirmingSale` por cualquier evento → `highlight(null)`.
-- [ ] **Paso 5:** pruebas → PASS; `npm test`; `npm run typecheck`; `npm run build`.
-- [ ] **Paso 6: Verificar** con `playwright-cli`: vender → tocar barraca → la barra muestra `Barraca · +105 de oro` y `VENDER`; nada se vende hasta pulsar `VENDER`; el oro sube 105; se sigue en modo vender; «atrás» simulado (`window.dispatchEvent(new Event('native-back-button', { cancelable: true }))`) desde la confirmación vuelve a Vendiendo y desde Vendiendo a la barra.
-- [ ] **Paso 7: Commit** `feat(game): confirm sales in the action bar and highlight the target`.
+- [x] **Paso 5:** pruebas → PASS; `npm test`; `npm run typecheck`; `npm run build`.
+- [x] **Paso 6: Verificar** con `playwright-cli`: vender → tocar barraca → la barra muestra `Barraca · +105 de oro` y `VENDER`; nada se vende hasta pulsar `VENDER`; el oro sube 105; se sigue en modo vender; «atrás» simulado (`window.dispatchEvent(new Event('native-back-button', { cancelable: true }))`) desde la confirmación vuelve a Vendiendo y desde Vendiendo a la barra.
+- [x] **Paso 7: Commit** `feat(game): confirm sales in the action bar and highlight the target`.
 
 ---
 
@@ -457,11 +457,11 @@ Sin cambio visual: prepara `hud.css` y quita las reglas que se reactivarían al 
   | active | `formatSeconds` | `${title} en curso` |
   | ready | `LISTO` | — (activa) |
 
-- [ ] **Paso 1: `RewardButtons`:** botones de 48 px con anillo SVG (`ringFraction`) y píldora (≥ 11 px), clase por estado, `aria-label` = `${title}: ${aviso o 'lista'}`. Un `click` en `ready` → `GameActions.activateReward(id)`; en otro estado → `ActionHint.show`. Vertical: columna en el borde derecho sobre la barra; horizontal: fila a la derecha junto a la barra; ≥ 8 px entre botones y con AUTO.
-- [ ] **Paso 2:** borrar el cajón, `ControlsDrawer`, `#tactical-rewards-panel`, `GameHud.setRewardState`, los métodos del puerto de la lista y sus reglas CSS; borrar el resto del adaptador de la Tarea 6. AUTO (`#btn-auto-zoom`), según §5.8: botón de 44×44 px como mínimo con el icono `focus` y la etiqueta `AUTO` debajo (≥ 11 px); en el borde izquierdo encima de la barra (vertical) o en la esquina superior izquierda bajo la franja (horizontal), a ≥ 8 px de otros controles. Estado por `aria-pressed`: `true` → borde y texto en `--hud-player`; `false` → contorno apagado y texto gris claro con contraste ≥ 4.5:1, sin `opacity`. Se conservan `GameActions.toggleAutoZoom`, `GameUiPort.setAutoZoom` y sus `aria-label` actuales; el comportamiento de la cámara no cambia.
-- [ ] **Paso 3:** `npm test`; `npm run typecheck`; `npm run build`; `grep -rn "game-controls\|tactical-reward\|ControlsDrawer\|BuildMenu" web/src` → sin resultados; `grep -rn "⚡\|LOCKED\|INSUFFICIENT\|NO VALID" web/src --include=*.ts` → sin resultados en código de producción.
-- [ ] **Paso 4: Verificar** con `playwright-cli` (`prepareRewardScenario('ready')`, `'insufficient-gold'`, `'no-target'`): cada estado muestra su píldora; tocar uno no listo muestra su aviso junto al botón; activar artillería lanza la cinemática y el botón pasa a `active` y los demás a `cooldown`.
-- [ ] **Paso 5: Commit** `feat(ui): move rewards to always-visible buttons and remove the drawer`.
+- [x] **Paso 1: `RewardButtons`:** botones de 48 px con anillo SVG (`ringFraction`) y píldora (≥ 11 px), clase por estado, `aria-label` = `${title}: ${aviso o 'lista'}`. Un `click` en `ready` → `GameActions.activateReward(id)`; en otro estado → `ActionHint.show`. Vertical: columna en el borde derecho sobre la barra; horizontal: fila a la derecha junto a la barra; ≥ 8 px entre botones y con AUTO.
+- [x] **Paso 2:** borrar el cajón, `ControlsDrawer`, `#tactical-rewards-panel`, `GameHud.setRewardState`, los métodos del puerto de la lista y sus reglas CSS; borrar el resto del adaptador de la Tarea 6. AUTO (`#btn-auto-zoom`), según §5.8: botón de 44×44 px como mínimo con el icono `focus` y la etiqueta `AUTO` debajo (≥ 11 px); en el borde izquierdo encima de la barra (vertical) o en la esquina superior izquierda bajo la franja (horizontal), a ≥ 8 px de otros controles. Estado por `aria-pressed`: `true` → borde y texto en `--hud-player`; `false` → contorno apagado y texto gris claro con contraste ≥ 4.5:1, sin `opacity`. Se conservan `GameActions.toggleAutoZoom`, `GameUiPort.setAutoZoom` y sus `aria-label` actuales; el comportamiento de la cámara no cambia.
+- [x] **Paso 3:** `npm test`; `npm run typecheck`; `npm run build`; `grep -rn "game-controls\|tactical-reward\|ControlsDrawer\|BuildMenu" web/src` → sin resultados; `grep -rn "⚡\|LOCKED\|INSUFFICIENT\|NO VALID" web/src --include=*.ts` → sin resultados en código de producción.
+- [x] **Paso 4: Verificar** con `playwright-cli` (`prepareRewardScenario('ready')`, `'insufficient-gold'`, `'no-target'`): cada estado muestra su píldora; tocar uno no listo muestra su aviso junto al botón; activar artillería lanza la cinemática y el botón pasa a `active` y los demás a `cooldown`.
+- [x] **Paso 5: Commit** `feat(ui): move rewards to always-visible buttons and remove the drawer`.
 
 ---
 
@@ -470,7 +470,7 @@ Sin cambio visual: prepara `hud.css` y quita las reglas que se reactivarían al 
 **Files:**
 - Modify: `docs/superpowers/specs/2026-11-22-r7-hud-de-combate-design.md` (nueva §15, informe de entrega), `docs/audits/2026-11-14-auditoria-responsabilidades.md` (R7 hecho en §7), `docs/performance/2026-11-14-referencia-rendimiento.md` (nueva sección de R7), `README.md` (módulos de `ui/hud/`), este plan (casillas)
 
-- [ ] **Paso 1: Navegador, perfil móvil emulado** (390×844 y 360×740, táctil; después 844×390), `npm run dev`, `playwright-cli open "http://localhost:5173/?diagnostics=1"`, `pageerror` registrado:
+- [x] **Paso 1: Navegador, perfil móvil emulado** (390×844 y 360×740, táctil; después 844×390), `npm run dev`, `playwright-cli open "http://localhost:5173/?diagnostics=1"`, `pageerror` registrado:
 
   | # | Acción | Expected |
   |---|---|---|
@@ -488,12 +488,12 @@ Sin cambio visual: prepara `hud.css` y quita las reglas que se reactivarían al 
 | 12 | Tras el arrastre de la fila 11, mirar AUTO; tocarlo | Muestra `AUTO` apagado (`aria-pressed="false"`); al tocarlo se ilumina y la cámara vuelve al seguimiento |
 
   Expected: todas las filas cumplen y no hay `pageerror`.
-- [ ] **Paso 2: Medidas automáticas** en los cinco tamaños (360×740, 390×844, 844×390, 820×1180, 1280×720) y en `hud-fixture.html?items=11`: ningún control fuera del viewport; todos ≥ 44 px; separaciones ≥ 8 px; texto ≥ 11 px; contraste ≥ 4.5:1. Se guarda la tabla en el informe.
-- [ ] **Paso 3: Rendimiento:** la batería de la referencia de rendimiento (combate de 30 s, dos ejecuciones, escritorio y móvil emulado) comparada con R6: `frameMs`, `gameplayOtherMs`, geometrías (+1 por el anillo de resalte, §Tarea 8). Durante 10 s de combate, un `MutationObserver` sobre `#game-hud` confirma que no se añaden nodos salvo al cambiar de modo o de grupo.
-- [ ] **Paso 4: `/impeccable critique`** del HUD de combate. Expected: > 25/40 y ningún P0. Los P1 que aparezcan se corrigen antes de cerrar o se registran con motivo en §15.
-- [ ] **Paso 5: Dispositivo real** si lo hay (§7.3); si no, se dice en el informe.
-- [ ] **Paso 6:** `npm test`, `npm run typecheck`, `npm run build`, `graphify update .`. Informe de entrega (§15 del diseño): commits, número de pruebas, resultados de los pasos 1-5, limitaciones y `git diff 0a4641e --stat`. Se actualizan README, auditoría y referencia de rendimiento.
-- [ ] **Paso 7: Commit** `docs(r7): verify the combat HUD, measure it and report the delivery`.
+- [x] **Paso 2: Medidas automáticas** en los cinco tamaños (360×740, 390×844, 844×390, 820×1180, 1280×720) y en `hud-fixture.html?items=11`: ningún control fuera del viewport; todos ≥ 44 px; separaciones ≥ 8 px; texto ≥ 11 px; contraste ≥ 4.5:1. Se guarda la tabla en el informe.
+- [x] **Paso 3: Rendimiento:** la batería de la referencia de rendimiento (combate de 30 s, dos ejecuciones, escritorio y móvil emulado) comparada con R6: `frameMs`, `gameplayOtherMs`, geometrías (+1 por el anillo de resalte, §Tarea 8). Durante 10 s de combate, un `MutationObserver` sobre `#game-hud` confirma que no se añaden nodos salvo al cambiar de modo o de grupo.
+- [ ] **Paso 4: `/impeccable critique`** (no ejecutado: sin sub-agentes, ver §15.5 del diseño) del HUD de combate. Expected: > 25/40 y ningún P0. Los P1 que aparezcan se corrigen antes de cerrar o se registran con motivo en §15.
+- [x] **Paso 5: Dispositivo real** si lo hay (§7.3); si no, se dice en el informe.
+- [x] **Paso 6:** `npm test`, `npm run typecheck`, `npm run build`, `graphify update .`. Informe de entrega (§15 del diseño): commits, número de pruebas, resultados de los pasos 1-5, limitaciones y `git diff 0a4641e --stat`. Se actualizan README, auditoría y referencia de rendimiento.
+- [x] **Paso 7: Commit** `docs(r7): verify the combat HUD, measure it and report the delivery`.
 
 ---
 
