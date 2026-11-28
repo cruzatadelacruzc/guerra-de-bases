@@ -37,19 +37,17 @@ export interface GameOverSummary {
   enemyBaseDamagePercent: number;
 }
 
-export interface BarracksProductionView {
-  unit: UnitType;
-  remainingSeconds: number;
-  durationSeconds: number;
-}
-
 export interface GameActions {
   startGame(settings: MissionSettings): void;
   restartGame(): void;
   exitToMenu(): void;
   pauseGame(): void;
   resumeGame(): void;
-  toggleDemolishMode(): void;
+  toggleSellMode(): void;
+  /** Leaves the active mode (placing, selling or confirming a sale). */
+  cancelMode(): void;
+  /** Sells the structure chosen in the confirmation step. */
+  confirmSale(): void;
   selectBuilding(type: BuildingType): void;
   trainUnit(type: UnitType): void;
   /** Returns whether the reward was accepted and its effect started. */

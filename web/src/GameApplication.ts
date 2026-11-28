@@ -43,6 +43,7 @@ import {
     type StrikeAim
 } from './game/rewardSystem.ts';
 import { HudPresenter, type HudPresenterInput } from './ui/hud/HudPresenter.ts';
+import { structurePresentation } from './ui/hud/actionCatalog.ts';
 import { formatPercent } from './ui/hud/hudFormat.ts';
 import { ThreeRenderCoordinator } from './rendering/ThreeRenderCoordinator.ts';
 import type {
@@ -716,20 +717,22 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         ui.setDemolishMode(next.kind === 'selling' || next.kind === 'confirmingSale');
     }
 
-    function toggleDemolishMode() {
+    /** The bar says what to do while selling, so no toast is needed. */
+    function toggleSellMode() {
         dispatchInteraction({ type: 'toggleSell' });
-        if (interaction.kind === 'selling') {
-            showToast("🗑️ MODO BORRAR: Haz click en una de tus estructuras para venderla.");
-        }
     }
+
+    function cancelMode() {
+        dispatchInteraction({ type: 'cancel' });
+    }
+
+    /** Selling still happens in one step; the confirmation arrives with the two-step sale. */
+    function confirmSale() {}
 
     function selectBuildingToPlace(type: BuildingType) {
         if (!placementGhost) return;
 
         dispatchInteraction({ type: 'selectStructure', structure: type });
-        if (interaction.kind === 'placing') {
-            showToast("Haz click en tu territorio para posicionar la estructura.");
-        }
     }
 
     function onPointerMove(event: PointerEvent) {
@@ -856,7 +859,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
                     buildingType: type
                 });
                 battlefieldView.structureBuilt(build.entity);
-                showToast(`¡${type.toUpperCase()} CONSTRUIDO!`);
+                showToast(`${structurePresentation(type).fullName} construido`);
             } else {
                 dispatchInteraction({ type: 'cancel' });
                 showToast("¡Recursos insuficientes!");
@@ -1871,7 +1874,9 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             exitToMenu: exitToMainMenu,
             pauseGame: togglePause,
             resumeGame: togglePause,
-            toggleDemolishMode,
+            toggleSellMode,
+            cancelMode,
+            confirmSale,
             selectBuilding: selectBuildingToPlace,
             trainUnit,
             activateReward: activatePlayerReward,

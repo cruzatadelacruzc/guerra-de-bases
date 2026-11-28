@@ -1,16 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { STRUCTURE_DEFINITIONS } from '../game/definitions/structures.ts';
 import { gameHudTemplate } from './templates.ts';
 
-test('the build buttons show each structure cost from the shared definitions', () => {
-  for (const [id, kind] of [
-    ['build-generator', 'generator'],
-    ['build-barracks', 'barracks'],
-    ['build-turret', 'turret']
-  ] as const) {
-    const button = gameHudTemplate.slice(gameHudTemplate.indexOf(`id="${id}"`));
-    const label = button.slice(0, button.indexOf('</button>'));
-    assert.match(label, new RegExp(`⚡ ${STRUCTURE_DEFINITIONS[kind].cost} ORO`), id);
+test('the HUD template has the action bar and its hint, and no build or train buttons', () => {
+  assert.match(gameHudTemplate, /id="hud-action-bar"/);
+  assert.match(gameHudTemplate, /id="hud-action-hint"/);
+  for (const id of ['build-generator', 'build-barracks', 'build-turret', 'demolish-mode', 'train-rifleman', 'train-tank']) {
+    assert.doesNotMatch(gameHudTemplate, new RegExp(`id="${id}"`), id);
   }
+});
+
+test('the HUD template no longer uses the lightning bolt for gold', () => {
+  assert.doesNotMatch(gameHudTemplate, /⚡/);
 });

@@ -5,12 +5,10 @@ import {
   mainMenuTemplate,
   pauseModalTemplate,
 } from './templates.ts';
-import { BuildMenu, keepsControlsOpen } from './BuildMenu.ts';
 import { ControlsDrawer } from './ControlsDrawer.ts';
 import { GameHud } from './GameHud.ts';
 import { getRewardDefinitionForDifficulty, REWARD_DEFINITIONS } from '../game/rewardSystem.ts';
 import type {
-  BarracksProductionView,
   GameActions,
   GameOverSummary,
   GameUiPort,
@@ -24,10 +22,12 @@ import { ToastNotifications } from './ToastNotifications.ts';
 import { createRewardIcon, getRewardCategory, getRewardFacts } from './rewardPresentation.ts';
 import { ScrollCues } from './ScrollCues.ts';
 import { createUiIcon } from './uiIcons.ts';
+import { ActionBar } from './hud/ActionBar.ts';
+import { ActionHint } from './hud/ActionHint.ts';
 import { FactionStrip } from './hud/FactionStrip.ts';
 import type { HudView, RewardButtonState } from './hud/hudView.ts';
 
-// Temporary: removed in Tasks 7 and 9. Maps the presenter's reward states onto the old drawer's.
+// Temporary: removed in Task 9. Maps the presenter's reward states onto the old drawer's.
 const DRAWER_REWARD_STATUS: Readonly<Record<RewardButtonState, RewardStatus>> = {
   'missing-points': 'LOCKED',
   'missing-gold': 'INSUFFICIENT GOLD',
@@ -44,7 +44,6 @@ export class GameUI implements GameUiPort {
   readonly #root: HTMLElement;
   #mounted = false;
   #actions: GameActions | undefined;
-  #buildMenu: BuildMenu | undefined;
   #controls: ControlsDrawer | undefined;
   #hud: GameHud | undefined;
   #toast: ToastNotifications | undefined;
@@ -52,9 +51,8 @@ export class GameUI implements GameUiPort {
   #rewardCues: ScrollCues | undefined;
   #playerStrip: FactionStrip | undefined;
   #enemyStrip: FactionStrip | undefined;
-  // Temporary: removed in Tasks 7 and 9. Last numbers sent to the old drawer.
-  readonly #drawerInputs: number[] = [];
-  readonly #drawerScratch: number[] = [];
+  #actionBar: ActionBar | undefined;
+  // Temporary: removed in Task 9. Last numbers sent to the old rewards drawer.
   readonly #rewardInputs: number[] = [];
   readonly #rewardScratch: number[] = [];
   #drawerDifficulty: MissionSettings['difficulty'] = 'normal';
@@ -72,12 +70,15 @@ export class GameUI implements GameUiPort {
       pauseModalTemplate,
       gameOverTemplate,
     ].join('\n');
-    this.#buildMenu = new BuildMenu(this.#root);
     this.#controls = new ControlsDrawer(this.#root);
     this.#hud = new GameHud(this.#root);
     this.#toast = new ToastNotifications(this.#root);
     this.#playerStrip = new FactionStrip(this.#element<HTMLElement>('hud-faction-player'), 'player');
     this.#enemyStrip = new FactionStrip(this.#element<HTMLElement>('hud-faction-enemy'), 'enemy');
+    this.#actionBar = new ActionBar(
+      this.#element<HTMLElement>('hud-action-bar'),
+      new ActionHint(this.#element<HTMLElement>('hud-action-hint'))
+    );
     this.#root.addEventListener('click', this.#handleClick);
     this.#renderRewardTeaser();
     this.#renderMissionRules(this.getMissionSettings().difficulty);
@@ -111,8 +112,8 @@ export class GameUI implements GameUiPort {
   }
 
   enterGameplay(): void {
-    // A new match: forget what the old drawer showed and read the difficulty once.
-    this.#drawerInputs.length = 0;
+    // A new match: forget what the rewards drawer showed, reopen Construir and read the difficulty once.
+    this.#actionBar?.reset();
     this.#rewardInputs.length = 0;
     this.#drawerDifficulty = this.getMissionSettings().difficulty;
     this.#element<HTMLElement>('canvas-container').classList.remove('hidden');
@@ -146,7 +147,7 @@ export class GameUI implements GameUiPort {
   render(view: Readonly<HudView>): void {
     this.#playerStrip?.render(view.player);
     this.#enemyStrip?.render(view.enemy);
-    this.#feedDrawer(view);
+    this.#actionBar?.render(view);
     this.#feedRewards(view);
   }
 
@@ -154,9 +155,8 @@ export class GameUI implements GameUiPort {
     this.#hud?.flashNexusAlert();
   }
 
-  setDemolishMode(active: boolean): void {
-    this.#buildMenu?.setDemolishMode(active);
-  }
+  // Temporary: removed from the port in Task 9. The bar shows the mode from the HudView.
+  setDemolishMode(_active: boolean): void {}
 
   setAutoZoom(enabled: boolean): void {
     const button = this.#element<HTMLButtonElement>('btn-auto-zoom');
@@ -165,7 +165,6 @@ export class GameUI implements GameUiPort {
   }
 
   setPlacementActive(active: boolean): void {
-    this.#buildMenu?.setPlacementActive(active);
     // The open drawer covers the bottom of the screen, where the player's own
     // base sits; fold it so the player can tap next to their Nexus.
     if (active) this.#controls?.setExpanded(false);
@@ -185,41 +184,7 @@ export class GameUI implements GameUiPort {
     this.#permanentUnlockCount = count;
   }
 
-  // Temporary: removed in Tasks 7 and 9. Feeds the old drawer only when its numbers change.
-  #feedDrawer(view: Readonly<HudView>): void {
-    const scratch = this.#drawerScratch;
-    scratch.length = 0;
-    scratch.push(view.player.gold);
-    for (const producer of view.producers) scratch.push(producer.total, producer.free);
-    for (const action of view.actions) {
-      if (action.presentation.kind === 'unit') scratch.push(action.orders, action.progressPercent);
-    }
-    if (sameNumbers(scratch, this.#drawerInputs)) return;
-    this.#drawerInputs.length = 0;
-    this.#drawerInputs.push(...scratch);
-
-    let barracksCount = 0;
-    let availableFactories = 0;
-    for (const producer of view.producers) {
-      if (producer.producer.id !== 'barracks') continue;
-      barracksCount += producer.total;
-      availableFactories += producer.free;
-    }
-    const production: BarracksProductionView[] = [];
-    for (const action of view.actions) {
-      if (action.presentation.kind !== 'unit' || action.productionSeconds === null) continue;
-      for (let order = 0; order < action.orders; order++) {
-        production.push({
-          unit: action.presentation.id,
-          remainingSeconds: action.productionSeconds * (1 - action.progressPercent / 100),
-          durationSeconds: action.productionSeconds,
-        });
-      }
-    }
-    this.#buildMenu?.updateResources(view.player.gold, barracksCount, availableFactories, production);
-  }
-
-  // Temporary: removed in Tasks 7 and 9.
+  // Temporary: removed in Task 9.
   #feedRewards(view: Readonly<HudView>): void {
     const scratch = this.#rewardScratch;
     scratch.length = 0;
@@ -309,9 +274,8 @@ export class GameUI implements GameUiPort {
       }
       return;
     }
-    if (actions && this.#buildMenu?.dispatchAction(id, actions)) {
+    if (actions && this.#actionBar?.handleClick(button, actions)) {
       event.stopPropagation();
-      if (!keepsControlsOpen(id)) this.#controls?.setExpanded(false);
     }
   };
 

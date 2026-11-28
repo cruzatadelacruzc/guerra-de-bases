@@ -1,5 +1,4 @@
 import { uiIconMarkup } from './uiIcons.ts';
-import { STRUCTURE_DEFINITIONS } from '../game/definitions/structures.ts';
 
 export const canvasTemplate = `<!-- 3D Canvas Container -->
     <div id="canvas-container" class="absolute inset-0 w-full h-full z-0"></div>
@@ -76,7 +75,7 @@ export const mainMenuTemplate = `<div id="main-menu" class="absolute inset-0 z-3
     </div>`;
 
 export const gameHudTemplate = `<div id="game-hud" class="hidden absolute inset-0 z-20 pointer-events-none">
-        <div class="hud-strip pointer-events-auto">
+        <div class="hud-strip pointer-events-none">
             <div id="hud-faction-player"></div>
             <button id="btn-pause-game" class="hud-pause" type="button" aria-label="Pausar partida">${uiIconMarkup('pause')}</button>
             <div id="hud-faction-enemy"></div>
@@ -89,67 +88,18 @@ export const gameHudTemplate = `<div id="game-hud" class="hidden absolute inset-
                 Mensaje Táctico
             </div>
         </div>
-        <div class="game-controls-drawer pointer-events-auto">
+        <div class="hud-bottom">
+            <div id="hud-action-bar"></div>
+        </div>
+        <div id="hud-action-hint"></div>
+        <!-- Temporary: holds only the rewards panel until Task 9 replaces it with buttons. -->
+        <div class="game-controls-drawer hud-drawer-temp pointer-events-auto">
             <button id="btn-toggle-controls" class="cyber-button game-controls-toggle" type="button" aria-expanded="false" aria-controls="game-controls-content">
                 <span class="game-controls-toggle-copy"><span class="game-controls-kicker">COMANDO DE CAMPO</span><span class="game-controls-label">ABRIR CENTRO DE MANDO</span></span>
                 <span id="controls-toggle-icon" class="game-controls-toggle-icon" aria-hidden="true">＋</span>
             </button>
             <div id="game-controls-content" class="hidden game-controls-content">
 
-            <!-- Structure Build Menu -->
-            <div class="cyber-panel p-3 rounded-xl flex flex-col gap-2 w-full md:w-auto">
-                <div class="flex justify-between items-center px-1">
-                    <span class="font-orbitron text-[11px] font-bold text-cyan-400 uppercase tracking-wider">CONSTRUIR ESTRUCTURAS</span>
-                    <span id="cancel-build-hint" class="hidden text-[10px] text-yellow-400 font-mono animate-pulse"><span class="game-keyboard-hint">ESC · CANCELAR</span><span class="game-touch-hint">TOCA EL TERRENO PARA COLOCAR</span></span>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button id="build-generator" class="cyber-button p-2.5 flex flex-col items-center min-w-[105px] text-left">
-                        <span class="text-xs font-bold text-yellow-300">Generador</span>
-                        <span class="text-[10px] text-slate-300">+12 Oro/sec</span>
-                        <span class="text-xs font-mono text-yellow-400 font-bold mt-1">⚡ ${STRUCTURE_DEFINITIONS.generator.cost} ORO</span>
-                    </button>
-                    <button id="build-barracks" class="cyber-button p-2.5 flex flex-col items-center min-w-[105px] text-left">
-                        <span class="text-xs font-bold text-cyan-300">Barracas</span>
-                        <span class="text-[10px] text-slate-300">Entrena Tropas</span>
-                        <span class="text-xs font-mono text-yellow-400 font-bold mt-1">⚡ ${STRUCTURE_DEFINITIONS.barracks.cost} ORO</span>
-                    </button>
-                    <button id="build-turret" class="cyber-button p-2.5 flex flex-col items-center min-w-[105px] text-left">
-                        <span class="text-xs font-bold text-indigo-300">Torreta Láser</span>
-                        <span class="text-[10px] text-slate-300">Defensa Base</span>
-                        <span class="text-xs font-mono text-yellow-400 font-bold mt-1">⚡ ${STRUCTURE_DEFINITIONS.turret.cost} ORO</span>
-                    </button>
-                    <button id="demolish-mode" class="cyber-button p-2.5 flex flex-col items-center min-w-[100px] text-left border-red-500/60 hover:border-red-400">
-                        <span class="text-xs font-bold text-red-400">🗑️ Borrar / Vender</span>
-                        <span class="text-[10px] text-slate-300">Recupera 70% Oro</span>
-                        <span id="demolish-status" class="text-[10px] font-mono text-slate-400 mt-1">INACTIVO</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Troop Recruitment Menu -->
-            <div class="cyber-panel p-3 rounded-xl flex flex-col gap-2 w-full md:w-auto">
-                <div class="flex justify-between items-center px-1">
-                    <span class="font-orbitron text-[11px] font-bold text-cyan-400 uppercase tracking-wider">BATALLÓN DE ATAQUE</span>
-                    <span id="barracks-status" class="text-[10px] text-slate-400">Barracas: <span class="text-red-400 font-bold">No construida</span></span>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button id="train-rifleman" disabled class="cyber-button p-3 flex flex-col items-center min-w-[130px] text-left border-cyan-400">
-                        <div class="flex items-center gap-1">
-                            <span class="text-xs font-bold text-cyan-200">Soldado Ráfaga</span>
-                        </div>
-                        <span class="text-[10px] text-cyan-400 font-medium">Disparo Rápido / Ligero</span>
-                        <span class="text-xs font-mono text-yellow-400 font-bold mt-1">⚡ 50 ORO</span>
-                    </button>
-
-                    <button id="train-tank" disabled class="cyber-button p-3 flex flex-col items-center min-w-[130px] text-left border-indigo-500">
-                        <div class="flex items-center gap-1">
-                            <span class="text-xs font-bold text-indigo-200">Tanque Blindado</span>
-                        </div>
-                        <span class="text-[10px] text-slate-300">Ataque Pesado / Explosivo</span>
-                        <span class="text-xs font-mono text-yellow-400 font-bold mt-1">⚡ 180 ORO</span>
-                    </button>
-                </div>
-            </div>
             <section id="tactical-rewards-panel" class="cyber-panel tactical-rewards-panel" aria-label="Apoyo táctico">
                 <div class="tactical-rewards-heading">
                     <div>

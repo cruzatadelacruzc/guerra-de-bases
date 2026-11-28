@@ -1,0 +1,72 @@
+import { formatSeconds } from './hudFormat.ts';
+import type { ActionView, ModeView, ProducerView, RewardButtonView } from './hudView.ts';
+
+/** Why an action cannot be used right now; null when it is available. */
+export function actionHint(action: Readonly<ActionView>): string | null {
+  switch (action.state) {
+    case 'unaffordable':
+      return `Faltan ${action.missingGold} de oro para ${action.presentation.fullName}`;
+    case 'requirement':
+      return action.requirement ? `Construye ${action.requirement.indefiniteName} primero` : null;
+    case 'busy':
+      return action.requirement ? `Sin ${action.requirement.pluralName} libres` : null;
+    case 'available':
+    case 'selected':
+      return null;
+  }
+}
+
+/** Why a reward cannot be activated right now; null when it is ready. */
+export function rewardHint(reward: Readonly<RewardButtonView>): string | null {
+  switch (reward.state) {
+    case 'missing-points':
+      return `${reward.title}: faltan ${reward.missingPoints} CP`;
+    case 'missing-gold':
+      return `${reward.title}: faltan ${reward.missingGold} de oro`;
+    case 'no-target':
+      return `${reward.title}: no hay objetivos`;
+    case 'cooldown':
+      return `Recarga: ${formatSeconds(reward.remainingSeconds)}`;
+    case 'active':
+      return `${reward.title} en curso`;
+    case 'ready':
+      return null;
+  }
+}
+
+/** The short label under a reward button. */
+export function rewardPill(reward: Readonly<RewardButtonView>): string {
+  switch (reward.state) {
+    case 'missing-points':
+      return `${reward.pointsCost - reward.missingPoints}/${reward.pointsCost} CP`;
+    case 'missing-gold':
+      return `faltan ${reward.missingGold}`;
+    case 'no-target':
+      return 'sin objetivo';
+    case 'cooldown':
+    case 'active':
+      return formatSeconds(reward.remainingSeconds);
+    case 'ready':
+      return 'LISTO';
+  }
+}
+
+/** What the action bar says while a mode is active. */
+export function modeText(mode: Readonly<ModeView>): string {
+  switch (mode.kind) {
+    case 'none':
+      return '';
+    case 'placing':
+      return `Colocando ${mode.structure.shortName} · toca tu zona`;
+    case 'selling':
+      return 'Vender · toca una estructura tuya';
+    case 'confirmingSale':
+      return `${mode.structure.shortName} · +${mode.refund} de oro`;
+  }
+}
+
+/** The "Barracas 1/2 libres" line above the army group. */
+export function producerChip(producer: Readonly<ProducerView>): string {
+  if (producer.total === 0) return `Sin ${producer.producer.fullName}`;
+  return `${producer.producer.pluralName} ${producer.free}/${producer.total} libres`;
+}

@@ -24,10 +24,13 @@
   grid-template-columns: minmax(0, 1fr) var(--hud-target) minmax(0, 1fr);
   align-items: center;
   gap: var(--hud-gap);
+  /* Touches pass through the gaps to the field; only the panels and Pausa take them (§5.8). */
+  pointer-events: none;
 }
 
 .hud-faction {
   --hud-side: var(--hud-player);
+  pointer-events: auto;
   box-sizing: border-box;
   display: flex;
   height: var(--hud-target);
@@ -177,6 +180,7 @@
 }
 
 .hud-pause {
+  pointer-events: auto;
   display: grid;
   width: var(--hud-target);
   height: var(--hud-target);
@@ -216,5 +220,450 @@
 
   .hud-auto {
     top: calc(max(0.3rem, env(safe-area-inset-top)) + var(--hud-target) + var(--hud-gap));
+  }
+}
+
+/* Bottom action bar (§5.3, §5.4). Only the controls take touches; everything else lets them through. */
+:root {
+  /* Task 9 sets the width of the reward buttons that sit beside the bar in landscape. */
+  --hud-rewards-width: 0px;
+}
+
+.hud-bottom {
+  position: absolute;
+  right: max(0.5rem, env(safe-area-inset-right));
+  bottom: max(0.5rem, env(safe-area-inset-bottom));
+  left: max(0.5rem, env(safe-area-inset-left));
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.hud-bar {
+  box-sizing: border-box;
+  display: flex;
+  width: calc(100% - var(--hud-rewards-width));
+  flex: none;
+  align-items: flex-end;
+  gap: var(--hud-gap);
+  pointer-events: none;
+  font-family: 'Rajdhani', sans-serif;
+}
+
+.hud-spacer {
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.hud-group {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: flex-end;
+  gap: var(--hud-gap);
+  pointer-events: none;
+}
+
+.hud-tiles {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  gap: var(--hud-gap);
+  pointer-events: none;
+}
+
+/* The open group does not fit even alone: it scrolls inside the bar, one tile at a time. */
+.hud-group.is-scroll {
+  flex: 1 1 0;
+}
+
+/* The scrolling group takes every free pixel, so the spacer must not share them. */
+.hud-group.is-scroll ~ .hud-spacer {
+  display: none;
+}
+
+.hud-group.is-scroll .hud-tiles {
+  margin-right: 40px; /* room for the "+N" cue, so it never covers a tile */
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.hud-group.is-scroll .hud-tiles::-webkit-scrollbar {
+  display: none;
+}
+
+.hud-group.is-scroll .hud-tile {
+  flex: 0 0 var(--hud-tile);
+  scroll-snap-align: start;
+}
+
+/* "Barracas 1/2 libres": floats above the army group so it never widens the bar. */
+.hud-chips {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.hud-chip {
+  padding: 2px 6px;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+  background: var(--hud-panel);
+  color: #cbd5e1;
+  font-size: var(--hud-text-min);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.hud-more {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  width: 32px;
+  place-items: center;
+  border: 1.5px solid var(--hud-player);
+  border-radius: 8px;
+  background: var(--hud-panel);
+  color: #67e8f9;
+  font-size: 13px;
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.hud-more[hidden],
+.hud-badge[hidden],
+.hud-hint[hidden] {
+  display: none;
+}
+
+.hud-tile,
+.hud-cat,
+.hud-confirm,
+.hud-cancel {
+  box-sizing: border-box;
+  margin: 0;
+  border-radius: 8px;
+  color: #e2e8f0;
+  cursor: pointer;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: var(--hud-text-min);
+  font-weight: 700;
+  line-height: 1.05;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.hud-tile:focus-visible,
+.hud-cat:focus-visible,
+.hud-confirm:focus-visible,
+.hud-cancel:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 2px;
+}
+
+.hud-tile {
+  position: relative;
+  display: flex;
+  width: var(--hud-tile);
+  height: var(--hud-tile);
+  min-width: 52px;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 3px 2px 6px;
+  border: 1.5px solid var(--hud-player);
+  background: var(--hud-panel);
+}
+
+.hud-tile .ui-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.hud-tile-top {
+  display: flex;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.hud-tile-time {
+  color: #a8b5c7;
+}
+
+.hud-tile-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-tile-cost {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 2px;
+  color: var(--hud-gold);
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.hud-cost-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-lock {
+  display: none;
+}
+
+/* States are never expressed with opacity (§5.2). */
+/* Cannot afford it: looks switched off (grey border, flat panel) without opacity, but stays tappable to explain why. */
+.hud-tile.is-unaffordable {
+  border-color: #64748b;
+  background: #111c28;
+  color: #94a3b8;
+}
+
+.hud-tile.is-unaffordable .hud-tile-cost {
+  color: var(--hud-warn);
+}
+
+.hud-tile.is-requirement {
+  border-style: dashed;
+}
+
+.hud-tile.is-requirement .hud-tile-cost {
+  color: #cbd5e1;
+  font-family: 'Rajdhani', sans-serif;
+}
+
+.hud-tile.is-requirement .hud-lock {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+}
+
+.hud-tile.is-busy {
+  background: #1b2a3a;
+}
+
+.hud-tile.is-selected {
+  outline: 2px solid #67e8f9;
+}
+
+.hud-sell {
+  border-color: #94a3b8;
+}
+
+.hud-progress {
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  left: 4px;
+  display: none;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(148, 163, 184, 0.3);
+}
+
+.hud-tile.has-orders .hud-progress {
+  display: block;
+}
+
+.hud-progress-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--hud-player);
+}
+
+.hud-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--hud-player);
+  color: #021018;
+  font-size: var(--hud-text-min);
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+}
+
+.hud-cat {
+  display: grid;
+  width: 44px;
+  height: var(--hud-tile);
+  flex: none;
+  padding: 0;
+  place-items: center;
+  border: 1.5px solid #64748b;
+  background: var(--hud-panel);
+  color: #cbd5e1;
+}
+
+.hud-cat .ui-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.hud-cat.is-open {
+  border-color: var(--hud-player);
+  color: #67e8f9;
+}
+
+/* A mode replaces the bar in its own spot, at the same height (§5.4). */
+.hud-mode {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: var(--hud-tile);
+  min-width: 0;
+  align-items: center;
+  gap: var(--hud-gap);
+  padding: 0 var(--hud-gap);
+  border: 1.5px solid var(--hud-player);
+  border-radius: 8px;
+  background: var(--hud-panel);
+  color: #e2e8f0;
+  pointer-events: auto;
+}
+
+.hud-mode > .ui-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  color: #67e8f9;
+}
+
+.hud-mode-text {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: baseline;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hud-mode-fixed {
+  flex: none;
+  white-space: pre;
+}
+
+.hud-mode-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-confirm {
+  min-width: 72px;
+  height: var(--hud-target);
+  flex: none;
+  padding: 0 12px;
+  border: 1.5px solid var(--hud-player);
+  background: var(--hud-player);
+  color: #021018;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.hud-cancel {
+  display: flex;
+  width: 56px;
+  height: 48px;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  border: 1.5px solid #94a3b8;
+  background: transparent;
+}
+
+.hud-cancel .ui-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* A reason anchored to the control that was tapped (§5.9). */
+.hud-hint {
+  position: fixed;
+  z-index: 6;
+  max-width: min(20rem, calc(100vw - 16px));
+  padding: 6px 10px;
+  border: 1.5px solid var(--hud-player);
+  border-radius: 8px;
+  background: #0b1622;
+  color: #f1f5f9;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+/* Landscape: the bar is centred at the bottom; the player's base sits above it, on the left (§5.8). */
+@media (orientation: landscape) {
+  .hud-bar {
+    justify-content: center;
+  }
+
+  .hud-spacer {
+    display: none;
+  }
+
+  .hud-mode {
+    width: min(100%, 26rem);
+  }
+}
+
+/* Temporary: the rewards drawer rides above the bar until Task 9 replaces it with buttons. */
+#game-hud > div.game-controls-drawer.hud-drawer-temp {
+  bottom: calc(max(0.5rem, env(safe-area-inset-bottom)) + var(--hud-tile) + var(--hud-gap));
+}
+
+/* The mode line rises into the bar's place instead of popping in. */
+@keyframes hud-mode-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hud-mode {
+  animation: hud-mode-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-mode {
+    animation: none;
   }
 }
