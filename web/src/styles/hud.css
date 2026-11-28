@@ -347,7 +347,19 @@
   margin-right: 40px; /* room for the "+N" cue, so it never covers a tile */
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  /* Glides to each snap point instead of jumping, and never hands the swipe to the page or the camera. */
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+  /* No scrollbar: the "+N" cue says there is more. */
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-group.is-scroll .hud-tiles {
+    scroll-behavior: auto;
+  }
 }
 
 .hud-group.is-scroll .hud-tiles::-webkit-scrollbar {
