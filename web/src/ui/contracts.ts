@@ -6,14 +6,6 @@ export type BuildingType = BuildableStructureKind;
 export type UnitType = SoldierKind;
 export type Difficulty = 'easy' | 'normal' | 'hard';
 export type RewardId = 'artillery_strike' | 'air_strike' | 'defensive_shield';
-export type RewardStatus =
-  | 'LOCKED'
-  | 'INSUFFICIENT GOLD'
-  | 'READY'
-  | 'ACTIVE'
-  | 'NO VALID TARGET'
-  | 'COOLDOWN';
-
 export interface MissionSettings {
   difficulty: Difficulty;
   mode: 'ai';
@@ -55,20 +47,6 @@ export interface GameActions {
   toggleAutoZoom(): void;
 }
 
-export interface RewardCardState {
-  id: RewardId;
-  status: RewardStatus;
-  remainingSeconds: number;
-  cooldownSeconds: number;
-}
-
-export interface RewardUiState {
-  difficulty: Difficulty;
-  combatPoints: number;
-  gold: number;
-  rewards: readonly RewardCardState[];
-}
-
 export interface GameUiPort {
   getCanvasContainer(): HTMLElement;
   bindActions(actions: GameActions): void;
@@ -81,8 +59,6 @@ export interface GameUiPort {
   render(view: Readonly<HudView>): void;
   /** Pulses a red screen-edge warning while the player's Nexus is being hit. */
   flashNexusAlert(): void;
-  setDemolishMode(active: boolean): void;
-  setPlacementActive(active: boolean): void;
   setUnlocks(unlocks: readonly UnlockView[]): void;
   showGameOver(summary: GameOverSummary): void;
   setPermanentUnlockCount(count: number): void;

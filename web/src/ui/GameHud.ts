@@ -1,24 +1,17 @@
-import { getRewardDefinitionForDifficulty } from '../game/rewardSystem.ts';
-import type { GameOverSummary, RewardUiState } from './contracts.ts';
+import type { GameOverSummary } from './contracts.ts';
 import { CountUpAnimator, formatClockDuration, parseClockDuration, type CountUpTarget } from './countUp.ts';
 import { getRetryHint } from './gameOverHints.ts';
-import { createRewardIcon, getRewardCategory } from './rewardPresentation.ts';
 
 /** How long the game-over actions ignore taps after the screen appears. */
 const GAME_OVER_ARMING_MS = 600;
 
 export class GameHud {
   readonly #root: ParentNode;
-  readonly #rewardCards: HTMLElement;
-  #rewardStructureKey = '';
   readonly #countUp = new CountUpAnimator();
   #armTimer: number | undefined;
 
   constructor(root: ParentNode) {
     this.#root = root;
-    const rewardCards = root.querySelector<HTMLElement>('#tactical-reward-cards');
-    if (!rewardCards) throw new Error('Tactical reward card container is missing');
-    this.#rewardCards = rewardCards;
     this.#element<HTMLElement>('game-over-modal').addEventListener('keydown', this.#trapGameOverFocus);
   }
 
@@ -36,99 +29,6 @@ export class GameHud {
       restart.focus();
     }
   };
-
-  setRewardState(state: RewardUiState): void {
-    this.#element<HTMLElement>('reward-combat-points').innerText = String(state.combatPoints);
-    this.#element<HTMLElement>('reward-gold-balance').innerText = String(Math.floor(state.gold));
-    const structureKey = `${state.difficulty}:${state.rewards.map((reward) => `${reward.id}-${reward.status}`).join('|')}`;
-    if (structureKey === this.#rewardStructureKey) {
-      this.#updateRewardTimers(state);
-      return;
-    }
-    this.#rewardStructureKey = structureKey;
-    const cards: HTMLElement[] = [];
-
-    for (const rewardState of state.rewards) {
-      const definition = getRewardDefinitionForDifficulty(rewardState.id, state.difficulty);
-      const card = document.createElement('article');
-      card.className = `tactical-reward-card is-${rewardState.status.toLowerCase().replaceAll(' ', '-')}`;
-      card.dataset.rewardCard = rewardState.id;
-      const heading = document.createElement('header');
-      heading.className = 'tactical-reward-card-heading';
-      const identity = document.createElement('div');
-      identity.className = 'tactical-reward-identity';
-      identity.append(createRewardIcon(rewardState.id));
-      const titleGroup = document.createElement('div');
-      const category = document.createElement('span');
-      category.className = 'tactical-reward-category';
-      category.textContent = getRewardCategory(rewardState.id);
-      const title = document.createElement('h3');
-      title.textContent = definition.title;
-      titleGroup.append(category, title);
-      identity.append(titleGroup);
-      const status = document.createElement('span');
-      status.className = 'tactical-reward-status';
-      status.textContent = rewardState.status;
-      heading.append(identity, status);
-
-      const description = document.createElement('p');
-      description.className = 'tactical-reward-description';
-      description.textContent = definition.description;
-      const costs = document.createElement('div');
-      costs.className = 'tactical-reward-costs';
-      const points = document.createElement('span');
-      const pointsValue = document.createElement('b');
-      pointsValue.textContent = String(definition.pointsCost);
-      points.append(pointsValue, ' CP');
-      const gold = document.createElement('span');
-      const goldValue = document.createElement('b');
-      goldValue.textContent = String(definition.goldCost);
-      gold.append(goldValue, ' ORO');
-      costs.append(points, gold);
-      card.append(heading, description, costs);
-
-      if (rewardState.status === 'ACTIVE') {
-        const timer = document.createElement('p');
-        timer.className = 'tactical-reward-timer';
-        timer.textContent = `ACTIVA · ${rewardState.remainingSeconds.toFixed(1)} s`;
-        card.append(timer);
-      } else if (rewardState.status === 'COOLDOWN') {
-        const timer = document.createElement('p');
-        timer.className = 'tactical-reward-timer';
-        timer.textContent = `RECARGA · ${rewardState.cooldownSeconds.toFixed(1)} s`;
-        card.append(timer);
-      }
-
-      if (rewardState.status === 'READY') {
-        const activate = document.createElement('button');
-        activate.type = 'button';
-        activate.dataset.rewardId = rewardState.id;
-        activate.className = 'cyber-button tactical-reward-action';
-        activate.textContent = 'ACTIVAR APOYO';
-        card.append(activate);
-      }
-      cards.push(card);
-    }
-
-    this.#rewardCards.replaceChildren(...cards);
-    this.#updateRewardTimers(state);
-  }
-
-  #updateRewardTimers(state: RewardUiState): void {
-    for (const rewardState of state.rewards) {
-      const card = this.#rewardCards.querySelector<HTMLElement>(
-        `[data-reward-card="${rewardState.id}"]`
-      );
-      if (!card) continue;
-      const timer = card.querySelector<HTMLElement>('.tactical-reward-timer');
-      if (!timer) continue;
-      if (rewardState.status === 'ACTIVE') {
-        timer.textContent = `ACTIVA · ${rewardState.remainingSeconds.toFixed(1)} s`;
-      } else if (rewardState.status === 'COOLDOWN') {
-        timer.textContent = `RECARGA · ${rewardState.cooldownSeconds.toFixed(1)} s`;
-      }
-    }
-  }
 
   showGameOver(summary: GameOverSummary): void {
     const isVictory = summary.victory;

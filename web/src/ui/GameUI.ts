@@ -5,7 +5,6 @@ import {
   mainMenuTemplate,
   pauseModalTemplate,
 } from './templates.ts';
-import { ControlsDrawer } from './ControlsDrawer.ts';
 import { GameHud } from './GameHud.ts';
 import { getRewardDefinitionForDifficulty, REWARD_DEFINITIONS } from '../game/rewardSystem.ts';
 import type {
@@ -13,9 +12,7 @@ import type {
   GameOverSummary,
   GameUiPort,
   MissionSettings,
-  RewardCardState,
   RewardId,
-  RewardStatus,
   UnlockView,
 } from './contracts.ts';
 import { ToastNotifications } from './ToastNotifications.ts';
@@ -25,26 +22,13 @@ import { createUiIcon } from './uiIcons.ts';
 import { ActionBar } from './hud/ActionBar.ts';
 import { ActionHint } from './hud/ActionHint.ts';
 import { FactionStrip } from './hud/FactionStrip.ts';
-import type { HudView, RewardButtonState } from './hud/hudView.ts';
-
-// Temporary: removed in Task 9. Maps the presenter's reward states onto the old drawer's.
-const DRAWER_REWARD_STATUS: Readonly<Record<RewardButtonState, RewardStatus>> = {
-  'missing-points': 'LOCKED',
-  'missing-gold': 'INSUFFICIENT GOLD',
-  'no-target': 'NO VALID TARGET',
-  cooldown: 'COOLDOWN',
-  active: 'ACTIVE',
-  ready: 'READY',
-};
-const DRAWER_REWARD_ORDER: readonly RewardButtonState[] = [
-  'missing-points', 'missing-gold', 'no-target', 'cooldown', 'active', 'ready',
-];
+import type { HudView } from './hud/hudView.ts';
+import { RewardButtons } from './hud/RewardButtons.ts';
 
 export class GameUI implements GameUiPort {
   readonly #root: HTMLElement;
   #mounted = false;
   #actions: GameActions | undefined;
-  #controls: ControlsDrawer | undefined;
   #hud: GameHud | undefined;
   #toast: ToastNotifications | undefined;
   #permanentUnlockCount = 0;
@@ -52,10 +36,7 @@ export class GameUI implements GameUiPort {
   #playerStrip: FactionStrip | undefined;
   #enemyStrip: FactionStrip | undefined;
   #actionBar: ActionBar | undefined;
-  // Temporary: removed in Task 9. Last numbers sent to the old rewards drawer.
-  readonly #rewardInputs: number[] = [];
-  readonly #rewardScratch: number[] = [];
-  #drawerDifficulty: MissionSettings['difficulty'] = 'normal';
+  #rewardButtons: RewardButtons | undefined;
 
   constructor(root: HTMLElement) {
     this.#root = root;
@@ -70,15 +51,13 @@ export class GameUI implements GameUiPort {
       pauseModalTemplate,
       gameOverTemplate,
     ].join('\n');
-    this.#controls = new ControlsDrawer(this.#root);
     this.#hud = new GameHud(this.#root);
     this.#toast = new ToastNotifications(this.#root);
     this.#playerStrip = new FactionStrip(this.#element<HTMLElement>('hud-faction-player'), 'player');
     this.#enemyStrip = new FactionStrip(this.#element<HTMLElement>('hud-faction-enemy'), 'enemy');
-    this.#actionBar = new ActionBar(
-      this.#element<HTMLElement>('hud-action-bar'),
-      new ActionHint(this.#element<HTMLElement>('hud-action-hint'))
-    );
+    const hint = new ActionHint(this.#element<HTMLElement>('hud-action-hint'));
+    this.#actionBar = new ActionBar(this.#element<HTMLElement>('hud-action-bar'), hint);
+    this.#rewardButtons = new RewardButtons(this.#element<HTMLElement>('hud-rewards'), hint);
     this.#root.addEventListener('click', this.#handleClick);
     this.#renderRewardTeaser();
     this.#renderMissionRules(this.getMissionSettings().difficulty);
@@ -112,15 +91,13 @@ export class GameUI implements GameUiPort {
   }
 
   enterGameplay(): void {
-    // A new match: forget what the rewards drawer showed, reopen Construir and read the difficulty once.
+    // A new match: reopen Construir and draw the reward buttons again.
     this.#actionBar?.reset();
-    this.#rewardInputs.length = 0;
-    this.#drawerDifficulty = this.getMissionSettings().difficulty;
+    this.#rewardButtons?.reset();
     this.#element<HTMLElement>('canvas-container').classList.remove('hidden');
     this.#element<HTMLElement>('main-menu').classList.add('opacity-0', 'pointer-events-none');
     this.#hud?.setPauseVisible(false);
     this.#hud?.setGameOverVisible(false);
-    this.#controls?.setExpanded(false);
     window.setTimeout(() => {
       this.#element<HTMLElement>('main-menu').classList.add('hidden');
       this.#hud?.setGameVisible(true);
@@ -148,26 +125,17 @@ export class GameUI implements GameUiPort {
     this.#playerStrip?.render(view.player);
     this.#enemyStrip?.render(view.enemy);
     this.#actionBar?.render(view);
-    this.#feedRewards(view);
+    this.#rewardButtons?.render(view.rewards);
   }
 
   flashNexusAlert(): void {
     this.#hud?.flashNexusAlert();
   }
 
-  // Temporary: removed from the port in Task 9. The bar shows the mode from the HudView.
-  setDemolishMode(_active: boolean): void {}
-
   setAutoZoom(enabled: boolean): void {
     const button = this.#element<HTMLButtonElement>('btn-auto-zoom');
     button.setAttribute('aria-pressed', String(enabled));
     button.setAttribute('aria-label', enabled ? 'Zoom automático activado' : 'Zoom automático desactivado');
-  }
-
-  setPlacementActive(active: boolean): void {
-    // The open drawer covers the bottom of the screen, where the player's own
-    // base sits; fold it so the player can tap next to their Nexus.
-    if (active) this.#controls?.setExpanded(false);
   }
 
   setUnlocks(unlocks: readonly UnlockView[]): void {
@@ -182,33 +150,6 @@ export class GameUI implements GameUiPort {
 
   setPermanentUnlockCount(count: number): void {
     this.#permanentUnlockCount = count;
-  }
-
-  // Temporary: removed in Task 9.
-  #feedRewards(view: Readonly<HudView>): void {
-    const scratch = this.#rewardScratch;
-    scratch.length = 0;
-    scratch.push(view.player.combatPoints, view.player.gold);
-    for (const reward of view.rewards) {
-      scratch.push(DRAWER_REWARD_ORDER.indexOf(reward.state), Math.round(reward.remainingSeconds * 10));
-    }
-    if (sameNumbers(scratch, this.#rewardInputs)) return;
-    this.#rewardInputs.length = 0;
-    this.#rewardInputs.push(...scratch);
-
-    const rewards: RewardCardState[] = view.rewards.map((reward) => ({
-      id: reward.id,
-      status: DRAWER_REWARD_STATUS[reward.state],
-      remainingSeconds: reward.state === 'active' ? reward.remainingSeconds : 0,
-      cooldownSeconds: reward.state === 'cooldown' ? reward.remainingSeconds : 0,
-    }));
-    this.#hud?.setRewardState({
-      difficulty: this.#drawerDifficulty,
-      combatPoints: view.player.combatPoints,
-      gold: view.player.gold,
-      rewards,
-    });
-    this.#controls?.setCombatPoints(view.player.combatPoints);
   }
 
   #handleClick = (event: MouseEvent): void => {
@@ -237,7 +178,6 @@ export class GameUI implements GameUiPort {
     }
     if (id === 'btn-pause-game') {
       event.stopPropagation();
-      this.#controls?.setExpanded(false);
       actions?.pauseGame();
       return;
     }
@@ -251,11 +191,6 @@ export class GameUI implements GameUiPort {
       actions?.resumeGame();
       return;
     }
-    if (id === 'btn-toggle-controls') {
-      event.stopPropagation();
-      this.#controls?.setExpanded(!this.#controls.expanded);
-      return;
-    }
     if (button.dataset.difficulty) {
       event.stopPropagation();
       this.#setDifficulty(button.dataset.difficulty);
@@ -265,13 +200,8 @@ export class GameUI implements GameUiPort {
       this.#showMenuTab(button.dataset.menuTab, button);
       return;
     }
-    if (button.dataset.rewardId) {
+    if (actions && this.#rewardButtons?.handleClick(button, actions)) {
       event.stopPropagation();
-      const rewardId = button.dataset.rewardId;
-      if (rewardId === 'artillery_strike' || rewardId === 'air_strike' || rewardId === 'defensive_shield') {
-        // Close the drawer so the strike (and its camera move) can be seen.
-        if (actions?.activateReward(rewardId)) this.#controls?.setExpanded(false);
-      }
       return;
     }
     if (actions && this.#actionBar?.handleClick(button, actions)) {
@@ -453,10 +383,4 @@ export class GameUI implements GameUiPort {
   #requireMounted(): void {
     if (!this.#mounted) throw new Error('Game UI must be mounted before it is used');
   }
-}
-
-function sameNumbers(a: readonly number[], b: readonly number[]): boolean {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
-  return true;
 }

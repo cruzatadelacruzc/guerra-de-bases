@@ -135,32 +135,7 @@ select {
     transform: translateX(-50%);
   }
 
-  #game-hud > div.game-controls-drawer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.35rem;
-    max-height: 42dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-  }
-
-  #game-hud > div.game-controls-drawer .cyber-button {
-    min-width: 0;
-    min-height: 44px;
-    padding: 0.4rem;
-    text-align: center;
-    line-height: 1rem;
-  }
-
-  #game-hud > div.game-controls-drawer .cyber-button span {
-    font-size: 0.62rem;
-  }
-
-  #cancel-build-hint,
-  #barracks-status {
-    font-size: 0.55rem;
-  }
+  
 
   #pause-modal {
     padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
@@ -190,12 +165,6 @@ select {
     transform: none;
   }
 
-  #game-hud > div.game-controls-drawer {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-height: 40dvh;
-    overflow-y: visible;
-  }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -209,68 +178,12 @@ select {
   }
 }
 
-.game-controls-drawer {
-  position: relative;
-  z-index: 25;
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-
-.game-controls-toggle {
-  display: flex;
-  min-height: 2.75rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.55rem 0.9rem;
-  border-color: rgba(34, 211, 238, 0.65);
-  background: rgba(5, 15, 28, 0.92);
-  color: #a5f3fc;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(12px);
-}
-
-.game-controls-toggle > span:last-child {
-  color: #67e8f9;
-  font-size: 1rem;
-}
-
-.game-controls-content:not(.hidden) {
-  display: flex;
-  width: 100%;
-  max-height: min(46dvh, 24rem);
-  align-items: flex-end;
-  gap: 0.65rem;
-  overflow: auto;
-  padding: 0.4rem;
-  border: 1px solid rgba(34, 211, 238, 0.22);
-  background: rgba(2, 7, 16, 0.84);
-  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(14px);
-  overscroll-behavior: contain;
-}
-
-.game-controls-content > .cyber-panel {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
 .unlock-panel:not(.hidden) {
   display: block;
   flex: 0 1 15rem;
   max-height: 14rem;
   overflow-y: auto;
   padding: 0.65rem;
-}
-
-.game-controls-content > .cyber-panel > div:last-child {
-  flex-wrap: wrap;
 }
 
 @media (max-width: 767px) {
@@ -292,56 +205,13 @@ select {
     font-size: 0.72rem;
   }
 
-  .game-controls-drawer {
-    position: absolute;
-    right: max(0.45rem, env(safe-area-inset-right));
-    bottom: max(0.45rem, env(safe-area-inset-bottom));
-    left: max(0.45rem, env(safe-area-inset-left));
-    width: auto;
-    align-items: stretch;
-  }
+  
 
-  .game-controls-toggle {
-    width: min(100%, 17rem);
-    min-height: 2.65rem;
-    align-self: center;
-    font-size: 0.6rem;
-  }
+  
 
-  .game-controls-content:not(.hidden) {
-    max-height: 48dvh;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.35rem;
-    padding: 0.35rem;
-  }
+  
 
-  .game-controls-content > .cyber-panel {
-    width: 100%;
-    padding: 0.45rem;
-  }
-
-  .game-controls-content > .cyber-panel > div:last-child {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.35rem;
-  }
-
-  .game-controls-content .cyber-button {
-    min-width: 0;
-    min-height: 2.65rem;
-    padding: 0.35rem;
-    text-align: center;
-    line-height: 1rem;
-  }
-
-  .game-controls-content .cyber-button span {
-    font-size: 0.62rem;
-  }
-
-  .game-controls-content > .cyber-panel > div:first-child > span:first-child {
-    font-size: 0.58rem;
-  }
+  
 
   .unlock-panel:not(.hidden) {
     max-height: 8rem;
@@ -350,12 +220,6 @@ select {
 }
 
 @media (max-width: 767px) and (orientation: landscape), (max-height: 500px) {
-  .game-controls-content:not(.hidden) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: end;
-    max-height: 42dvh;
-  }
 
   .unlock-panel:not(.hidden) {
     grid-column: 1 / -1;
@@ -374,191 +238,11 @@ select {
   display: none;
 }
 
-.game-auto-zoom {
-  min-width: 2.75rem;
-  min-height: 1.9rem;
-  padding: 0.2rem 0.45rem;
-  border-color: rgba(100, 116, 139, 0.45);
-  background: rgba(3, 12, 21, 0.85);
-  color: #64748b;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.55rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  white-space: nowrap;
-}
-
-.game-auto-zoom:hover:not(:disabled) {
-  background: rgba(3, 12, 21, 0.85);
-  transform: none;
-}
-
-.game-auto-zoom[aria-pressed="true"] {
-  border-color: rgba(34, 211, 238, 0.7);
-  color: #67e8f9;
-  box-shadow: 0 0 0.6rem rgba(34, 211, 238, 0.25);
-}
-
 .game-toast-anchor {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-}
-
-.game-controls-drawer {
-  position: absolute;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: max(0.75rem, env(safe-area-inset-bottom));
-  left: max(1rem, env(safe-area-inset-left));
-  z-index: 3;
-  display: flex;
-  width: min(100% - 2rem, 56rem);
-  flex-direction: column-reverse;
-  align-items: stretch;
-  gap: 0.45rem;
-  margin-inline: auto;
-}
-
-.game-controls-toggle {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  width: min(100%, 21rem);
-  min-height: 3.5rem;
-  align-items: center;
-  align-self: center;
-  gap: 0.75rem;
-  padding: 0.55rem 0.9rem;
-  border-color: rgba(34, 211, 238, 0.72);
-  background: linear-gradient(110deg, rgba(2, 18, 30, 0.97), rgba(4, 25, 34, 0.95));
-  color: #a5f3fc;
-  box-shadow: 0 0 1.3rem rgba(6, 182, 212, 0.12), 0 0.5rem 1.5rem #0008;
-}
-
-.game-controls-toggle-copy {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.1rem;
-}
-
-.game-controls-kicker {
-  color: #647d8e;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.48rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-}
-
-.game-controls-label {
-  /* The copy column aligns items to flex-start, so without this cap the label
-     keeps its max-content width and runs under the toggle icon instead of
-     ellipsizing. */
-  max-width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.game-controls-toggle-icon {
-  display: grid;
-  width: 1.85rem;
-  height: 1.85rem;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid rgba(103, 232, 249, 0.55);
-  border-radius: 50%;
-  color: #67e8f9;
-  font-size: 1.05rem;
-}
-
-.game-controls-content:not(.hidden) {
-  display: flex;
-  width: 100%;
-  max-height: min(34dvh, 18rem);
-  align-items: stretch;
-  gap: 0.55rem;
-  overflow: auto;
-  padding: 0.55rem;
-  border: 1px solid rgba(34, 211, 238, 0.36);
-  background:
-    linear-gradient(rgba(18, 117, 137, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(18, 117, 137, 0.045) 1px, transparent 1px),
-    rgba(2, 8, 15, 0.94);
-  background-size: 1rem 1rem;
-  box-shadow: 0 0 1.25rem rgba(6, 182, 212, 0.08), 0 0.75rem 2rem #000a;
-  backdrop-filter: blur(16px);
-  overscroll-behavior: contain;
-  scrollbar-color: #155e75 #07111a;
-}
-
-.game-controls-content > .cyber-panel {
-  display: flex;
-  min-width: 0;
-  flex: 1 1 0;
-  flex-direction: column;
-  gap: 0.45rem;
-  padding: 0.6rem;
-  border-radius: 0.35rem;
-  background: rgba(4, 15, 25, 0.92);
-  box-shadow: inset 0 0 1rem rgba(6, 182, 212, 0.04);
-}
-
-.game-controls-content > .cyber-panel > div:first-child {
-  min-height: 1.35rem;
-  border-bottom: 1px solid rgba(34, 211, 238, 0.16);
-}
-
-.game-controls-content > .cyber-panel > div:last-child {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.4rem;
-}
-
-.game-controls-content > .cyber-panel:nth-child(2) > div:last-child {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.game-controls-content .cyber-button {
-  display: flex;
-  min-width: 0;
-  min-height: 3rem;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.1rem;
-  padding: 0.35rem;
-  text-align: center;
-  line-height: 1.15;
-}
-
-.game-controls-content .cyber-button span:first-child {
-  font-size: 0.68rem;
-}
-
-.game-controls-content .cyber-button span:nth-child(2) {
-  font-size: 0.57rem;
-}
-
-.game-controls-content .cyber-button span:last-child {
-  margin-top: 0.08rem;
-  font-size: 0.58rem;
-}
-
-.game-controls-content .cyber-button:hover:not(:disabled) {
-  transform: none;
-}
-
-.game-controls-content .cyber-button:disabled {
-  opacity: 0.48;
 }
 
 .unlock-panel:not(.hidden) {
@@ -568,10 +252,6 @@ select {
   flex: 0 1 15rem;
   overflow-y: auto;
   padding: 0.55rem 0.3rem;
-}
-
-#game-controls-content > #unlock-panel.hidden {
-  display: none;
 }
 
 .game-keyboard-hint,
@@ -592,68 +272,18 @@ select {
 }
 
 @media (max-width: 767px) {
-  .game-controls-drawer {
-    right: max(0.4rem, env(safe-area-inset-right));
-    bottom: max(0.4rem, env(safe-area-inset-bottom));
-    left: max(0.4rem, env(safe-area-inset-left));
-    width: auto;
-    gap: 0.35rem;
-  }
 
-  .game-controls-toggle {
-    width: min(100%, 20rem);
-    min-height: 3rem;
-  }
+  
 
-  .game-controls-content:not(.hidden) {
-    max-height: min(36dvh, 18rem);
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.4rem;
-  }
+  
 
-  .game-controls-content > .cyber-panel {
-    flex: 0 0 auto;
-    gap: 0.35rem;
-    padding: 0.45rem;
-  }
+  
 
-  .game-controls-content > .cyber-panel > div:first-child {
-    min-height: 1.25rem;
-    gap: 0.3rem;
-  }
+  
 
-  .game-controls-content > .cyber-panel > div:first-child > span:first-child {
-    font-size: 0.55rem;
-  }
+  
 
-  .game-controls-content > .cyber-panel > div:last-child {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.3rem;
-  }
-
-  .game-controls-content .cyber-button {
-    min-height: 2.75rem;
-    padding: 0.3rem;
-  }
-
-  .game-controls-content .cyber-button span:first-child {
-    font-size: 0.62rem;
-  }
-
-  .game-controls-content .cyber-button span:nth-child(2) {
-    font-size: 0.53rem;
-  }
-
-  .game-controls-content .cyber-button span:last-child {
-    font-size: 0.55rem;
-  }
-
-  .game-controls-content #cancel-build-hint,
-  .game-controls-content #barracks-status {
-    font-size: 0.5rem;
-    text-align: right;
-  }
+  
 
   .unlock-panel:not(.hidden) {
     min-width: 0;
@@ -667,55 +297,18 @@ select {
 }
 
 @media (max-width: 767px) and (orientation: landscape), (max-height: 500px) {
-  .game-controls-drawer {
-    right: max(0.45rem, env(safe-area-inset-right));
-    bottom: max(0.3rem, env(safe-area-inset-bottom));
-    left: max(0.45rem, env(safe-area-inset-left));
-    width: min(100% - 1rem, 48rem);
-  }
 
-  .game-controls-toggle {
-    min-height: 2.65rem;
-  }
+  
 
-  .game-controls-content:not(.hidden) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-height: min(38dvh, 11rem);
-    padding: 0.3rem;
-  }
+  
 
-  .game-controls-content > .cyber-panel {
-    gap: 0.2rem;
-    padding: 0.3rem;
-  }
+  
 
-  .game-controls-content > .cyber-panel > div:last-child {
-    gap: 0.2rem;
-  }
-
-  .game-controls-content .cyber-button {
-    min-height: 2.75rem;
-    padding: 0.2rem;
-  }
-
-  .game-controls-content .cyber-button span:nth-child(2) {
-    display: none;
-  }
-
-  .game-controls-content .cyber-button span:last-child {
-    margin: 0;
-  }
+  
 
   .unlock-panel:not(.hidden) {
     grid-column: 1 / -1;
     max-height: 4.5rem;
-  }
-}
-
-@media (max-width: 767px) {
-  #game-controls-content:not(.hidden) > .cyber-panel:not(#tactical-rewards-panel) {
-    grid-column: 1 / -1;
   }
 }
 
@@ -778,8 +371,7 @@ select {
   background: linear-gradient(145deg, rgba(10, 28, 42, 0.92), rgba(4, 13, 22, 0.9));
 }
 
-.arsenal-reward-card-heading,
-.tactical-reward-identity {
+.arsenal-reward-card-heading {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -789,8 +381,7 @@ select {
   color: #67e8f9;
 }
 
-.arsenal-reward-card h3,
-.tactical-reward-card h3 {
+.arsenal-reward-card h3 {
   margin-top: 0.18rem;
   color: #f0f9ff;
   font-family: 'Orbitron', sans-serif;
@@ -811,8 +402,7 @@ select {
   font-size: 0.69rem;
 }
 
-.arsenal-reward-costs,
-.tactical-reward-costs {
+.arsenal-reward-costs {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -826,8 +416,7 @@ select {
   letter-spacing: 0.04em;
 }
 
-.arsenal-reward-costs b,
-.tactical-reward-costs b {
+.arsenal-reward-costs b {
   color: #fde68a;
   font-size: 0.7rem;
 }
@@ -840,170 +429,8 @@ select {
   line-height: 1.25;
 }
 
-.game-controls-content:not(.hidden) {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-height: min(42dvh, 25rem);
-}
-
-.game-controls-content > #tactical-rewards-panel {
-  grid-column: 1 / -1;
-}
-
-.tactical-rewards-panel {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.55rem;
-  border-color: rgba(34, 211, 238, 0.35);
-  background: rgba(4, 15, 25, 0.96);
-}
-
-.tactical-rewards-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid rgba(34, 211, 238, 0.18);
-}
-
-.tactical-rewards-kicker {
-  color: #67e8f9;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.52rem;
-  letter-spacing: 0.15em;
-}
-
-.tactical-rewards-heading h2 {
-  margin-top: 0.2rem;
-  color: #dffaff;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.68rem;
-  letter-spacing: 0.07em;
-}
-
-.tactical-rewards-balance {
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: nowrap;
-  justify-content: flex-end;
-  align-items: baseline;
-  gap: 0.55rem;
-  color: #94a3b8;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.52rem;
-  white-space: nowrap;
-}
-
-.tactical-rewards-balance span {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.14rem;
-  white-space: nowrap;
-}
-
-.tactical-rewards-balance b {
-  display: inline-block;
-  color: #67e8f9;
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
 /* Orbitron digits have different widths, so reserve room for typical values;
    otherwise every gold tick resizes the balance and shifts the panel heading. */
-#reward-combat-points {
-  min-width: 2ch;
-}
-
-#reward-gold-balance {
-  min-width: 4ch;
-}
-
-.tactical-reward-cards {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.45rem;
-}
-
-.tactical-reward-card {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  padding: 0.5rem;
-  border: 1px solid rgba(71, 103, 120, 0.55);
-  background: linear-gradient(150deg, rgba(9, 28, 41, 0.95), rgba(3, 11, 19, 0.98));
-}
-
-.tactical-reward-card .reward-icon {
-  color: #67e8f9;
-}
-
-.tactical-reward-card.is-active {
-  border-color: rgba(52, 211, 153, 0.72);
-  box-shadow: inset 0 0 1rem rgba(16, 185, 129, 0.08);
-}
-
-.tactical-reward-card.is-active .tactical-reward-status {
-  color: #6ee7b7;
-}
-
-.tactical-reward-card.is-ready {
-  border-color: rgba(34, 211, 238, 0.7);
-}
-
-.tactical-reward-status {
-  color: #fbbf24;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.52rem;
-  font-weight: 700;
-  text-align: right;
-}
-
-.tactical-reward-card.is-insufficient-gold .tactical-reward-status,
-.tactical-reward-card.is-no-valid-target .tactical-reward-status {
-  color: #fb923c;
-}
-
-.tactical-reward-description {
-  min-height: 2.2em;
-  margin-top: 0.35rem;
-  color: #a9bac8;
-  font-family: 'Rajdhani', sans-serif;
-  font-size: 0.72rem;
-  line-height: 1.15;
-}
-
-.tactical-reward-costs {
-  margin-top: auto;
-  padding-top: 0.35rem;
-  font-size: 0.53rem;
-}
-
-.tactical-reward-costs b {
-  font-size: 0.66rem;
-}
-
-.tactical-reward-timer {
-  margin-top: 0.3rem;
-  color: #6ee7b7;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.54rem;
-}
-
-.tactical-reward-action {
-  min-height: 2.5rem;
-  margin-top: 0.4rem;
-  padding: 0.35rem;
-  color: #a5f3fc;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.55rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
 
 @media (max-width: 767px) {
   .arsenal-reward-grid {
@@ -1041,60 +468,18 @@ select {
     font-size: 0.69rem;
   }
 
-  .game-controls-content:not(.hidden) {
-    grid-template-columns: minmax(0, 1fr);
-    max-height: min(43dvh, 26rem);
-    overflow-y: auto;
-  }
+  
 
-  .game-controls-content > #tactical-rewards-panel {
-    grid-column: auto;
-  }
+  
 
-  .tactical-reward-cards {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.35rem;
-  }
+  
 
-  .tactical-reward-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 0.5rem;
-    padding: 0.45rem;
-  }
-
-  .tactical-reward-card-heading {
-    grid-column: 1 / -1;
-  }
-
-  .tactical-reward-description {
-    min-height: 0;
-  }
-
-  .tactical-reward-costs {
-    align-self: center;
-    min-width: 6rem;
-    flex-direction: column;
-    align-items: flex-end;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .tactical-reward-action,
-  .tactical-reward-timer {
-    grid-column: 1 / -1;
-  }
+  
 
   /* Wide enough for "ABRIR CENTRO DE MANDO · APOYO n CP" next to the icon on
      ~360px phones; narrower screens fall back to the label's ellipsis. */
-  .game-controls-toggle {
-    width: min(100%, 21rem);
-  }
 
-  #tactical-rewards-panel .tactical-reward-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  
 }
 
 @media (max-width: 767px) and (orientation: landscape), (max-height: 500px) {
@@ -1111,53 +496,13 @@ select {
     font-size: 0.62rem;
   }
 
-  .game-controls-content:not(.hidden) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-height: min(45dvh, 12rem);
-  }
+  
 
-  .game-controls-content > #tactical-rewards-panel {
-    grid-column: 1 / -1;
-  }
+  
 
-  .tactical-reward-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  
 
-  #tactical-rewards-panel .tactical-reward-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .tactical-reward-card {
-    display: flex;
-    padding: 0.35rem;
-  }
-
-  .tactical-reward-card h3 {
-    font-size: 0.61rem;
-  }
-
-  .tactical-reward-description {
-    font-size: 0.62rem;
-  }
-
-  .tactical-reward-costs {
-    flex-direction: row;
-    align-items: center;
-    margin-top: auto;
-    padding-top: 0.25rem;
-    border-top: 1px solid rgba(71, 103, 120, 0.4);
-  }
-}
-
-@media (max-height: 500px) and (orientation: landscape) {
-  #game-hud > div.game-controls-drawer {
-    max-height: 75dvh;
-  }
-
-  .game-controls-content:not(.hidden) {
-    max-height: min(60dvh, 15rem);
-  }
+  
 }
 
 /* Red screen-edge warning when the player's Nexus takes damage; animates opacity only.

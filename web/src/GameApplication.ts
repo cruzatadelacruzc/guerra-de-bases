@@ -634,7 +634,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         frameLoop?.resetDelta();
 
         ui.enterMainMenu();
-        ui.setPlacementActive(false);
 
         menuSoldiers.show();
     }
@@ -729,8 +728,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         if (next.kind === 'placing') placementGhost?.show(next.structure);
         else placementGhost?.hide();
         battlefieldView.highlight(next.kind === 'confirmingSale' ? next.entity : null);
-        ui.setPlacementActive(next.kind === 'placing');
-        ui.setDemolishMode(next.kind === 'selling' || next.kind === 'confirmingSale');
     }
 
     /** The bar says what to do while selling, so no toast is needed. */

@@ -204,28 +204,69 @@
   outline-offset: 2px;
 }
 
-/* Temporary spot just below the strip's centre; Task 9 decides its final place. */
+/* AUTO camera follow (§5.8): 44 px square with its label under the icon; state is never opacity. */
 .hud-auto {
   position: absolute;
-  top: calc(max(0.45rem, env(safe-area-inset-top)) + var(--hud-target) + var(--hud-gap));
-  left: 50%;
+  bottom: calc(max(0.5rem, env(safe-area-inset-bottom)) + var(--hud-tile) + var(--hud-gap));
+  left: max(0.5rem, env(safe-area-inset-left));
   z-index: 2;
-  transform: translateX(-50%);
+  display: flex;
+  box-sizing: border-box;
+  min-width: var(--hud-target);
+  min-height: var(--hud-target);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  margin: 0;
+  padding: 3px 6px;
+  border: 1.5px solid #64748b;
+  border-radius: 8px;
+  background: var(--hud-panel);
+  color: #cbd5e1;
+  cursor: pointer;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: var(--hud-text-min);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.hud-auto .ui-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.hud-auto[aria-pressed="true"] {
+  border-color: var(--hud-player);
+  color: #67e8f9;
+  box-shadow: 0 0 0.6rem rgba(34, 211, 238, 0.25);
+}
+
+.hud-auto:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 2px;
 }
 
 @media (max-width: 767px) and (orientation: landscape), (max-height: 500px) {
   .hud-strip {
     top: max(0.3rem, env(safe-area-inset-top));
   }
+}
 
+@media (orientation: landscape) {
+  /* Landscape: the player's base is below-left, so AUTO tucks under the strip instead of over the bar. */
   .hud-auto {
     top: calc(max(0.3rem, env(safe-area-inset-top)) + var(--hud-target) + var(--hud-gap));
+    bottom: auto;
   }
 }
 
 /* Bottom action bar (§5.3, §5.4). Only the controls take touches; everything else lets them through. */
 :root {
-  /* Task 9 sets the width of the reward buttons that sit beside the bar in landscape. */
+  /* Room kept on each side of the bar for the reward column in landscape; zero in portrait, where the column sits above the bar. */
   --hud-rewards-width: 0px;
 }
 
@@ -627,7 +668,16 @@
 
 /* Landscape: the bar is centred at the bottom; the player's base sits above it, on the left (§5.8). */
 @media (orientation: landscape) {
+  :root {
+    --hud-rewards-width: calc(var(--hud-reward-size) + var(--hud-gap) * 2);
+  }
+
+  .hud-bottom {
+    justify-content: center;
+  }
+
   .hud-bar {
+    width: calc(100% - 2 * var(--hud-rewards-width));
     justify-content: center;
   }
 
@@ -638,11 +688,6 @@
   .hud-mode {
     width: min(100%, 26rem);
   }
-}
-
-/* Temporary: the rewards drawer rides above the bar until Task 9 replaces it with buttons. */
-#game-hud > div.game-controls-drawer.hud-drawer-temp {
-  bottom: calc(max(0.5rem, env(safe-area-inset-bottom)) + var(--hud-tile) + var(--hud-gap));
 }
 
 /* The mode line rises into the bar's place instead of popping in. */
@@ -666,4 +711,169 @@
   .hud-mode {
     animation: none;
   }
+}
+
+/* Reward buttons (§5.6): a column on the right edge, above the bar in portrait and beside it in landscape. */
+:root {
+  --hud-reward-size: 52px;
+}
+
+.hud-rewards {
+  position: absolute;
+  right: max(0.5rem, env(safe-area-inset-right));
+  bottom: calc(max(0.5rem, env(safe-area-inset-bottom)) + var(--hud-tile) + var(--hud-gap));
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--hud-gap);
+  pointer-events: none;
+}
+
+@media (orientation: landscape) {
+  .hud-rewards {
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+}
+
+.hud-reward {
+  display: flex;
+  width: var(--hud-reward-size);
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: var(--hud-text-min);
+  font-weight: 700;
+  line-height: 1.1;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.hud-reward:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.hud-reward-face {
+  position: relative;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--hud-panel);
+}
+
+.hud-reward-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hud-reward-track,
+.hud-reward-progress {
+  fill: none;
+  stroke-width: 3;
+}
+
+.hud-reward-track {
+  stroke: #334155;
+}
+
+.hud-reward-progress {
+  stroke: var(--hud-cp);
+  stroke-linecap: round;
+}
+
+.hud-reward .reward-icon {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.hud-reward-pill {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 1px 5px;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  background: var(--hud-panel);
+  white-space: nowrap;
+}
+
+.hud-reward-coin {
+  display: none;
+  width: 10px;
+  height: 10px;
+  color: var(--hud-gold);
+}
+
+.hud-reward-coin.is-shown {
+  display: inline-block;
+}
+
+/* Each state has its own colour and wording; none of them lowers the opacity (§5.2). */
+.hud-reward.is-missing-gold .hud-reward-progress {
+  stroke: var(--hud-warn);
+}
+
+.hud-reward.is-missing-gold .hud-reward-pill {
+  border-color: var(--hud-warn);
+  color: #fdba74;
+}
+
+.hud-reward.is-no-target .hud-reward-progress {
+  stroke: #64748b;
+}
+
+.hud-reward.is-no-target {
+  color: #94a3b8;
+}
+
+.hud-reward.is-cooldown .hud-reward-progress {
+  stroke: #94a3b8;
+}
+
+.hud-reward.is-active .hud-reward-progress {
+  stroke: var(--hud-gold);
+}
+
+.hud-reward.is-active .hud-reward-pill {
+  border-color: var(--hud-gold);
+  color: var(--hud-gold);
+}
+
+.hud-reward.is-ready {
+  color: #ecfeff;
+}
+
+.hud-reward.is-ready .hud-reward-face {
+  box-shadow: 0 0 0.75rem rgba(34, 211, 238, 0.55);
+}
+
+.hud-reward.is-ready .hud-reward-progress {
+  stroke: var(--hud-player);
+}
+
+.hud-reward.is-ready .hud-reward-pill {
+  border-color: var(--hud-player);
+  background: #0e3a47;
+  color: #67e8f9;
 }

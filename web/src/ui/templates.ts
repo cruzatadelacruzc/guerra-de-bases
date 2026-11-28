@@ -80,8 +80,7 @@ export const gameHudTemplate = `<div id="game-hud" class="hidden absolute inset-
             <button id="btn-pause-game" class="hud-pause" type="button" aria-label="Pausar partida">${uiIconMarkup('pause')}</button>
             <div id="hud-faction-enemy"></div>
         </div>
-        <!-- Temporary position, just below the strip; its final place is decided in Task 9. -->
-        <button id="btn-auto-zoom" class="cyber-button game-auto-zoom hud-auto pointer-events-auto" type="button" aria-pressed="true" aria-label="Zoom automático activado">AUTO</button>
+        <button id="btn-auto-zoom" class="hud-auto" type="button" aria-pressed="true" aria-label="Zoom automático activado">${uiIconMarkup('focus')}<span>AUTO</span></button>
 
         <div class="game-toast-anchor self-center text-center pointer-events-none">
             <div id="game-toast" class="opacity-0 transition-opacity duration-300 cyber-panel px-6 py-2 rounded-full border-cyan-400/50 text-cyan-300 font-bold text-sm tracking-wide shadow-lg">
@@ -92,29 +91,7 @@ export const gameHudTemplate = `<div id="game-hud" class="hidden absolute inset-
             <div id="hud-action-bar"></div>
         </div>
         <div id="hud-action-hint"></div>
-        <!-- Temporary: holds only the rewards panel until Task 9 replaces it with buttons. -->
-        <div class="game-controls-drawer hud-drawer-temp pointer-events-auto">
-            <button id="btn-toggle-controls" class="cyber-button game-controls-toggle" type="button" aria-expanded="false" aria-controls="game-controls-content">
-                <span class="game-controls-toggle-copy"><span class="game-controls-kicker">COMANDO DE CAMPO</span><span class="game-controls-label">ABRIR CENTRO DE MANDO</span></span>
-                <span id="controls-toggle-icon" class="game-controls-toggle-icon" aria-hidden="true">＋</span>
-            </button>
-            <div id="game-controls-content" class="hidden game-controls-content">
-
-            <section id="tactical-rewards-panel" class="cyber-panel tactical-rewards-panel" aria-label="Apoyo táctico">
-                <div class="tactical-rewards-heading">
-                    <div>
-                        <span class="tactical-rewards-kicker">APOYO TÁCTICO</span>
-                        <h2>RECOMPENSAS DE COMBATE</h2>
-                    </div>
-                    <div class="tactical-rewards-balance">
-                        <span><b id="reward-combat-points">0</b> CP DISPONIBLES</span>
-                        <span><b id="reward-gold-balance">200</b> ORO</span>
-                    </div>
-                </div>
-                <div id="tactical-reward-cards" class="tactical-reward-cards" aria-live="polite"></div>
-            </section>
-            </div>
-        </div>
+        <div id="hud-rewards"></div>
     </div>`;
 
 export const pauseModalTemplate = `<div id="pause-modal" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
