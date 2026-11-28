@@ -28,7 +28,7 @@ export function buildStructure(
 ): CommandResult<{ entity: Entity; cost: number }, BuildRejection> {
   const playing = checkMatchPlaying(ctx);
   if (!playing.ok) return { accepted: false, reason: playing.reason };
-  const placement = validatePlacement(ctx.world, faction, position);
+  const placement = validatePlacement(ctx.world, faction, position, kind);
   if (!placement.ok) return { accepted: false, reason: placement.reason };
   const { cost } = STRUCTURE_DEFINITIONS[kind];
   const economy = ctx.world.getComponent(ctx.bases[faction], COMPONENTS.economy);

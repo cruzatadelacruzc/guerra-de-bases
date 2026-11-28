@@ -135,3 +135,31 @@ test('placementAt rounds inside the zone and rejects the edges', () => {
   assert.equal(at(-53.5, 40), undefined);
   assert.ok(at(52.4, 72.4));
 });
+
+function footprintOf(root: THREE.Object3D): THREE.Mesh {
+  const found = root.children.find(
+    (child): child is THREE.Mesh => child instanceof THREE.Mesh && child.geometry instanceof THREE.PlaneGeometry
+  );
+  assert.ok(found, 'the ghost has a flat footprint');
+  return found;
+}
+
+test('the ghost carries a footprint as wide as the structure, tinted by validity', () => {
+  const { ghost } = setup();
+  ghost.show('generator');
+  const visual = ghost.visual;
+  assert.ok(visual);
+  const footprint = footprintOf(visual);
+  assert.equal((footprint.geometry as THREE.PlaneGeometry).parameters.width, 2.6);
+  const material = footprint.material as THREE.MeshBasicMaterial;
+  assert.equal(material.color.getHex(), 0x22d3ee);
+  ghost.setValid(false);
+  assert.equal(material.color.getHex(), 0xfb7185);
+  ghost.setValid(true);
+  assert.equal(material.color.getHex(), 0x22d3ee);
+});
+
+test('setValid without a ghost does nothing', () => {
+  const { ghost } = setup();
+  assert.doesNotThrow(() => ghost.setValid(false));
+});

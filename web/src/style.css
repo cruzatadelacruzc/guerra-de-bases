@@ -157,12 +157,14 @@ select {
       max(0.35rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
   }
 
+  /* Landscape: just under the top strip, centred, above the reward column and the field. */
   #game-hud > div.game-toast-anchor {
-    top: auto;
-    right: max(0.5rem, env(safe-area-inset-right));
-    bottom: calc(43dvh + 0.5rem);
-    left: auto;
-    transform: none;
+    top: calc(max(0.3rem, env(safe-area-inset-top)) + var(--hud-target) + var(--hud-gap));
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    z-index: 4;
+    transform: translateX(-50%);
   }
 
 }

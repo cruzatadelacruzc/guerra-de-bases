@@ -438,6 +438,8 @@ export class ActionBar {
     text.setAttribute('role', 'status');
     const name = mode.kind === 'selling' ? null : mode.structure.shortName;
     this.writeModeText(text, modeText(mode), name);
+    // The icon and the ghost on the map say which structure; a screen reader still gets the full sentence.
+    if (mode.kind === 'placing') text.setAttribute('aria-label', `Colocando ${mode.structure.shortName}. ${modeText(mode)}`);
     line.append(icon, text);
 
     if (mode.kind === 'confirmingSale') {

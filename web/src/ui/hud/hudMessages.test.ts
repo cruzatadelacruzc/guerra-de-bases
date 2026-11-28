@@ -78,8 +78,8 @@ test('the producer chip shows free and total, or that none exists', () => {
 
 test('each mode has its own instruction', () => {
   const placing: ModeView = { kind: 'placing', structure: GENERATOR };
-  assert.equal(modeText(placing), 'Colocando Generador · toca tu zona');
-  assert.equal(modeText({ kind: 'selling' }), 'Vender · toca una estructura tuya');
+  assert.equal(modeText(placing), 'Toca un lugar libre');
+  assert.equal(modeText({ kind: 'selling' }), 'Toca una estructura tuya');
   const confirming: ModeView = { kind: 'confirmingSale', structure: BARRACKS, refund: 105 };
   assert.equal(modeText(confirming), 'Barraca · +105 de oro');
   assert.equal(modeText({ kind: 'none' }), '');
@@ -98,7 +98,9 @@ test('a reward that lacks points shows its progress and what is missing', () => 
 
 test('a reward that lacks gold shows the missing amount', () => {
   const missing = reward({ state: 'missing-gold', missingGold: 40 });
-  assert.equal(rewardPill(missing), 'faltan 40');
+  assert.equal(rewardPill(missing), '−40');
+  assert.equal(rewardPill(reward({ state: 'missing-gold', missingGold: 1250 })), '−1.3k');
+  assert.equal(rewardPill(reward({ state: 'missing-gold', missingGold: 2000 })), '−2k');
   assert.equal(rewardHint(missing), 'Artillería: faltan 40 de oro');
 });
 

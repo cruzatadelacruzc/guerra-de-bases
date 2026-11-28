@@ -18,6 +18,7 @@ import type { CommandContext } from './game/commands/CommandContext.ts';
 import { activateReward, rewardTargetCandidates } from './game/commands/rewardCommand.ts';
 import type { RewardRejection } from './game/commands/rewardCommand.ts';
 import { buildStructure, sellRefund, sellStructure } from './game/commands/structureCommands.ts';
+import { validatePlacement } from './game/commands/placement.ts';
 import { idleFactories, liveFactories, trainUnit as trainUnitCommand } from './game/commands/trainCommand.ts';
 import { placeDiagnosticStructure } from './dev/diagnosticStructures.ts';
 import { NEXUS_HEALTH } from './game/definitions/structures.ts';
@@ -776,7 +777,12 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
 
     function updatePlacementGhost() {
         if (interaction.kind !== 'placing' || !placementGhost) return;
-        placementGhost.track(getPlacementPosition());
+        const position = getPlacementPosition();
+        placementGhost.track(position);
+        const simulation = battleSimulation;
+        if (position && simulation) {
+            placementGhost.setValid(validatePlacement(simulation.world, ECS_FACTIONS.player, position, interaction.structure).ok);
+        }
     }
 
     function updatePointerPosition(event: MouseEvent) {

@@ -35,12 +35,18 @@ export function rewardHint(reward: Readonly<RewardButtonView>): string | null {
 }
 
 /** The short label under a reward button. */
+/** A gold amount that always fits the 52 px reward pill: 40, 950, 1.2k. */
+function compactAmount(amount: number): string {
+  if (amount < 1000) return String(amount);
+  return `${(amount / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+}
+
 export function rewardPill(reward: Readonly<RewardButtonView>): string {
   switch (reward.state) {
     case 'missing-points':
       return `${reward.pointsCost - reward.missingPoints}/${reward.pointsCost} CP`;
     case 'missing-gold':
-      return `faltan ${reward.missingGold}`;
+      return `−${compactAmount(reward.missingGold)}`;
     case 'no-target':
       return 'sin objetivo';
     case 'cooldown':
@@ -57,9 +63,9 @@ export function modeText(mode: Readonly<ModeView>): string {
     case 'none':
       return '';
     case 'placing':
-      return `Colocando ${mode.structure.shortName} · toca tu zona`;
+      return 'Toca un lugar libre';
     case 'selling':
-      return 'Vender · toca una estructura tuya';
+      return 'Toca una estructura tuya';
     case 'confirmingSale':
       return `${mode.structure.shortName} · +${mode.refund} de oro`;
   }
