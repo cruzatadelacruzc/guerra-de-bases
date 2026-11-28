@@ -610,9 +610,12 @@
 .hud-mode {
   box-sizing: border-box;
   display: flex;
-  width: 100%;
+  /* As wide as its content (icon, short sentence, Cancelar), centred, never wider than the bar: more field stays in view. */
+  width: fit-content;
+  max-width: 100%;
   height: var(--hud-tile);
   min-width: 0;
+  margin-inline: auto;
   align-items: center;
   gap: var(--hud-gap);
   padding: 0 var(--hud-gap);
@@ -633,7 +636,7 @@
 .hud-mode-text {
   display: flex;
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   align-items: baseline;
   font-size: 15px;
   font-weight: 700;
@@ -719,9 +722,6 @@
     display: none;
   }
 
-  .hud-mode {
-    width: min(100%, 26rem);
-  }
 }
 
 /* The mode line rises into the bar's place instead of popping in. */
