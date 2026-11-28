@@ -12,6 +12,8 @@ export const MIN_TILE_WIDTH = 52;
 export const CATEGORY_WIDTH = 44;
 /** Space between controls. */
 export const BAR_GAP = 8;
+/** Extra width of the vertical rule between two open groups (margin, padding and border). */
+export const DIVIDER_WIDTH = 18;
 
 export interface ActionBarLayout {
   /** Groups drawn with their tiles, in catalogue order; the rest show only their icon. */
@@ -22,9 +24,12 @@ export interface ActionBarLayout {
 
 const EVERY_GROUP_FOLDED: readonly ActionGroup[] = Object.freeze([]);
 
-/** An expanded group: its icon plus every tile, each preceded by a gap. */
+/**
+ * An open group: every tile, each preceded by a gap. It has no category icon, because
+ * you are already inside it: only the groups that are not open show theirs.
+ */
 function expandedWidth(count: number): number {
-  return count === 0 ? 0 : CATEGORY_WIDTH + count * (MIN_TILE_WIDTH + BAR_GAP);
+  return count === 0 ? 0 : count * (MIN_TILE_WIDTH + BAR_GAP);
 }
 
 function foldedWidth(count: number): number {
@@ -51,7 +56,8 @@ export function layoutActionBar(
 ): ActionBarLayout {
   const present = ACTION_GROUP_ORDER.filter((group) => counts[group] > 0);
 
-  let everything = fixedWidth;
+  // Everything open: no category icons at all, a rule between groups instead.
+  let everything = fixedWidth + DIVIDER_WIDTH * Math.max(0, present.length - 1);
   for (const group of present) everything += expandedWidth(counts[group]);
   if (everything <= available) return { expanded: present, scrollOpenGroup: false };
 

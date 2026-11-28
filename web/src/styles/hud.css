@@ -588,9 +588,10 @@
   height: 22px;
 }
 
-.hud-cat.is-open {
-  border-color: var(--tile-accent, var(--hud-player));
-  color: var(--tile-accent, #67e8f9);
+/* A folded group's icon wears the group's colour, so it reads as "the other group" that opens it. */
+.hud-cat {
+  border-color: var(--tile-accent, #64748b);
+  color: var(--tile-accent, #cbd5e1);
 }
 
 /* A mode replaces the bar in its own spot, at the same height (§5.4). */

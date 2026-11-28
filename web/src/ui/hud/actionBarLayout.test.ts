@@ -5,6 +5,7 @@ import type { ActionGroup } from './actionCatalog.ts';
 import {
   BAR_GAP,
   CATEGORY_WIDTH,
+  DIVIDER_WIDTH,
   MIN_TILE_WIDTH,
   TILE_WIDTH,
   fixedBarWidth,
@@ -21,7 +22,7 @@ function catalogCounts(): Record<ActionGroup, number> {
 }
 
 function groupWidth(count: number, expanded: boolean): number {
-  return expanded ? CATEGORY_WIDTH + count * (MIN_TILE_WIDTH + BAR_GAP) : CATEGORY_WIDTH;
+  return expanded ? count * (MIN_TILE_WIDTH + BAR_GAP) : CATEGORY_WIDTH;
 }
 
 function totalWidth(
@@ -32,6 +33,8 @@ function totalWidth(
   for (const group of ['build', 'army'] as const) {
     total += groupWidth(counts[group], layout.expanded.includes(group));
   }
+  // Both groups open: a rule between them instead of category icons.
+  if (layout.expanded.length === 2) total += DIVIDER_WIDTH;
   return total;
 }
 
@@ -39,6 +42,7 @@ test('the layout constants match the design', () => {
   assert.equal(TILE_WIDTH, 60);
   assert.equal(CATEGORY_WIDTH, 44);
   assert.equal(BAR_GAP, 8);
+  assert.equal(DIVIDER_WIDTH, 18);
 });
 
 test('tiles may shrink to the minimum, never below the 44 px touch target', () => {
@@ -64,8 +68,9 @@ test('at 360 px the current catalogue shows only the open group', () => {
   assert.equal(layoutActionBar(360, counts, FIXED_WIDTH, 'build').scrollOpenGroup, false);
 });
 
-test('at 390 px the current catalogue is still folded', () => {
-  assert.deepEqual(layoutActionBar(390, catalogCounts(), FIXED_WIDTH, 'army').expanded, ['army']);
+test('on a 390 px phone (374 px of bar) the current catalogue is still folded; it opens fully from 386 px of bar', () => {
+  assert.deepEqual(layoutActionBar(374, catalogCounts(), FIXED_WIDTH, 'army').expanded, ['army']);
+  assert.deepEqual(layoutActionBar(386, catalogCounts(), FIXED_WIDTH, 'army').expanded, ['build', 'army']);
 });
 
 test('an open group wider than the bar scrolls inside it', () => {
@@ -95,4 +100,16 @@ test('the open group is the one that expands when the bar folds', () => {
   const counts = { build: 6, army: 5 } as const;
   assert.deepEqual(layoutActionBar(600, counts, FIXED_WIDTH, 'army').expanded, ['army']);
   assert.deepEqual(layoutActionBar(600, counts, FIXED_WIDTH, 'build').expanded, ['build']);
+});
+
+test('the open group does not count a category icon of its own, only the folded ones do', () => {
+  const counts = { build: 3, army: 2 } as const;
+  const folded = layoutActionBar(10_000, counts, FIXED_WIDTH, 'build');
+  assert.deepEqual(folded.expanded, ['build', 'army']);
+  // build open, army folded: 3 tiles + 1 icon, with no icon for build.
+  const exactlyBuildOnly = FIXED_WIDTH + 3 * (MIN_TILE_WIDTH + BAR_GAP) + CATEGORY_WIDTH;
+  const layout = layoutActionBar(exactlyBuildOnly, counts, FIXED_WIDTH, 'build');
+  assert.deepEqual(layout.expanded, ['build']);
+  assert.equal(layout.scrollOpenGroup, false);
+  assert.equal(layoutActionBar(exactlyBuildOnly - 1, counts, FIXED_WIDTH, 'build').scrollOpenGroup, true);
 });

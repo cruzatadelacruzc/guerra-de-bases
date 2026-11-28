@@ -219,7 +219,7 @@ export class ActionBar {
 
     const children: HTMLElement[] = [];
     const present = ACTION_GROUP_ORDER.filter((group) => this.counts[group] > 0);
-    // With every group open there is nothing to fold: the category buttons would only repeat what the tiles show.
+    // With every group open there is nothing to fold, so no category icon at all and a rule between groups.
     const everythingOpen = present.every((group) => this.layout.expanded.includes(group));
     for (const group of present) {
       const expanded = this.layout.expanded.includes(group);
@@ -231,11 +231,11 @@ export class ActionBar {
       );
       groupElement.setAttribute('role', 'group');
       groupElement.setAttribute('aria-label', ACTION_GROUP_LABEL[group]);
-      if (!everythingOpen) {
+      // A category icon only for a group that is not open: inside the open one you are already there.
+      if (!expanded) {
         const category = labelledButton('hud-cat', ACTION_GROUP_LABEL[group]);
         category.dataset.hudGroup = group;
-        category.setAttribute('aria-expanded', String(expanded));
-        category.classList.toggle('is-open', group === this.open);
+        category.setAttribute('aria-expanded', 'false');
         category.append(createUiIcon(ACTION_GROUP_ICON[group]));
         groupElement.append(category);
       }
