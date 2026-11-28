@@ -3,6 +3,9 @@
   --hud-player: #22d3ee;
   --hud-enemy: #f43f5e;
   --hud-gold: #facc15;
+  /* Group accents on the action bar: structures stay cyan, the army is green. Neither is used for a state. */
+  --hud-build: #22d3ee;
+  --hud-army: #4ade80;
   /* Same violet as the combat points in the main menu (--reward-cp). */
   --hud-cp: #a78bfa;
   --hud-warn: #fb923c;
@@ -307,6 +310,21 @@
   pointer-events: none;
 }
 
+.hud-group-build {
+  --tile-accent: var(--hud-build);
+}
+
+.hud-group-army {
+  --tile-accent: var(--hud-army);
+}
+
+/* All groups open: a vertical rule tells them apart where a category button used to. */
+.hud-group.has-divider {
+  margin-left: 4px;
+  padding-left: calc(var(--hud-gap) + 4px);
+  border-left: 1.5px solid #475569;
+}
+
 .hud-tiles {
   display: flex;
   min-width: 0;
@@ -423,8 +441,10 @@
   justify-content: center;
   gap: 1px;
   padding: 3px 2px 6px;
-  border: 1.5px solid var(--hud-player);
+  border: 1.5px solid var(--tile-accent, var(--hud-player));
   background: var(--hud-panel);
+  /* A bar in the group's colour: the group stays recognisable in every state, and it is not the only cue (§5.3 divider). */
+  box-shadow: inset 0 3px 0 var(--tile-accent, var(--hud-player));
 }
 
 .hud-tile .ui-icon {
@@ -508,6 +528,7 @@
 }
 
 .hud-sell {
+  --tile-accent: #94a3b8;
   border-color: #94a3b8;
 }
 
@@ -568,8 +589,8 @@
 }
 
 .hud-cat.is-open {
-  border-color: var(--hud-player);
-  color: #67e8f9;
+  border-color: var(--tile-accent, var(--hud-player));
+  color: var(--tile-accent, #67e8f9);
 }
 
 /* A mode replaces the bar in its own spot, at the same height (§5.4). */

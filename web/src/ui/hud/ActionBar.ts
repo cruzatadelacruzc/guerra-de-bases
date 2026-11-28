@@ -218,20 +218,27 @@ export class ActionBar {
     this.moreCue = null;
 
     const children: HTMLElement[] = [];
-    for (const group of ACTION_GROUP_ORDER) {
-      if (this.counts[group] === 0) continue;
+    const present = ACTION_GROUP_ORDER.filter((group) => this.counts[group] > 0);
+    // With every group open there is nothing to fold: the category buttons would only repeat what the tiles show.
+    const everythingOpen = present.every((group) => this.layout.expanded.includes(group));
+    for (const group of present) {
       const expanded = this.layout.expanded.includes(group);
       const scrolls = expanded && this.layout.scrollOpenGroup;
+      const divided = everythingOpen && group !== present[0];
       const groupElement = element(
         'div',
-        `hud-group${expanded ? ' is-expanded' : ''}${scrolls ? ' is-scroll' : ''}`
+        `hud-group hud-group-${group}${expanded ? ' is-expanded' : ''}${scrolls ? ' is-scroll' : ''}${divided ? ' has-divider' : ''}`
       );
-      const category = labelledButton('hud-cat', ACTION_GROUP_LABEL[group]);
-      category.dataset.hudGroup = group;
-      category.setAttribute('aria-expanded', String(expanded));
-      category.classList.toggle('is-open', group === this.open);
-      category.append(createUiIcon(ACTION_GROUP_ICON[group]));
-      groupElement.append(category);
+      groupElement.setAttribute('role', 'group');
+      groupElement.setAttribute('aria-label', ACTION_GROUP_LABEL[group]);
+      if (!everythingOpen) {
+        const category = labelledButton('hud-cat', ACTION_GROUP_LABEL[group]);
+        category.dataset.hudGroup = group;
+        category.setAttribute('aria-expanded', String(expanded));
+        category.classList.toggle('is-open', group === this.open);
+        category.append(createUiIcon(ACTION_GROUP_ICON[group]));
+        groupElement.append(category);
+      }
 
       if (expanded) {
         const row = element('div', 'hud-tiles');

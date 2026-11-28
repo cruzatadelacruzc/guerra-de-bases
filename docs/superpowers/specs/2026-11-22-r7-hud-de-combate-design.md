@@ -28,7 +28,7 @@ R7 junta dos cosas que dependen una de otra:
 ## 2. Decisiones del usuario (2026-11-22)
 
 1. **Dirección B+.** Barra de acciones siempre visible (sin cajón ni hojas). Las categorías no se dejan para más adelante: se diseñan y construyen en R7, porque el catálogo va a crecer.
-2. **Categorías: grupos que se pliegan.** Cada grupo (Construir, Ejército) muestra siempre su icono de categoría. Si todo cabe, todos los grupos se ven desplegados; si no, solo uno queda abierto y los demás se reducen a su icono, con la misma altura y posición.
+2. **Categorías: grupos que se pliegan.** Si todo cabe, todos los grupos se ven desplegados y **sin** botón de categoría (cambio del 2026-11-28: no aporta nada cuando no hay nada que abrir); los grupos se distinguen por un color de acento y una raya vertical. Si no cabe, solo uno queda abierto y los demás se reducen a su icono de categoría, con la misma altura y posición.
 3. **Modo colocar/vender: la barra se transforma.** Mientras dura el modo, la propia barra muestra el modo y su cancelación. No hay franja adicional encima.
 4. **Venta en dos pasos** con el reembolso exacto visible antes de confirmar.
 5. **Sin arreglo previo del Escudo (T0 descartado).** El fallo P0 de §3.2 desaparece al eliminar el cajón (§9, T8), y no se publicará ni probará con jugadores antes de terminar R7.
@@ -149,11 +149,11 @@ Vertical, plegada (teléfonos con el catálogo actual):
 Tras tocar ⚔:
 │ [🏗]  [⚔▾ SOLDADO TANQUE]          │ [VENDER] │
 
-Horizontal / tablet (cabe todo, desplegada):
-│ [🏗 GENERADOR BARRACA TORRETA] [⚔ SOLDADO TANQUE] │ [VENDER] │
+Horizontal / tablet (cabe todo, desplegada, sin botones de categoría):
+│ GENERADOR BARRACA TORRETA ┃ SOLDADO TANQUE │ [VENDER] │
 ```
 
-- **Grupos:** Construir y Ejército, en ese orden, más la acción fija Vender al final. Cada grupo empieza con su icono de categoría, que es también el control para abrirlo.
+- **Grupos:** Construir y Ejército, en ese orden, más la acción fija Vender al final. Con todo desplegado no hay botones de categoría: cada grupo lleva una franja de acento en el borde superior de sus casillas (Construir cian, Ejército verde; Vender gris), una raya vertical entre grupos y `role="group"` con su nombre, de modo que el color nunca es la única señal. Cuando algún grupo se pliega, cada grupo empieza con su icono de categoría, que es también el control para abrirlo.
 - **Regla de plegado** (función pura, probada en Node):
   1. Si el ancho de todos los grupos desplegados cabe en el ancho disponible, todos se muestran desplegados.
   2. Si no, solo el grupo abierto se despliega; los demás se muestran como su icono.
