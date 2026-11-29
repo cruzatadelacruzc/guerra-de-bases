@@ -667,7 +667,31 @@ Durante 12 s de combate con un `MutationObserver` sobre `#game-hud` (`childList`
 - **Sin cambios estructurales:** los draw calls medios (207-213) y las geometrías máximas (316-339) están en el rango de R0-R6; el combate depende de las unidades vivas en cada instante (§8.5, §8.6). El anillo y el cuadrado del fantasma solo existen durante la venta y la colocación, así que no entran en esta batería.
 - **Resto gameplay** (donde está el presentador del HUD): 0,84-0,93 ms en escritorio y 0,54-0,57 en móvil emulado, **por debajo** de los 1,12-1,22 y 1,00-1,06 de R6.
 - **Fotograma y CPU:** también por debajo de R6 (27,0-28,1 frente a 32,6-33,1 ms en escritorio y 19,4-19,8 frente a 27,4-28,3 en móvil emulado). **No se presenta como mejora de R7:** R7 no toca la simulación ni el render, y esta sesión tuvo menos carga que la de R6 (sin otro Chrome abierto y con el portátil encendido desde hacía 20 minutos). Lo que sí permite decir es que el HUD nuevo **no empeora** ninguna de esas métricas.
-- **Sin dispositivo real:** no hay medición en el teléfono para R7.
+- **Teléfono real:** ver la subsección siguiente.
+
+#### Teléfono real (Chrome para Android; GPU Mali-G52 MC2)
+
+Cinco capturas del panel del usuario, el 2026-11-28 entre las 20:59 y las 21:06, contra `npm run dev` del portátil por Wi-Fi (el navegador mostraba «No internet connection»), con el panel visible y la batería al 43-44 %. La GPU es la misma que el panel informa en §4.4; el modelo (Galaxy A05) es el que el usuario dio entonces. **Una sola ejecución por configuración**, no tres: no sustituyen a la referencia definitiva de §9.
+
+| Prueba (después de `/?diagnostics=1`) | Hora · fotogramas · buffer | FPS | Fotograma · p95 (ms) | CPU · render CPU (ms) | Simulación · resto gameplay (ms) | Efectos (ms) | Draw calls · triángulos · geometrías | Partículas | Memoria JS |
+|---|---|---:|---:|---:|---:|---:|---|---:|---:|
+| `&scenario=combat` (referencia) | 20:59 · 882 · 576×1044 | 29,4 | 34,0 · 73,5 | 20,66 · 16,82 | 1,19 · 1,77 | 0,62 | 193 · 25,6k · 309 | 299/477 | 22,0 MB |
+| `&scenario=combat&bars=0` | 21:03 · 1106 · 576×1044 | 36,9 | 27,1 · 59,6 | 17,07 · 13,74 | 0,99 · 1,50 | 0,62 | 153 · 26,1k · 243 | 388/488 | 15,4 MB |
+| `&scenario=combat&dpr=0.75` | 21:02 · 1597 · 288×522 | 53,2 | 18,8 · 28,1 | 12,74 · 10,72 | 0,48 · 0,95 | 0,42 | 197 · 26,0k · 321 | 401/490 | 15,4 MB |
+| `&scenario=combat&dpr=0.75&shockwaves=0&smoke=0&blur=0` | 21:06 · 1593 · 288×522 | 53,1 | 18,8 · 28,6 | 12,72 · 10,88 | 0,50 · 0,94 | 0,25 | 192 · 16,1k · 327 | 192/309 | 15,4 MB |
+| `&scenario=match` (Normal, jugador inactivo) | 21:00 · 1482 · 576×1044 | 59,3 | 16,9 · 19,0 | 4,01 · 3,08 | 0,17 · 0,46 | 0,02 | 13 · 0,8k · 22 | 0/0 | 15,4 MB |
+
+En los cuatro combates hubo entre 54 y 58 entidades y 6-11 proyectiles; la mezcla de unidades varía (4-9 soldados y 10-12 tanques del jugador), porque el combate guionizado no es idéntico entre ejecuciones.
+
+**Lectura** (con la guía de §9):
+
+- **La resolución es lo que más pesa.** De 1,5 a 0,75 el fotograma baja de 34,0 a 18,8 ms (−45 %), el p95 de 73,5 a 28,1 y el render CPU de 16,8 a 10,7 ms: de 29 a 53 FPS. No baja en proporción a los píxeles (4 veces menos): queda un coste fijo de unos 19 ms.
+- **Ondas de choque, humo y desenfoque no son el cuello de botella.** Quitarlos a 0,75 deja el fotograma en 18,8 ms, el p95 en 28,6 y la CPU en 12,7 ms, aunque los triángulos bajan de 26,0k a 16,1k y las partículas de 401 a 192.
+- **Las barras de vida pesan algo, pero la prueba es débil.** Con `bars=0` a 1,5, las llamadas de dibujo bajan de 193 a 153 (−21 %) y el fotograma de 34,0 a 27,1 ms (−20 %), con el p95 en 59,6 frente a 73,5. Es una sola ejecución cada una, la de referencia fue la primera tras abrir la página (memoria 22,0 MB frente a 15,4) y la mezcla de unidades cambia. **Falta la fila `&scenario=combat&dpr=0.75&bars=0`**, que responde cuánto queda del coste fijo con menos llamadas.
+- **El HUD de R7 no aparece en el coste.** «Resto gameplay», donde está el presentador, vale 0,94-1,77 ms en combate y 0,46 en partida, frente a 1,59-2,02 ms de la lectura de §4.4; el render CPU (10,7-16,8 ms) es el que domina. En la partida normal el teléfono llega a 59,3 FPS.
+- **No se compara con §4.4:** aquella lectura fue una partida normal con la batería al 5 %, con internet compartido, y esta es un combate guionizado.
+
+**Limitaciones:** una ejecución por prueba, panel visible, modo desarrollo, batería al 43-44 % y sin saber si el ahorro de energía estaba desactivado.
 
 ## 9. Próximos pasos de medición
 
