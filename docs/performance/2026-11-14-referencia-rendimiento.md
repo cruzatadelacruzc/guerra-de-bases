@@ -694,9 +694,47 @@ En los cinco combates hubo entre 54 y 60 entidades y 6-11 proyectiles; la mezcla
 
 **Limitaciones:** una ejecución por prueba, panel visible, modo desarrollo, batería entre el 44 % y el 34 % y sin saber si el ahorro de energía estaba desactivado. La memoria JS (9,5-22,0 MB) varía con la recolección de basura, no con la configuración.
 
+#### Cómo repetir y comparar R7
+
+Los datos completos de R7 (las dos ejecuciones de escritorio, las dos de móvil emulado y las seis lecturas del teléfono, con todas las métricas del panel) están en [`data/2026-11-28-r7-referencia.json`](data/2026-11-28-r7-referencia.json), con los mismos nombres que `window.__gameDiagnostics.read()`. Las tablas de arriba son un resumen de ese archivo. En una fase posterior, se repite el procedimiento y se compara con él.
+
+**Valores de R7 que conviene recordar** (combate guionizado; ver el archivo para el resto):
+
+| Referencia | Fotograma (ms) | CPU / render CPU (ms) | Resto gameplay (ms) | Draw calls medios |
+|---|---:|---:|---:|---:|
+| Escritorio (2 ejecuciones) | 27,0 · 28,1 | 11,0 · 10,6 / 9,1 · 8,9 | 0,93 · 0,84 | 213 · 211 |
+| Móvil emulado (2 ejecuciones) | 19,8 · 19,4 | 6,9 · 7,2 / 5,8 · 6,0 | 0,54 · 0,57 | 208 · 212 |
+| Teléfono, `&scenario=combat` | 34,0 | 20,7 / 16,8 | 1,77 | 193 |
+| Teléfono, `&scenario=combat&dpr=0.75` | 18,8 | 12,7 / 10,7 | 0,95 | 197 |
+| Teléfono, `&scenario=match` | 16,9 | 4,0 / 3,1 | 0,46 | 13 |
+
+**En el portátil:**
+
+1. `NODE_ENV=development npm run dev -- --port 5173 --strictPort`. Si el shell tiene `NODE_ENV=production`, hay que fijarlo así: con `npm run dev` a secas, `import.meta.env.DEV` queda en falso y el panel de diagnóstico no existe (`window.__gameDiagnostics` sale `undefined`).
+2. Chrome del sistema con los flags de §2 y los perfiles de escritorio (1280×720, DPR 1) y móvil emulado (412×915, DPR 2,625, `isMobile`, táctil), en `http://localhost:5173/?diagnostics=1&overlay=0`.
+3. Recargar la página y ejecutar `await __gameDiagnostics.runCombatScenario({ barracksPerSide: 4, warmupSeconds: 10, durationSeconds: 30 })`. Dos ejecuciones por perfil, recargando entre ellas. Sin otro Chrome abierto.
+
+**En el teléfono** (mismas condiciones de §9: batería suficiente, ahorro de energía desactivado, sin compartir conexión, temperatura normal): servidor del portátil por Wi-Fi común o por USB (`adb reverse tcp:5173 tcp:5173`) y estas URL, sin tocar la pantalla, **tres veces cada una** y con captura del resultado:
+
+| URL (después de `/?diagnostics=1`) | Qué mide |
+|---|---|
+| `&scenario=combat` | Referencia de combate |
+| `&scenario=combat&dpr=0.75` | Combate con la resolución reducida |
+| `&scenario=combat&bars=0` y `&scenario=combat&dpr=0.75&bars=0` | Coste de las barras de vida |
+| `&scenario=combat&dpr=0.75&shockwaves=0&smoke=0&blur=0` | Todo reducido |
+| `&scenario=match` | Partida normal contra la IA, jugador inactivo |
+
+**Cómo leer una comparación:**
+
+- Compara siempre la misma prueba y el mismo perfil o teléfono. **No compares el teléfono con el emulado**, ni las lecturas de R7 con §4.4 (aquella fue una partida normal con la batería al 5 %).
+- Las lecturas de R7 del teléfono son **una sola ejecución** y con batería entre el 44 % y el 34 %: una diferencia pequeña no es un cambio. §8.2 explica la variación entre sesiones que ya se ha visto en el portátil; la carga del portátil también cuenta (anótala).
+- Lo estructural (draw calls, geometrías, texturas, elementos añadidos al HUD) no depende de la carga y se puede comparar con más seguridad que los milisegundos.
+- La mezcla de unidades del combate guionizado cambia entre ejecuciones (entidades 54-60): anótala junto al resultado.
+- Registra siempre el commit, la carga del portátil, la batería y si el panel estaba visible.
+
 ## 9. Próximos pasos de medición
 
-- **Referencia definitiva en el Samsung Galaxy A05 de §4.4**, con el procedimiento de §6 y estas condiciones (decisión del usuario):
+- **Referencia definitiva en el Samsung Galaxy A05 de §4.4**, con el procedimiento de §6 y estas condiciones (decisión del usuario). Las seis lecturas de R7 de §8.7 (`data/2026-11-28-r7-referencia.json`) son el punto de partida de esta comparación, pero son de una sola ejecución:
   - batería suficiente;
   - ahorro de energía desactivado;
   - sin compartir conexión;
