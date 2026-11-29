@@ -671,27 +671,28 @@ Durante 12 s de combate con un `MutationObserver` sobre `#game-hud` (`childList`
 
 #### Teléfono real (Chrome para Android; GPU Mali-G52 MC2)
 
-Cinco capturas del panel del usuario, el 2026-11-28 entre las 20:59 y las 21:06, contra `npm run dev` del portátil por Wi-Fi (el navegador mostraba «No internet connection»), con el panel visible y la batería al 43-44 %. La GPU es la misma que el panel informa en §4.4; el modelo (Galaxy A05) es el que el usuario dio entonces. **Una sola ejecución por configuración**, no tres: no sustituyen a la referencia definitiva de §9.
+Seis capturas del panel del usuario, el 2026-11-28 entre las 20:59 y las 22:00, contra `npm run dev` del portátil por Wi-Fi (el navegador mostraba «No internet connection»), con el panel visible y la batería entre el 44 % y el 34 % (bajó durante la sesión). La GPU es la misma que el panel informa en §4.4; el modelo (Galaxy A05) es el que el usuario dio entonces. **Una sola ejecución por configuración**, no tres: no sustituyen a la referencia definitiva de §9.
 
 | Prueba (después de `/?diagnostics=1`) | Hora · fotogramas · buffer | FPS | Fotograma · p95 (ms) | CPU · render CPU (ms) | Simulación · resto gameplay (ms) | Efectos (ms) | Draw calls · triángulos · geometrías | Partículas | Memoria JS |
 |---|---|---:|---:|---:|---:|---:|---|---:|---:|
 | `&scenario=combat` (referencia) | 20:59 · 882 · 576×1044 | 29,4 | 34,0 · 73,5 | 20,66 · 16,82 | 1,19 · 1,77 | 0,62 | 193 · 25,6k · 309 | 299/477 | 22,0 MB |
 | `&scenario=combat&bars=0` | 21:03 · 1106 · 576×1044 | 36,9 | 27,1 · 59,6 | 17,07 · 13,74 | 0,99 · 1,50 | 0,62 | 153 · 26,1k · 243 | 388/488 | 15,4 MB |
 | `&scenario=combat&dpr=0.75` | 21:02 · 1597 · 288×522 | 53,2 | 18,8 · 28,1 | 12,74 · 10,72 | 0,48 · 0,95 | 0,42 | 197 · 26,0k · 321 | 401/490 | 15,4 MB |
+| `&scenario=combat&dpr=0.75&bars=0` | 22:00 · 1718 · 288×522 | 57,3 | 17,5 · 25,4 | 10,85 · 8,83 | 0,49 · 0,92 | 0,47 | 155 · 26,0k · 234 | 290/457 | 9,5 MB |
 | `&scenario=combat&dpr=0.75&shockwaves=0&smoke=0&blur=0` | 21:06 · 1593 · 288×522 | 53,1 | 18,8 · 28,6 | 12,72 · 10,88 | 0,50 · 0,94 | 0,25 | 192 · 16,1k · 327 | 192/309 | 15,4 MB |
 | `&scenario=match` (Normal, jugador inactivo) | 21:00 · 1482 · 576×1044 | 59,3 | 16,9 · 19,0 | 4,01 · 3,08 | 0,17 · 0,46 | 0,02 | 13 · 0,8k · 22 | 0/0 | 15,4 MB |
 
-En los cuatro combates hubo entre 54 y 58 entidades y 6-11 proyectiles; la mezcla de unidades varía (4-9 soldados y 10-12 tanques del jugador), porque el combate guionizado no es idéntico entre ejecuciones.
+En los cinco combates hubo entre 54 y 60 entidades y 6-11 proyectiles; la mezcla de unidades varía (4-9 soldados y 10-12 tanques del jugador, 3-7 soldados y 5-9 tanques del enemigo), porque el combate guionizado no es idéntico entre ejecuciones.
 
 **Lectura** (con la guía de §9):
 
 - **La resolución es lo que más pesa.** De 1,5 a 0,75 el fotograma baja de 34,0 a 18,8 ms (−45 %), el p95 de 73,5 a 28,1 y el render CPU de 16,8 a 10,7 ms: de 29 a 53 FPS. No baja en proporción a los píxeles (4 veces menos): queda un coste fijo de unos 19 ms.
 - **Ondas de choque, humo y desenfoque no son el cuello de botella.** Quitarlos a 0,75 deja el fotograma en 18,8 ms, el p95 en 28,6 y la CPU en 12,7 ms, aunque los triángulos bajan de 26,0k a 16,1k y las partículas de 401 a 192.
-- **Las barras de vida pesan algo, pero la prueba es débil.** Con `bars=0` a 1,5, las llamadas de dibujo bajan de 193 a 153 (−21 %) y el fotograma de 34,0 a 27,1 ms (−20 %), con el p95 en 59,6 frente a 73,5. Es una sola ejecución cada una, la de referencia fue la primera tras abrir la página (memoria 22,0 MB frente a 15,4) y la mezcla de unidades cambia. **Falta la fila `&scenario=combat&dpr=0.75&bars=0`**, que responde cuánto queda del coste fijo con menos llamadas.
+- **Las barras de vida pesan algo, pero no son el coste fijo.** A 1,5, sin ellas las llamadas de dibujo bajan de 193 a 153 (−21 %) y el fotograma de 34,0 a 27,1 ms (−20 %); es una sola ejecución cada una y la de referencia fue la primera tras abrir la página (memoria 22,0 MB frente a 15,4), así que ese −20 % es una cota alta. A 0,75, sin barras: 155 llamadas (−21 % frente a 197), fotograma 17,5 ms frente a 18,8 (−7 %), p95 25,4 frente a 28,1, render CPU 8,8 frente a 10,7 ms (−18 %) y **57,3 FPS** frente a 53,2. Quitar las barras gana unos 1,3 ms de fotograma y unos 2 ms de render CPU: algo, no la mayor parte. Con 17,5 ms el teléfono ya está casi en el límite de 60 FPS de la pantalla, así que esta prueba no puede mostrar más ganancia.
 - **El HUD de R7 no aparece en el coste.** «Resto gameplay», donde está el presentador, vale 0,94-1,77 ms en combate y 0,46 en partida, frente a 1,59-2,02 ms de la lectura de §4.4; el render CPU (10,7-16,8 ms) es el que domina. En la partida normal el teléfono llega a 59,3 FPS.
 - **No se compara con §4.4:** aquella lectura fue una partida normal con la batería al 5 %, con internet compartido, y esta es un combate guionizado.
 
-**Limitaciones:** una ejecución por prueba, panel visible, modo desarrollo, batería al 43-44 % y sin saber si el ahorro de energía estaba desactivado.
+**Limitaciones:** una ejecución por prueba, panel visible, modo desarrollo, batería entre el 44 % y el 34 % y sin saber si el ahorro de energía estaba desactivado. La memoria JS (9,5-22,0 MB) varía con la recolección de basura, no con la configuración.
 
 ## 9. Próximos pasos de medición
 

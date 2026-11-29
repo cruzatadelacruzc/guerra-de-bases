@@ -492,7 +492,7 @@ Ver `docs/performance/2026-11-14-referencia-rendimiento.md` §8.7. En resumen: c
 
 ### 15.6 Paso 5: dispositivo real
 
-El usuario probó el HUD en su móvil durante el desarrollo y confirmó que «por ahora» funciona bien. El 2026-11-28 pasó cinco capturas del panel de diagnóstico en el teléfono (combate de referencia, `bars=0`, `dpr=0.75`, todo reducido y partida normal), una ejecución de cada una: la resolución es lo que más pesa (de 29 a 53 FPS al pasar de 1,5 a 0,75), las ondas, el humo y el desenfoque no, y el HUD no aparece en el coste. Detalle y límites en la referencia de rendimiento, §8.7. Falta la ejecución `&scenario=combat&dpr=0.75&bars=0` y la referencia definitiva de §9.
+El usuario probó el HUD en su móvil durante el desarrollo y confirmó que «por ahora» funciona bien. El 2026-11-28 pasó seis capturas del panel de diagnóstico en el teléfono (combate de referencia, `bars=0` a 1,5 y a 0,75, `dpr=0.75`, todo reducido y partida normal), una ejecución de cada una: la resolución es lo que más pesa (de 29 a 53 FPS al pasar de 1,5 a 0,75), las ondas, el humo y el desenfoque no, las barras de vida ganan unos 1,3 ms de fotograma a 0,75 (57,3 FPS sin ellas) y el HUD no aparece en el coste. Detalle y límites en la referencia de rendimiento, §8.7. Falta la referencia definitiva de §9 (tres ejecuciones, condiciones controladas).
 
 ### 15.7 Limitaciones y hallazgos para registrar (no corregidos aquí)
 
