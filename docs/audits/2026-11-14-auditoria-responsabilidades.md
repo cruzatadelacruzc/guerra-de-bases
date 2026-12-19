@@ -4,6 +4,8 @@ Fecha: 2026-11-14 · Commit auditado: `6985747` · Tipo: solo auditoría y propu
 
 Fase 0a del plan `docs/superpowers/specs/2026-11-14-ia-enemiga-ordenes-niebla-design.md`. Lo marcado como **verificado** se comprobó leyendo el código; lo marcado como **inferencia** no se ha medido ni ejecutado.
 
+> **Nota (2026-12-15):** esta auditoría describe el estado del commit `6985747` y se conserva como registro histórico. Las referencias a la «Reducción del escudo» y a `modifyDamage` ya no corresponden al código actual: el escudo defensivo se rediseñó como una cúpula de protección total y esos mecanismos se retiraron. Ver `docs/superpowers/plans/2026-12-06-escudo-defensivo-traspaso.md`.
+
 ---
 
 ## 1. Resumen

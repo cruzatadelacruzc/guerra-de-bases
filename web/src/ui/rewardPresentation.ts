@@ -50,7 +50,7 @@ export function getRewardFacts(id: RewardId, difficulty: Difficulty): readonly R
   if (id === 'defensive_shield') {
     const shield = getRewardDefinitionForDifficulty(id, difficulty);
     return [
-      { icon: 'shield', value: `−${Math.round((shield.reduction ?? 0) * 100)}%`, label: 'daño' },
+      { icon: 'shield', value: `${shield.radius ?? 0} u`, label: 'radio' },
       { icon: 'clock', value: `${shield.durationSeconds} s`, label: '' },
     ];
   }

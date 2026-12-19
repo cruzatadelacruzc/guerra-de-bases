@@ -70,6 +70,9 @@ export interface Projectile {
   remainingSeconds: number;
   impactRadius: number;
   isHeavy: boolean;
+  /** Where it was launched and by whom; the shield tells hostile from friendly and outside from inside by this. */
+  origin: Position;
+  ownerFaction: Faction;
 }
 
 export interface Targeting {

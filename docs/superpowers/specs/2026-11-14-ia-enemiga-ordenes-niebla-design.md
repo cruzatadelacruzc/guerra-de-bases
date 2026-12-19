@@ -374,3 +374,49 @@ Para lograrlo **solo** se ajustan parámetros de decisión de la IA (`enemyAiPro
 - Valores iniciales marcados como "propuesta" (radios, tiempos, constantes `k_*`), que se ajustan en las fases 4 y 11.
 - Cómo se dibujan los fantasmas y los bordes de la niebla, dentro del presupuesto de rendimiento.
 - El rival automático del banco de partidas: lo más sencillo que sirva para comparar dificultades.
+
+
+
+---
+
+## 11. Trabajo futuro diferido (registrado el 2026-12-15)
+
+Registrado al cerrar el rediseño del escudo defensivo (T6 de `docs/superpowers/plans/2026-12-06-escudo-defensivo-traspaso.md`). Son **objetivos futuros (decisión del usuario), no tareas de implementación actuales**: ninguno está autorizado, ninguno se ha implementado y cada uno se planifica y se aprueba aparte. No amplían el alcance del escudo defensivo. Las restricciones de §3 y §4 (sin información oculta, sin trampas, sin dependencias nuevas salvo justificación) siguen vigentes para todos.
+
+### 11.1 Arquitectura estratégica de decisión de la IA, extensible
+
+- **Objetivo:** que la toma de decisiones estratégicas de la IA pueda ampliarse con nuevas acciones y criterios de evaluación sin reescribir la IA existente.
+- **Punto de partida:** el modelo de posturas y reglas de §6.5 y el asesor del escudo (`web/src/game/ai/shieldAdvisor.ts`), que ya compara el escudo con las alternativas defensivas que existen hoy.
+- **Condición (propuesta):** la extensibilidad se justifica con requisitos concretos, de acuerdo con §6.2 (no se crea un motor de decisión genérico sin necesidad) y con `AGENTS.md` §8.4.
+- **Estado:** sin diseño. Se define al planificarlo.
+
+### 11.2 Órdenes futuras Mantener posición (Hold Position) y Atacar (Attack)
+
+- Ya están diseñadas en §5.1 y §6.7 y planificadas en las fases 5-7 de §7.3. **Aquí solo se confirma que siguen diferidas**; no se redefine su diseño ni su calendario.
+- El escudo defensivo no las incorpora ni depende de ellas. Que la IA las use es la fase 7.
+
+### 11.3 Mejor uso estratégico de la artillería y del bombardeo aéreo
+
+- **Objetivo:** que la IA use estas recompensas con mejor criterio estratégico que el actual (§6.5, «Recompensas ofensivas»: valor esperado frente a un umbral por dificultad).
+- **Ya existente, sin cambios:** las recompensas ofensivas no apuntan a lo protegido por un escudo y no cobran si todos los candidatos lo están.
+- **Estado:** alcance por definir. Posibles ejes (propuesta): momento, elección de objetivo y reparto de CP y oro entre las recompensas ofensivas y el escudo.
+
+### 11.4 Estrategia de recuperación económica y militar basada en el escudo
+
+- **Objetivo:** que la IA pueda usar la ventana de protección del escudo como parte de un plan para recuperar su economía y su ejército tras una oleada.
+- **Fuera del escudo actual:** hoy la IA solo decide cuándo activarlo y puede reservar oro y CP para él; no construye ni produce nada nuevo para aprovecharlo.
+- **Relación (propuesta):** probablemente se apoye en 11.1. Hasta entonces no se toca el escudo, su coste, radio, duración ni enfriamiento.
+
+### 11.5 Investigación futura en teoría de juegos, inspirada en von Neumann
+
+- **Objetivo:** investigar, sin implementar, si conceptos de teoría de juegos (por ejemplo minimax y estrategias mixtas) ayudan a decisiones como el momento del escudo o el uso de recompensas.
+- **Es investigación, no una fase de desarrollo:** no decide ninguna adopción. Cualquier técnica que resultara útil chocaría con los no objetivos de §3 (algoritmos de búsqueda complejos, dependencias nuevas), así que necesitaría una decisión explícita del usuario antes de planificarse.
+
+### 11.6 Ya diferido antes y que sigue diferido
+
+El traspaso del escudo ya dejaba fuera estos puntos. Siguen sin implementarse y, si se hacen, se planifican aparte. La relación con los objetivos de arriba es una **propuesta** para evitar duplicados:
+
+- **Construcción de torretas de emergencia ante oleadas:** una acción defensiva concreta. Sería una de las acciones que 11.1 permitiría añadir, y podría intervenir en 11.4.
+- **Optimización general de la construcción y la producción de la IA:** relacionada con 11.4 (recuperar economía y ejército) y con 11.1 (qué acciones y criterios existen).
+- **Planificador económico general:** relacionado con 11.4 y 11.1.
+- **Rediseño general de la estrategia y la postura de la IA:** **no se registra aparte**; es lo que cubren 11.1 (arquitectura de decisión), §6.5 y la fase 4 (posturas) y 11.2 (órdenes).

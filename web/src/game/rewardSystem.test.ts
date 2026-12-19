@@ -4,7 +4,7 @@ import {
   ARTILLERY_LAUNCH_DELAY_SECONDS,
   ARTILLERY_SALVO_INTERVAL_SECONDS,
   ARTILLERY_SHELL_FLIGHT_SECONDS,
-  applyShieldReduction,
+  getRewardDefinition,
   artilleryStrikeDurationSeconds,
   getCombatPointsFor,
   getRewardDefinitionForDifficulty,
@@ -33,10 +33,21 @@ test('combat point rewards are tied to unit type and difficulty profile', () => 
   assert.equal(getCombatPointsFor('barracks', 'hard'), 6);
 });
 
-test('shield recovery respects the reward rules', () => {
-  assert.equal(applyShieldReduction(100, Date.now() + 5000, Date.now()), 50);
-  assert.equal(applyShieldReduction(100, Date.now() - 1000, Date.now()), 100);
-  assert.equal(applyShieldReduction(100, Date.now() + 5000, Date.now(), 0.75), 25);
+test('the defensive shield is a five-second dome of radius 12 and keeps the difficulty gold multiplier', () => {
+  const shield = getRewardDefinition('defensive_shield');
+  assert.equal(shield.radius, 12);
+  assert.equal(shield.durationSeconds, 5);
+  assert.equal(shield.pointsCost, 14);
+  assert.equal(shield.goldCost, 220);
+  assert.equal(getRewardDefinitionForDifficulty('defensive_shield', 'easy').goldCost, 198);
+  assert.equal(getRewardDefinitionForDifficulty('defensive_shield', 'normal').goldCost, 220);
+  assert.equal(getRewardDefinitionForDifficulty('defensive_shield', 'hard').goldCost, 253);
+  for (const level of ['easy', 'normal', 'hard'] as const) {
+    const scaled = getRewardDefinitionForDifficulty('defensive_shield', level);
+    assert.equal(scaled.radius, 12, 'the radius never depends on difficulty');
+    assert.equal(scaled.durationSeconds, 5, 'neither does the duration');
+    assert.equal(scaled.pointsCost, 14, 'nor the CP cost');
+  }
 });
 
 const artillery = getStrikePattern('artillery_strike', 'normal');

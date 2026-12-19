@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { apexHeightFor, ballisticPoint, type ArcPoint } from './ballisticArc.ts';
+import { apexHeightFor, ballisticPoint, type ArcPoint } from './ballistics.ts';
 
 const origin: ArcPoint = { x: 0, y: 5, z: 60 };
 const target: ArcPoint = { x: 10, y: 0, z: -20 };

@@ -1,5 +1,6 @@
 import type { Entity, Faction } from '../ecs/components.ts';
 import type { StrikeId } from '../rewardSystem.ts';
+import type { DomePoint } from '../shieldGeometry.ts';
 
 /** One artillery shell; what is `readonly` is fixed when the strike is scheduled. */
 export interface ArtilleryShellState {
@@ -8,8 +9,19 @@ export interface ArtilleryShellState {
   readonly z: number;
   /** 0.7 + i·0.7 s after the strike starts. */
   readonly launchAtSeconds: number;
+  /**
+   * Where the shell leaves the attacker's Nexus and how high its arc peaks. Set the moment it is
+   * launched and never changed afterwards, so the domain (which intercepts it) and the view (which
+   * draws it) fly exactly the same arc.
+   */
+  originX: number;
+  originY: number;
+  originZ: number;
+  apex: number;
   launched: boolean;
   landed: boolean;
+  /** Set when the opposing shield stopped it: where it was removed. It never lands. */
+  intercepted?: DomePoint;
 }
 
 /** One bomb of an air strike. */
@@ -25,6 +37,10 @@ export interface BombState {
   releaseProgress: number;
   fallElapsedSeconds: number;
   landed: boolean;
+  /** The aircraft entered the opposing shield with this bomb still aboard: it never leaves it. */
+  disarmed?: boolean;
+  /** Set when the opposing shield stopped it in its fall: where it was removed. */
+  intercepted?: DomePoint;
 }
 
 interface StrikeBase {

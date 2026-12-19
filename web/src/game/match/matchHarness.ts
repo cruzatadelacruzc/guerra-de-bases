@@ -8,6 +8,9 @@ import { STRUCTURE_DEFINITIONS } from '../definitions/structures.ts';
 import type { Difficulty } from '../rewardSystem.ts';
 import { DeathResolver } from './DeathResolver.ts';
 import { createMatchState } from './MatchState.ts';
+import type { MatchState } from './MatchState.ts';
+import { createShieldPolicy } from './shield.ts';
+import type { ShieldPolicy } from './shield.ts';
 import { unlockEventsFor } from './unlockEvents.ts';
 import type { UnlockCall } from './unlockEvents.ts';
 
@@ -26,10 +29,32 @@ export class MatchHarness {
   readonly #difficulty: Difficulty;
   readonly #state = createMatchState();
   readonly #resolver = new DeathResolver();
+  #shield: ShieldPolicy | undefined;
+  /** Gameplay clock in milliseconds: what the simulation and the shield are judged against. */
+  nowMs = 0;
 
   constructor(difficulty: Difficulty = 'normal') {
     this.#difficulty = difficulty;
-    this.simulation = new BattleSimulation();
+    // The shield rules the game itself runs, so a scenario here behaves as it would in play.
+    this.simulation = new BattleSimulation({
+      createShield: (world, bases) => (this.#shield = createShieldPolicy(world, this.#state, bases))
+    });
+  }
+
+  get match(): MatchState {
+    return this.#state;
+  }
+
+  get bases(): Readonly<Record<Faction, Entity>> {
+    return { player: this.simulation.playerBase, enemy: this.simulation.enemyBase };
+  }
+
+  /** Advances the simulation `seconds` on the gameplay clock, the way the game's frame loop does. */
+  advance(seconds: number): void {
+    this.simulation.setClockMs(this.nowMs);
+    this.simulation.advance(seconds);
+    this.nowMs += seconds * 1000;
+    this.#shield?.tick(this.nowMs);
   }
 
   addSoldier(faction: Faction, kind: SoldierKind, position?: Position): Entity {

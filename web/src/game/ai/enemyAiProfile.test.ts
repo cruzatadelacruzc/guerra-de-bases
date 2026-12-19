@@ -20,21 +20,21 @@ test('profiles keep the current decision values', () => {
       decisionIntervalSeconds: 1.25,
       targets: { generator: { min: 2, max: 3 }, barracks: { min: 1, max: 2 }, turret: { min: 1, max: 2 } },
       ...SHARED,
-      shieldHealthThreshold: 0.3,
+      shield: { level: 'simple', gridSeconds: 1, minBenefit: 0, alternativeFactor: 0, predictInfiltration: false, arrivalResolutionSeconds: 1, projectIncome: false, emergencyRatio: 0.3 },
       rewardPreference: ['defensive_shield', 'artillery_strike', 'air_strike']
     },
     normal: {
       decisionIntervalSeconds: 0.7,
       targets: { generator: { min: 3, max: 4 }, barracks: { min: 2, max: 3 }, turret: { min: 2, max: 4 } },
       ...SHARED,
-      shieldHealthThreshold: 0.55,
+      shield: { level: 'tactical', gridSeconds: 1, minBenefit: 300, alternativeFactor: 1, predictInfiltration: false, arrivalResolutionSeconds: 1, projectIncome: false, emergencyRatio: 0.35 },
       rewardPreference: ['artillery_strike', 'air_strike', 'defensive_shield']
     },
     hard: {
       decisionIntervalSeconds: 0.35,
       targets: { generator: { min: 4, max: 5 }, barracks: { min: 3, max: 4 }, turret: { min: 4, max: 6 } },
       ...SHARED,
-      shieldHealthThreshold: 0.75,
+      shield: { level: 'tactical', gridSeconds: 0.5, minBenefit: 200, alternativeFactor: 0.8, predictInfiltration: true, arrivalResolutionSeconds: 0, projectIncome: true, emergencyRatio: 0.35 },
       rewardPreference: ['air_strike', 'artillery_strike', 'defensive_shield']
     }
   });

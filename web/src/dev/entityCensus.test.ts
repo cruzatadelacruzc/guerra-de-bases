@@ -36,7 +36,9 @@ test('the census counts units and structures by kind and faction, and projectile
     speed: 1,
     remainingSeconds: 1,
     impactRadius: 1,
-    isHeavy: false
+    isHeavy: false,
+    origin: { ...origin },
+    ownerFaction: 'player'
   });
   assert.equal(countEntities(world, [], census).projectiles, 1);
 });

@@ -303,7 +303,7 @@ export function domainDriver(): StrikeDriver {
     },
     update(w, deltaSeconds, nowMs, frame) {
       applied.length = 0;
-      advanceStrikes(w.world, w.match, w.bases, deltaSeconds, nowMs, w.difficulty, events, onImpactApplied);
+      advanceStrikes(w.world, w.match, w.bases, deltaSeconds, nowMs, events, onImpactApplied);
       let next = 0;
       for (const event of events) {
         if (event.type !== 'impact') continue;

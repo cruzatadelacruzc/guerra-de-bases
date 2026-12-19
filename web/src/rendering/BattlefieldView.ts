@@ -4,16 +4,19 @@ import type { BuildingKind, Entity, Faction, Position, SoldierKind } from '../ga
 import type { ProductionCompletedEvent } from '../game/ecs/systems.ts';
 import type { WorldReader } from '../game/ecs/WorldReader.ts';
 import type { MatchEvent } from '../game/match/matchEvents.ts';
+import { getRewardDefinition } from '../game/rewardSystem.ts';
 import { BattlefieldRemains } from './BattlefieldRemains.ts';
 import {
   createHQMesh,
   createNexusShieldVisual,
+  SHIELD_DOME_OPACITY,
   createTankMesh,
   disposeObjectResources,
   instantiateBuildingMesh
 } from './battlefieldMeshes.ts';
 import type { CombatEffects } from './CombatEffects.ts';
 import { createHealthBar } from './HealthBar.ts';
+import { SHIELD_COLORS } from './shieldStyle.ts';
 import type { HealthBar } from './HealthBar.ts';
 import type { InstancedSoldierRenderer, SoldierVisualHandle } from './InstancedSoldierRenderer.ts';
 
@@ -82,7 +85,8 @@ type EntityVisual = StructureVisual | UnitVisual;
 const FACTION_ORDER = [FACTIONS.player, FACTIONS.enemy] as const;
 const PLAYER_COLOR = 0x00f0ff;
 const ENEMY_COLOR = 0xff3344;
-const SHIELD_COLORS: Readonly<Record<Faction, number>> = { player: 0x22d3ee, enemy: 0xfb7185 };
+/** The dome is drawn at the radius the shield protects: one number, read from the reward definition. */
+const SHIELD_RADIUS = getRewardDefinition('defensive_shield').radius ?? 0;
 const HIGHLIGHT_COLOR = 0x67e8f9;
 const HIGHLIGHT_INNER_RADIUS = 2.5;
 const HIGHLIGHT_OUTER_RADIUS = 3.1;
@@ -169,7 +173,7 @@ export class BattlefieldView {
       group.position.set(position.x, position.y, position.z);
       healthBar = createHealthBar(isPlayer, 5.2, 4.0, this.#healthBarsVisible);
       group.add(healthBar.group);
-      shield = createNexusShieldVisual(SHIELD_COLORS[faction]);
+      shield = createNexusShieldVisual(SHIELD_COLORS[faction], SHIELD_RADIUS);
       group.add(shield);
       this.#shields[faction] = shield;
     } else {
@@ -302,13 +306,17 @@ export class BattlefieldView {
     }
   }
 
+  /**
+   * Shows each dome while its shield is up. The dome never changes size, since its radius is the
+   * protected radius; it only breathes in opacity, and only while it is visible.
+   */
   syncShields(active: Readonly<Record<Faction, boolean>>, clockMs: number): void {
-    const scale = 1 + Math.sin(clockMs * 0.004) * 0.035;
+    const opacity = SHIELD_DOME_OPACITY + Math.sin(clockMs * 0.004) * 0.05;
     for (const faction of FACTION_ORDER) {
       const shield = this.#shields[faction];
       if (!shield) continue;
       shield.visible = active[faction];
-      shield.scale.setScalar(scale);
+      if (shield.visible && shield.material instanceof THREE.MeshBasicMaterial) shield.material.opacity = opacity;
     }
   }
 

@@ -160,8 +160,7 @@ export class LegacyRewardTimeline {
       this.#bases,
       entity,
       amount,
-      this.#nowMs,
-      this.#difficulty
+      this.#nowMs
     ).current;
     hits.push({ entity, healthLoss: before - after });
   }

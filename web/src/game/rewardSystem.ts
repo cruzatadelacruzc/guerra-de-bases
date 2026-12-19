@@ -26,7 +26,8 @@ export interface RewardDefinition {
   description: string;
   type: 'offensive' | 'defensive';
   damage?: number;
-  reduction?: number;
+  /** Radius of the area a defensive reward protects around the Nexus, in world units. */
+  radius?: number;
 }
 
 /** After any reward, the same faction waits this long before activating another. */
@@ -161,10 +162,10 @@ export const REWARD_DEFINITIONS: Readonly<Record<RewardId, RewardDefinition>> = 
     title: 'Escudo defensivo',
     pointsCost: 14,
     goldCost: 220,
-    durationSeconds: 10,
-    description: 'Refuerza el Nexo para reducir temporalmente el daño recibido.',
+    durationSeconds: 5,
+    description: 'Una cúpula protege el Nexo y todo lo que cubre de los ataques que llegan de fuera.',
     type: 'defensive',
-    reduction: 0.5
+    radius: 12
   }
 });
 
@@ -188,22 +189,6 @@ export function getRewardDefinitionForDifficulty(id: RewardId, level: Difficulty
 
 export function getCombatPointsFor(entityKind: 'rifleman' | 'tank' | 'turret' | 'generator' | 'barracks' | 'nexus', difficulty: Difficulty): number {
   return getDifficultyProfile(difficulty).combatPointValues[entityKind];
-}
-
-export function applyShieldReduction(
-  damage: number,
-  shieldActiveUntil: number,
-  now: number,
-  reduction = 0.5
-): number {
-  if (!Number.isFinite(damage) || damage < 0) {
-    throw new RangeError('Damage must be finite and non-negative');
-  }
-  if (!Number.isFinite(reduction) || reduction < 0 || reduction > 1) {
-    throw new RangeError('Shield reduction must be between zero and one');
-  }
-  if (shieldActiveUntil <= now) return damage;
-  return damage * (1 - reduction);
 }
 
 export function getStrikePattern(id: 'artillery_strike' | 'air_strike', level: Difficulty): StrikePattern {

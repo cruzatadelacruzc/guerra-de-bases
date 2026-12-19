@@ -444,8 +444,14 @@ test('weapons target through ECS and projectiles apply ECS damage on impact', ()
   assert.deepEqual(simulation.world.query(COMPONENTS.projectile), []);
 });
 
-test('battle damage modifiers apply before authoritative ECS projectile damage', () => {
-  const simulation = new BattleSimulation({ modifyDamage: (_target, amount) => amount * 0.5 });
+test('the shield hook decides the damage before authoritative ECS projectile damage', () => {
+  const simulation = new BattleSimulation({
+    createShield: () => ({
+      resolveDamage: (_target, damage) => ({ damage: damage * 0.5 }),
+      interceptProjectile: () => undefined,
+      constrainStep: () => undefined
+    })
+  });
   const turret = createStructure(
     simulation.world,
     FACTIONS.player,

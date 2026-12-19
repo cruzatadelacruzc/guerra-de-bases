@@ -4,6 +4,7 @@ import { createBuildableStructure } from '../ecs/initialBattle.ts';
 import { trySpendResources } from '../ecs/systems.ts';
 import { STRUCTURE_DEFINITIONS } from '../definitions/structures.ts';
 import type { BuildableStructureKind } from '../definitions/structures.ts';
+import { activeShieldZones } from '../match/shield.ts';
 import { checkMatchPlaying } from './CommandContext.ts';
 import type { CommandContext, CommandResult, MatchNotPlaying } from './CommandContext.ts';
 import { validatePlacement } from './placement.ts';
@@ -28,7 +29,14 @@ export function buildStructure(
 ): CommandResult<{ entity: Entity; cost: number }, BuildRejection> {
   const playing = checkMatchPlaying(ctx);
   if (!playing.ok) return { accepted: false, reason: playing.reason };
-  const placement = validatePlacement(ctx.world, faction, position, kind);
+  // Revalidated here, when the build is confirmed, so a preview made before a shield rose is refused after it.
+  const placement = validatePlacement(
+    ctx.world,
+    faction,
+    position,
+    kind,
+    activeShieldZones(ctx.world, ctx.match, ctx.bases, ctx.nowMs)
+  );
   if (!placement.ok) return { accepted: false, reason: placement.reason };
   const { cost } = STRUCTURE_DEFINITIONS[kind];
   const economy = ctx.world.getComponent(ctx.bases[faction], COMPONENTS.economy);

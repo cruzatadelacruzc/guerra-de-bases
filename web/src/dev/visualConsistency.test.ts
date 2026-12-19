@@ -63,7 +63,8 @@ test('projectiles and exempt entities without a visual are not reported', () => 
   s.world.addComponent(projectile, COMPONENTS.transform, { ...origin });
   s.world.addComponent(projectile, COMPONENTS.soldier, true);
   s.world.addComponent(projectile, COMPONENTS.projectile, {
-    target: s.rifleman, targetPosition: { ...origin }, damage: 1, speed: 1, remainingSeconds: 1, impactRadius: 1, isHeavy: false
+    target: s.rifleman, targetPosition: { ...origin }, damage: 1, speed: 1, remainingSeconds: 1, impactRadius: 1, isHeavy: false,
+    origin: { ...origin }, ownerFaction: 'player'
   });
   assert.ok(isConsistent(checkVisualConsistency(s.world, consistent(s))));
 

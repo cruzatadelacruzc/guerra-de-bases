@@ -730,7 +730,7 @@ test('clear with live projectiles, a placement ghost and an active strike leaves
   const projectileView = new ProjectileView(h.match.pool, h.match.soldiers);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(110, 150), new THREE.MeshBasicMaterial());
   const ghost = new PlacementGhost(h.match.scene, floor);
-  const rewardEffectsView = new RewardEffectsView({ scene: h.match.scene, shellOrigin: () => ({ x: 0, y: 5.5, z: 60 }) });
+  const rewardEffectsView = new RewardEffectsView({ scene: h.match.scene });
   const strikes = createMatchState();
   scheduleStrike(strikes, 'player', 'air_strike', { x: 4, z: -6 }, { x: 1, z: 0 }, 'normal', 0);
 
@@ -822,7 +822,7 @@ test('presentation never writes the ECS', () => {
   assertConsistent(h);
 });
 
-test('syncShields follows the active flags and pulses on the gameplay clock', () => {
+test('syncShields follows the active flags and breathes in opacity, never in size', () => {
   const h = setup();
   const shield = (base: Entity) => {
     const transform = h.world.getComponent(base, COMPONENTS.transform);
@@ -833,11 +833,12 @@ test('syncShields follows the active flags and pulses on the gameplay clock', ()
   const enemy = shield(h.match.simulation.enemyBase);
 
   h.view.syncShields({ player: true, enemy: false }, 1234);
-  const scale = 1 + Math.sin(1234 * 0.004) * 0.035;
   assert.equal(player.visible, true);
   assert.equal(enemy.visible, false);
-  assert.deepEqual(player.scale.toArray(), [scale, scale, scale]);
-  assert.deepEqual(enemy.scale.toArray(), [scale, scale, scale]);
+  assert.ok(player.material instanceof THREE.MeshBasicMaterial);
+  assert.ok(Math.abs(player.material.opacity - (0.26 + Math.sin(1234 * 0.004) * 0.05)) < 1e-12);
+  assert.deepEqual(player.scale.toArray(), [1, 1, 1], 'the dome is the protected radius: it never scales');
+  assert.deepEqual(enemy.scale.toArray(), [1, 1, 1]);
 
   h.view.syncShields({ player: false, enemy: true }, 0);
   assert.equal(player.visible, false);

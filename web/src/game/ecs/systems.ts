@@ -1,3 +1,4 @@
+import type { ShieldAbsorption, ShieldInterception, SimulationShield } from './shieldHooks.ts';
 import { COMPONENTS, FACTIONS } from './components.ts';
 import type {
   Entity,
@@ -30,6 +31,8 @@ export interface ProjectileImpact {
   target: Entity;
   position: Position;
   isHeavy: boolean;
+  /** Set when the shield took this hit instead of the target: show the shield, not an explosion. */
+  absorbed?: ShieldAbsorption;
 }
 
 export interface ResourceIncome {
@@ -121,7 +124,9 @@ export function runMovementSystem(
   entity: Entity,
   target: Position,
   deltaSeconds: number,
-  obstacles?: readonly Entity[]
+  obstacles?: readonly Entity[],
+  shield?: SimulationShield,
+  nowMs = 0
 ): number {
   if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) {
     throw new RangeError('Movement delta must be a finite, non-negative number');
@@ -140,6 +145,8 @@ export function runMovementSystem(
   const travelDistance = Math.min(distanceToTravel, movement.speed * deltaSeconds);
 
   if (distance > 0 && travelDistance > 0) {
+    const startX = transform.x;
+    const startZ = transform.z;
     const nextX = transform.x + (deltaX / distance) * travelDistance;
     const nextZ = transform.z + (deltaZ / distance) * travelDistance;
     // `obstacles` is optional so non-hot-path callers (tests) can omit it; the
@@ -181,6 +188,22 @@ export function runMovementSystem(
     } else {
       transform.x = nextX;
       transform.z = nextZ;
+    }
+    if (shield) {
+      // The opposing shield may stop the step at its boundary; the policy knows whose it is.
+      const constrained = shield.constrainStep(
+        entity,
+        { x: startX, z: startZ },
+        transform,
+        deltaX / distance,
+        deltaZ / distance,
+        travelDistance,
+        nowMs
+      );
+      if (constrained) {
+        transform.x = constrained.x;
+        transform.z = constrained.z;
+      }
     }
   }
   return Math.max(0, distance - travelDistance);
@@ -435,7 +458,9 @@ export function runWeaponSystem(
     speed: weapon.projectileSpeed,
     remainingSeconds: weapon.projectileLifetime,
     impactRadius: weapon.impactRadius,
-    isHeavy: weapon.isHeavy
+    isHeavy: weapon.isHeavy,
+    origin: { ...spawnPosition },
+    ownerFaction: sourceFaction
   };
   world.addComponent(projectile, COMPONENTS.transform, spawnPosition);
   world.addComponent(projectile, COMPONENTS.projectile, projectileData);
@@ -447,7 +472,9 @@ export function runProjectileSystem(
   deltaSeconds: number,
   impacts: ProjectileImpact[],
   projectileEntities: Entity[],
-  modifyDamage: (target: Entity, damage: number) => number = (_target, damage) => damage
+  shield?: SimulationShield,
+  nowMs = 0,
+  interceptions?: ShieldInterception[]
 ): void {
   if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) {
     throw new RangeError('Projectile delta must be a finite, non-negative number');
@@ -459,6 +486,9 @@ export function runProjectileSystem(
     const position = world.getComponent(entity, COMPONENTS.transform);
     if (!projectile || !position) continue;
 
+    const fromX = position.x;
+    const fromY = position.y;
+    const fromZ = position.z;
     const result = advanceProjectilePosition(
       position,
       projectile.targetPosition,
@@ -468,18 +498,49 @@ export function runProjectileSystem(
       projectile.remainingSeconds
     );
     projectile.remainingSeconds = Math.max(0, projectile.remainingSeconds - deltaSeconds);
+
+    if (shield) {
+      // A hostile shot that touches the dome this step is stopped there, whatever it was aimed at.
+      const stopped = shield.interceptProjectile(
+        projectile.target,
+        projectile.origin,
+        { x: fromX, y: fromY, z: fromZ },
+        position,
+        nowMs
+      );
+      if (stopped) {
+        interceptions?.push(stopped);
+        world.removeEntity(entity);
+        continue;
+      }
+    }
     if (result === 'moving') continue;
 
     const targetHealth = world.getComponent(projectile.target, COMPONENTS.health);
+    let absorbed: ShieldAbsorption | undefined;
     if (result === 'impact' && targetHealth && targetHealth.current > 0) {
-      applyDamageSystem(world, projectile.target, modifyDamage(projectile.target, projectile.damage));
+      let dealt = projectile.damage;
+      if (shield) {
+        // The final safeguard: a hit whose shot never visibly crossed the dome still cannot hurt a protected target.
+        const resolved = shield.resolveDamage(
+          projectile.target,
+          projectile.damage,
+          projectile.origin,
+          position,
+          nowMs
+        );
+        dealt = resolved.damage;
+        absorbed = resolved.absorbed;
+      }
+      applyDamageSystem(world, projectile.target, dealt);
     }
     if (result === 'impact') {
       impacts.push({
         projectile: entity,
         target: projectile.target,
         position: { ...position },
-        isHeavy: projectile.isHeavy
+        isHeavy: projectile.isHeavy,
+        ...(absorbed ? { absorbed } : {})
       });
     }
     world.removeEntity(entity);

@@ -1,22 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import type { Faction } from '../game/ecs/components.ts';
 import { createMatchState } from '../game/match/MatchState.ts';
 import type { MatchState } from '../game/match/MatchState.ts';
 import { scheduleStrike } from '../game/match/rewardExecution.ts';
 import type { ActiveStrike } from '../game/match/strikeState.ts';
-import { apexHeightFor, ballisticPoint } from './ballisticArc.ts';
+import { apexHeightFor, ballisticPoint } from '../game/ballistics.ts';
 import { RewardEffectsView } from './RewardEffectsView.ts';
 
 const ORIGIN = Object.freeze({ x: -40, y: 5.5, z: 30 });
 
 function setup(): { scene: THREE.Scene; view: RewardEffectsView; match: MatchState } {
   const scene = new THREE.Scene();
-  const view = new RewardEffectsView({
-    scene,
-    shellOrigin: (faction: Faction, index: number) => ({ x: ORIGIN.x + index, y: ORIGIN.y, z: faction === 'player' ? ORIGIN.z : -ORIGIN.z })
-  });
+  const view = new RewardEffectsView({ scene });
   return { scene, view, match: createMatchState() };
 }
 
@@ -90,12 +86,16 @@ test("a shell follows the ballistic arc from its origin to the impact point by t
   const mesh = named(scene, `strike-${strike.id}-shell-1`);
   assert.equal(mesh.visible, false);
 
-  shell.launched = true;
-  strike.elapsedSeconds = shell.launchAtSeconds + 1.1;
-  view.sync(match.strikes);
   const origin = { x: ORIGIN.x + 1, y: ORIGIN.y, z: ORIGIN.z };
   const point = { x: shell.x, y: 0, z: shell.z };
-  const expected = ballisticPoint(origin, point, apexHeightFor(origin, point), 0.5, { x: 0, y: 0, z: 0 });
+  shell.launched = true;
+  shell.originX = origin.x;
+  shell.originY = origin.y;
+  shell.originZ = origin.z;
+  shell.apex = apexHeightFor(origin, point);
+  strike.elapsedSeconds = shell.launchAtSeconds + 1.1;
+  view.sync(match.strikes);
+  const expected = ballisticPoint(origin, point, shell.apex, 0.5, { x: 0, y: 0, z: 0 });
   assert.equal(mesh.visible, true);
   assert.equal(mesh.position.x, expected.x);
   assert.equal(mesh.position.y, expected.y);

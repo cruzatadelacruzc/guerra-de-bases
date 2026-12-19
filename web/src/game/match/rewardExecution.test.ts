@@ -53,7 +53,7 @@ function gameplayClock(w: StrikeWorld, startMs = 0) {
     frame(deltaSeconds: number, insideFrame?: (frameEndMs: number) => void): StrikeEvent[] {
       nowMs += deltaSeconds * 1000;
       insideFrame?.(nowMs);
-      advanceStrikes(w.world, w.match, w.bases, deltaSeconds, nowMs, w.difficulty, events);
+      advanceStrikes(w.world, w.match, w.bases, deltaSeconds, nowMs, events);
       return events;
     }
   };
@@ -150,7 +150,7 @@ test('strike ids grow within a match and restart with createMatchState', () => {
 test('advanceStrikes empties the events array on entry', () => {
   const w = createStrikeWorld();
   const events: StrikeEvent[] = [{ type: 'strike-finished', strikeId: 99 }];
-  advanceStrikes(w.world, w.match, w.bases, 1 / 60, 1000 / 60, w.difficulty, events);
+  advanceStrikes(w.world, w.match, w.bases, 1 / 60, 1000 / 60, events);
   assert.deepEqual(events, []);
 });
 
@@ -159,7 +159,7 @@ test('advanceStrikes applies damage when nobody reads the events', () => {
   const tank = addUnit(w, 'enemy', PLAYER_AIM.x, PLAYER_AIM.z, 'tank');
   scheduleStrike(w.match, 'player', 'artillery_strike', PLAYER_AIM, undefined, w.difficulty, 0);
   const unread: StrikeEvent[] = [];
-  advanceStrikes(w.world, w.match, w.bases, 10, 10_000, w.difficulty, unread);
+  advanceStrikes(w.world, w.match, w.bases, 10, 10_000, unread);
 
   // All three shells reach the tank: 380 - 3 · 120.
   assert.equal(health(w, tank), 20);
@@ -171,7 +171,7 @@ test('advanceStrikes does nothing once the match has an outcome', () => {
   const strike = scheduleStrike(w.match, 'player', 'artillery_strike', PLAYER_AIM, undefined, w.difficulty, 0);
   w.match.outcome = 'victory';
   const events: StrikeEvent[] = [{ type: 'strike-finished', strikeId: 99 }];
-  advanceStrikes(w.world, w.match, w.bases, 10, 10_000, w.difficulty, events);
+  advanceStrikes(w.world, w.match, w.bases, 10, 10_000, events);
 
   assert.equal(strike.elapsedSeconds, 0);
   assert.equal(health(w, tank), 380);
@@ -326,18 +326,21 @@ test('nominalBombLandingSeconds is within one 1/60 frame of the replicated landi
   }
 });
 
-test('strike damage ignores an active shield because the Nexus is never a target', () => {
+test('a strike cannot hurt what the opposing shield covers, and its shells are stopped on the dome', () => {
   const w = createStrikeWorld();
-  w.match.rewards.enemy.shieldUntilMs = 1e9;
+  w.match.rewards.enemy.shieldUntilMs = 5000;
   const aim = { x: ENEMY_BASE_POSITION.x, z: ENEMY_BASE_POSITION.z };
   const tank = addUnit(w, 'enemy', aim.x, aim.z + 3, 'tank');
   const nexusBefore = health(w, w.bases.enemy);
   scheduleStrike(w.match, 'player', 'artillery_strike', aim, undefined, w.difficulty, 0);
-  gameplayClock(w).frame(10);
+  const clock = gameplayClock(w);
+  const seen: StrikeEvent[] = [];
+  for (let frame = 0; frame < 300; frame++) seen.push(...clock.frame(1 / 30));
 
   assert.equal(health(w, w.bases.enemy), nexusBefore);
-  // Full damage despite the shield: 380 - 3 · 120.
-  assert.equal(health(w, tank), 20);
+  assert.equal(health(w, tank), 380, 'the tank stands inside the dome: untouched');
+  assert.equal(seen.filter((event) => event.type === 'intercepted').length, 3, 'every shell met the dome');
+  assert.equal(seen.filter((event) => event.type === 'impact').length, 0, 'so none landed');
 });
 
 test('advanceStrikes behaves identically with and without onImpactApplied', () => {
@@ -353,11 +356,11 @@ test('advanceStrikes behaves identically with and without onImpactApplied', () =
       },
       update(w, deltaSeconds, nowMs) {
         if (withCallback) {
-          advanceStrikes(w.world, w.match, w.bases, deltaSeconds, nowMs, w.difficulty, events, () => {
+          advanceStrikes(w.world, w.match, w.bases, deltaSeconds, nowMs, events, () => {
             reported++;
           });
         } else {
-          advanceStrikes(w.world, w.match, w.bases, deltaSeconds, nowMs, w.difficulty, events);
+          advanceStrikes(w.world, w.match, w.bases, deltaSeconds, nowMs, events);
         }
         eventsPerFrame.push(events.map((event) => ({ ...event })));
         strikesPerFrame.push(structuredClone(w.match.strikes));

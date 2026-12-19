@@ -1,5 +1,6 @@
+import type { ShieldInterception, SimulationShield } from './shieldHooks.ts';
 import { COMPONENTS } from './components.ts';
-import type { ComponentName, Entity } from './components.ts';
+import type { ComponentName, Entity, Faction } from './components.ts';
 import { createInitialBattle } from './initialBattle.ts';
 import type {
   ProjectileImpact,
@@ -78,7 +79,10 @@ export class BattleSimulation {
   #factories: Entity[] = [];
   #projectiles: Entity[] = [];
   #obstacles: Entity[] = [];
-  readonly #modifyDamage: (target: Entity, damage: number) => number;
+  readonly #shield: SimulationShield | undefined;
+  /** The simulation clock: gameplay milliseconds, advanced one fixed step at a time. */
+  #clockMs = 0;
+  #shieldInterceptions: ShieldInterception[] = [];
   #weaponEvents: WeaponFireEvent[] = [];
   #productionEvents: ProductionCompletedEvent[] = [];
   #projectileImpacts: ProjectileImpact[] = [];
@@ -88,15 +92,32 @@ export class BattleSimulation {
 
   constructor(options: {
     enemyBaseIncome?: number;
-    modifyDamage?: (target: Entity, damage: number) => number;
+    /**
+     * Builds the shield rules once the world exists (they read it), so the game, the AI runner and the
+     * test harness all plug in the same policy. Without it nothing is protected, intercepted or blocked.
+     */
+    createShield?: (world: World, bases: Readonly<Record<Faction, Entity>>) => SimulationShield;
     profiler?: SimulationProfiler;
   } = {}) {
     const battle = createInitialBattle(options.enemyBaseIncome);
     this.world = battle.world;
     this.playerBase = battle.playerBase;
     this.enemyBase = battle.enemyBase;
-    this.#modifyDamage = options.modifyDamage ?? ((_target, damage) => damage);
+    this.#shield = options.createShield?.(this.world, { player: this.playerBase, enemy: this.enemyBase });
     this.#profiler = options.profiler;
+  }
+
+  /** The simulation clock in milliseconds; the shield's activation and expiry are judged against it. */
+  get clockMs(): number {
+    return this.#clockMs;
+  }
+
+  /** Aligns the simulation clock with the gameplay clock; the driver calls it before each `advance`. */
+  setClockMs(clockMs: number): void {
+    if (!Number.isFinite(clockMs) || clockMs < 0) {
+      throw new RangeError('Simulation clock must be a finite, non-negative number of milliseconds');
+    }
+    this.#clockMs = clockMs;
   }
 
   /** Fixed steps run by the last `advance` call. */
@@ -136,6 +157,10 @@ export class BattleSimulation {
     return this.#projectileImpacts.splice(0);
   }
 
+  drainShieldInterceptions(): ShieldInterception[] {
+    return this.#shieldInterceptions.splice(0);
+  }
+
   drainProductionEvents(): ProductionCompletedEvent[] {
     return this.#productionEvents.splice(0);
   }
@@ -153,6 +178,7 @@ export class BattleSimulation {
   }
 
   #advanceStep(deltaSeconds: number): void {
+    this.#clockMs += deltaSeconds * 1000;
     const profiler = this.#profiler;
     let mark = profiler ? profiler.now() : 0;
     this.world.queryInto(this.#soldiers, SOLDIER_QUERY);
@@ -214,7 +240,15 @@ export class BattleSimulation {
       if (!targetPosition) continue;
       const health = this.world.getComponent(soldier, COMPONENTS.health);
       if (health && health.current > 0) {
-        runMovementSystem(this.world, soldier, targetPosition, deltaSeconds, this.#obstacles);
+        runMovementSystem(
+          this.world,
+          soldier,
+          targetPosition,
+          deltaSeconds,
+          this.#obstacles,
+          this.#shield,
+          this.#clockMs
+        );
       }
     }
     if (profiler) mark = this.#lap(profiler, 'movement', mark);
@@ -244,7 +278,9 @@ export class BattleSimulation {
       deltaSeconds,
       this.#projectileImpacts,
       this.#projectiles,
-      this.#modifyDamage
+      this.#shield,
+      this.#clockMs,
+      this.#shieldInterceptions
     );
     if (profiler) this.#lap(profiler, 'projectiles', mark);
   }

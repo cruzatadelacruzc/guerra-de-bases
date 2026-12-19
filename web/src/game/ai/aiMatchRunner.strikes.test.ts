@@ -101,7 +101,7 @@ test('a strike in flight when the match ends stays frozen: no impacts, damage or
   // Ten more seconds of frames, longer than any strike: the outcome guard keeps the timeline frozen.
   for (let frame = 0; frame < 600; frame++) {
     after.nowMs += FRAME_MS;
-    advanceStrikes(after.world, after.match, after.bases, FRAME_SECONDS, after.nowMs, after.difficulty, events);
+    advanceStrikes(after.world, after.match, after.bases, FRAME_SECONDS, after.nowMs, events);
     assert.deepEqual(events, [], `events after the outcome on frame ${frame}`);
   }
   assert.deepEqual(after.match.strikes, strikesAtOutcome);

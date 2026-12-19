@@ -30,13 +30,13 @@ import { DeathResolver } from './game/match/DeathResolver.ts';
 import { createMatchState } from './game/match/MatchState.ts';
 import { advanceStrikes, clearStrikes } from './game/match/rewardExecution.ts';
 import type { StrikeEvent } from './game/match/rewardExecution.ts';
-import { applyFactionShield } from './game/match/shield.ts';
+import { activeShieldZones, createShieldPolicy, shieldStateKey } from './game/match/shield.ts';
+import type { ShieldPolicy } from './game/match/shield.ts';
 import { unlockEventsFor } from './game/match/unlockEvents.ts';
 import { createNexusDamageAlert } from './game/nexusDamageAlert.ts';
 import { createHapticFeedback, createPlatformVibrate } from './platform/HapticFeedback.ts';
 import {
     AIR_STRIKE_FLIGHT_SECONDS,
-    ARTILLERY_IMPACT_OFFSETS,
     ARTILLERY_SHELL_FLIGHT_SECONDS,
     ENEMY_AIR_STRIKE_HEADING,
     getDifficultyProfile,
@@ -62,7 +62,9 @@ import type { ExplosionCue, LifecycleCounts } from './rendering/BattlefieldView.
 import { ProjectileView } from './rendering/ProjectileView.ts';
 import type { ShotKind } from './rendering/ProjectileView.ts';
 import { PlacementGhost } from './rendering/PlacementGhost.ts';
-import { muzzleOrigin, RewardEffectsView } from './rendering/RewardEffectsView.ts';
+import { RewardEffectsView } from './rendering/RewardEffectsView.ts';
+import { ShieldFeedback } from './rendering/ShieldFeedback.ts';
+import { ShieldRippleView } from './rendering/ShieldRippleView.ts';
 import { DiagnosticsOverlay, formatDiagnosticsResult } from './dev/DiagnosticsOverlay.ts';
 import { parseDiagnosticsOptions } from './dev/diagnosticsOptions.ts';
 import { disableBackdropBlur } from './dev/backdropBlur.ts';
@@ -365,6 +367,13 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
     let battlefieldView: BattlefieldView;
     let projectilePool: ThreeRenderCoordinator['projectiles'];
     let rewardEffectsView: RewardEffectsView;
+    let shieldRippleView: ShieldRippleView;
+    /** Turns what the domain says the shield stopped into ripples, and keeps explosions off protected targets. */
+    let shieldFeedback: ShieldFeedback;
+    /** The shield rules of the live match: built with its simulation, ticked once per frame. */
+    let shieldPolicy: ShieldPolicy | undefined;
+    /** Which shields stood at the last frame, to refresh the placement preview when that changes. */
+    let lastShieldKey = '';
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
 
@@ -475,7 +484,9 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         });
         projectilePool = renderCoordinator.projectiles;
         projectileView = new ProjectileView(projectilePool, soldierRenderer);
-        rewardEffectsView = new RewardEffectsView({ scene, shellOrigin: strikeShellOrigin });
+        rewardEffectsView = new RewardEffectsView({ scene });
+        shieldRippleView = new ShieldRippleView(scene);
+        shieldFeedback = new ShieldFeedback(shieldRippleView, nexusPosition);
         terrain = createBattlefieldTerrain(scene);
         placementGhost = new PlacementGhost(scene, terrain.floor);
 
@@ -562,6 +573,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         stats.buildingsConstructed = 0;
         stats.startTime = Date.now();
         matchState = createMatchState();
+        lastShieldKey = '';
         gameplayClockMs = 0;
         hudPresenter.reset();
         if (import.meta.env.DEV) {
@@ -579,18 +591,8 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         battleSimulation = new BattleSimulation({
             enemyBaseIncome,
             profiler: diagnosticsProfiler,
-            modifyDamage: (target, amount) => {
-                const simulation = battleSimulation;
-                if (!simulation) return amount;
-                return applyFactionShield(
-                    matchState,
-                    { player: simulation.playerBase, enemy: simulation.enemyBase },
-                    target,
-                    amount,
-                    gameplayClockMs,
-                    aiDifficulty
-                );
-            }
+            // The shield rules every simulation mode shares: the game, the AI runner and the test harness.
+            createShield: (world, bases) => (shieldPolicy = createShieldPolicy(world, matchState, bases))
         });
         // The Nexuses are drawn from the ECS once the simulation holds them, player first.
         battlefieldView.attach(battleSimulation.world);
@@ -605,7 +607,11 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             difficulty: aiDifficulty,
             nowMs: gameplayClockMs,
             mode: interaction,
-            countRewardTargets: () => rewardTargetCandidates(simulation.world, ECS_FACTIONS.player).length
+            countRewardTargets: () => rewardTargetCandidates(simulation.world, ECS_FACTIONS.player, {
+                match: matchState,
+                bases: { player: simulation.playerBase, enemy: simulation.enemyBase },
+                nowMs: gameplayClockMs
+            }).length
         };
         renderHud();
         showToast("¡Construye Barracas para desplegar tropas!");
@@ -781,7 +787,20 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         placementGhost.track(position);
         const simulation = battleSimulation;
         if (position && simulation) {
-            placementGhost.setValid(validatePlacement(simulation.world, ECS_FACTIONS.player, position, interaction.structure).ok);
+            placementGhost.setValid(
+                validatePlacement(
+                    simulation.world,
+                    ECS_FACTIONS.player,
+                    position,
+                    interaction.structure,
+                    activeShieldZones(
+                        simulation.world,
+                        matchState,
+                        { player: simulation.playerBase, enemy: simulation.enemyBase },
+                        gameplayClockMs
+                    )
+                ).ok
+            );
         }
     }
 
@@ -872,6 +891,10 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             );
             if (!build.accepted && build.reason === 'too-close') {
                 showToast("⚠️ Ubicación ocupada. Elige otro punto.");
+                return;
+            }
+            if (!build.accepted && build.reason === 'shielded-area') {
+                showToast('🛡️ No se puede construir bajo un escudo activo.');
                 return;
             }
             // The raycast already keeps taps inside the zone, and play is checked above.
@@ -995,7 +1018,10 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         if (!simulation) return;
 
         const simulationStart = diagnosticsEnabled ? performance.now() : 0;
+        // gameplayClockMs already includes this frame: the simulation clock starts where the frame began.
+        simulation.setClockMs(Math.max(0, gameplayClockMs - delta * 1000));
         simulation.advance(delta);
+        shieldPolicy?.tick(gameplayClockMs);
         if (diagnosticsEnabled) diagnosticsSimulationMs = performance.now() - simulationStart;
 
         simulation.drainGeneratedIncome();
@@ -1006,7 +1032,9 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             else SFX.playHeavyCannon();
         }
         stats.soldiersTrained += battlefieldView.unitsProduced(simulation.drainProductionEvents());
-        projectileView.impacts(simulation.drainProjectileImpacts(), heavyImpacts);
+        shieldFeedback.interceptions(simulation.drainShieldInterceptions());
+        // A hit the shield took is a ripple on the dome, never an explosion on the protected target.
+        projectileView.impacts(shieldFeedback.impacts(simulation.drainProjectileImpacts()), heavyImpacts);
         for (const position of heavyImpacts) {
             createCinematicExplosion(new THREE.Vector3(position.x, position.y, position.z), 0.6);
         }
@@ -1050,6 +1078,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
 
         const effectsStart = diagnosticsEnabled ? performance.now() : 0;
         combatEffects.update(delta);
+        shieldRippleView.update(delta);
         if (diagnosticsEnabled) diagnosticsEffectsMs = performance.now() - effectsStart;
 
         battlefieldView.deathsResolved(events, 'structures', explosionCues);
@@ -1072,10 +1101,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
     /** Filled by advanceStrikes each frame and read right after; one array for the whole app. */
     const strikeEvents: StrikeEvent[] = [];
 
-    /** Where shell `index` leaves the faction's Nexus (only visual; the domain never reads it). */
-    function strikeShellOrigin(faction: 'player' | 'enemy', index: number, shellCount: number) {
-        return muzzleOrigin(nexusPosition(faction), index, shellCount);
-    }
 
     /** The Nexus transform in the live world, or the faction's starting base when there is none. */
     function nexusPosition(faction: 'player' | 'enemy'): Position {
@@ -1097,7 +1122,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             { player: simulation.playerBase, enemy: simulation.enemyBase },
             delta,
             gameplayClockMs,
-            aiDifficulty,
             strikeEvents
         );
         representStrikeEvents(strikeEvents);
@@ -1106,10 +1130,14 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
 
     /** Plays this frame's launches and impacts; the domain already applied their damage. */
     function representStrikeEvents(events: readonly StrikeEvent[]): void {
+        // What the shield stopped: ripples on the dome, and no explosion on the target.
+        shieldFeedback.strikeEvents(events);
         for (const event of events) {
             if (event.type === 'shell-launched') {
-                const origin = strikeShellOrigin(event.faction, event.index, ARTILLERY_IMPACT_OFFSETS.length);
-                combatEffects.createExplosion(new THREE.Vector3(origin.x, origin.y, origin.z), 0.3);
+                const strike = matchState.strikes.active.find((candidate) => candidate.id === event.strikeId);
+                const shell = strike?.kind === 'artillery_strike' ? strike.shells[event.index] : undefined;
+                const origin = shell ?? { originX: 0, originY: 0, originZ: 0 };
+                combatEffects.createExplosion(new THREE.Vector3(origin.originX, origin.originY, origin.originZ), 0.3);
                 SFX.playHeavyCannon();
                 SFX.playShellWhistle(ARTILLERY_SHELL_FLIGHT_SECONDS);
             } else if (event.type === 'impact') {
@@ -1175,7 +1203,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         syncGoldMirrors();
         const { definition, aim } = result;
         if (id === 'defensive_shield') {
-            if (faction === ECS_FACTIONS.player) showToast(`Escudo activado: daño al Nexo reducido durante ${definition.durationSeconds} s.`);
+            if (faction === ECS_FACTIONS.player) showToast(`Escudo activado: la cúpula protege el Nexo durante ${definition.durationSeconds} s.`);
         } else {
             if (!aim) throw new Error(`Validated reward ${id} has no aim point`);
             // The command scheduled the strike; the domain advances it and the view draws it.
@@ -1202,6 +1230,14 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
 
     function activatePlayerReward(id: RewardId): boolean {
         return session.state === 'PLAYING' && activateRewardForFaction(ECS_FACTIONS.player, id);
+    }
+
+    /** A shield rising or falling changes where building is allowed: re-check the preview even if the pointer is still. */
+    function refreshPlacementOnShieldChange(): void {
+        const key = shieldStateKey(matchState, gameplayClockMs);
+        if (key === lastShieldKey) return;
+        lastShieldKey = key;
+        updatePlacementGhost();
     }
 
     /** Refills the reused shield flags from the match state; the view only draws them. */
@@ -1409,6 +1445,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             advanceBattleSimulation(delta, time);
             advanceRewardStrikes(delta);
             battlefieldView.syncShields(currentShieldState(), gameplayClockMs);
+            refreshPlacementOnShieldChange();
             updateCombat(delta);
             if (diagnosticsEnabled) combatMs = performance.now() - combatStart;
             if (import.meta.env.DEV) runVisualConsistencyCheck();
@@ -1935,6 +1972,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             inputController?.detach();
             placementGhost?.dispose();
             rewardEffectsView?.dispose();
+            shieldRippleView?.dispose();
             renderCoordinator?.dispose();
             diagnosticsOverlay?.dispose();
             for (const unsubscribe of unlockSubscriptions.splice(0)) unsubscribe();

@@ -141,14 +141,14 @@ test('createHQMesh keeps its base, dome and antenna', () => {
   assert.equal(base.receiveShadow, true);
 });
 
-test('createNexusShieldVisual builds a hidden translucent wireframe sphere', () => {
-  const shield = createNexusShieldVisual(0x22d3ee);
+test('createNexusShieldVisual builds a hidden translucent wireframe hemisphere of the radius it is given', () => {
+  const shield = createNexusShieldVisual(0x22d3ee, 12);
   assert.equal(shield.name, 'nexus-defensive-shield');
   assert.equal(shield.visible, false);
   assertMesh(shield, {
     geometry: 'SphereGeometry',
-    parameters: { radius: 9, widthSegments: 18, heightSegments: 12 },
-    material: { type: 'MeshBasicMaterial', color: 0x22d3ee, transparent: true, opacity: 0.24, wireframe: true, depthWrite: false }
+    parameters: { radius: 12, widthSegments: 24, heightSegments: 8, phiStart: 0, phiLength: Math.PI * 2, thetaStart: 0, thetaLength: Math.PI / 2 },
+    material: { type: 'MeshBasicMaterial', color: 0x22d3ee, transparent: true, opacity: 0.26, wireframe: true, depthWrite: false }
   });
 });
 
@@ -210,7 +210,7 @@ test('two calls never share a geometry or a material', () => {
     () => createSoldierMesh(0x00f0ff),
     () => createTankMesh(0x00f0ff),
     () => createHQMesh(0x00f0ff),
-    () => createNexusShieldVisual(0x22d3ee),
+    () => createNexusShieldVisual(0x22d3ee, 12),
     () => createGeneratorMesh(),
     () => createBarracksMesh(),
     () => createTurretMesh()

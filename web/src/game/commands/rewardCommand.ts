@@ -1,9 +1,11 @@
 import { COMPONENTS } from '../ecs/components.ts';
-import type { Faction } from '../ecs/components.ts';
+import type { Entity, Faction } from '../ecs/components.ts';
 import { trySpendResources } from '../ecs/systems.ts';
 import type { World } from '../ecs/World.ts';
 import { spendCombatPoints } from '../match/MatchState.ts';
+import type { MatchState } from '../match/MatchState.ts';
 import { scheduleStrike } from '../match/rewardExecution.ts';
+import { isProtectedFromStrike, registerInfiltrators } from '../match/shield.ts';
 import { isStrikeTarget } from '../match/strikeTargets.ts';
 import {
   getRewardDefinitionForDifficulty,
@@ -19,11 +21,27 @@ import type { CommandContext, CommandResult, MatchNotPlaying } from './CommandCo
 export type RewardRejection = MatchNotPlaying | 'insufficient-points' | 'insufficient-gold'
   | 'no-valid-target' | 'shield-active' | 'cooldown';
 
-/** What a faction's strikes can hit: live, targetable enemies other than the Nexus. */
-export function rewardTargetCandidates(world: World, faction: Faction): StrikeCandidate[] {
+/** What the shield rule needs to tell which targets a strike cannot hurt right now. */
+export interface StrikeProtectionContext {
+  readonly match: MatchState;
+  readonly bases: Readonly<Record<Faction, Entity>>;
+  readonly nowMs: number;
+}
+
+/**
+ * What a faction's strikes can hit: live, targetable enemies other than the Nexus. With `protection`,
+ * entities the opposing shield covers are left out, so a strike never aims at what it cannot damage;
+ * every other targeting system, troops' included, is untouched.
+ */
+export function rewardTargetCandidates(
+  world: World,
+  faction: Faction,
+  protection?: StrikeProtectionContext
+): StrikeCandidate[] {
   const candidates: StrikeCandidate[] = [];
   for (const entity of world.query(COMPONENTS.targetable, COMPONENTS.faction, COMPONENTS.transform, COMPONENTS.health)) {
     if (!isStrikeTarget(world, entity, faction)) continue;
+    if (protection && isProtectedFromStrike(world, protection.match, protection.bases, entity, protection.nowMs)) continue;
     const health = world.getComponent(entity, COMPONENTS.health);
     const position = world.getComponent(entity, COMPONENTS.transform);
     if (!health || !position) continue;
@@ -61,7 +79,9 @@ export function activateReward(
   if (!playing.ok) return { accepted: false, reason: playing.reason };
   const { world, match, nowMs, difficulty } = ctx;
   const rewards = match.rewards[faction];
-  const candidates = id === 'defensive_shield' ? [] : rewardTargetCandidates(world, faction);
+  const candidates = id === 'defensive_shield'
+    ? []
+    : rewardTargetCandidates(world, faction, { match, bases: ctx.bases, nowMs });
   const validation = validateRewardActivation({
     id,
     points: match.combatPoints[faction],
@@ -88,6 +108,8 @@ export function activateReward(
   rewards.cooldownUntilMs = nowMs + REWARD_COOLDOWN_MS;
   if (id === 'defensive_shield') {
     rewards.shieldUntilMs = nowMs + definition.durationSeconds * 1000;
+    // The enemies already inside when it rises are the infiltrators of this activation.
+    registerInfiltrators(world, match, ctx.bases, faction);
     return { accepted: true, definition };
   }
   if (!aim) throw new Error(`Validated reward ${id} has no aim point`);

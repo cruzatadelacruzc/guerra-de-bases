@@ -1,4 +1,4 @@
-import type { Faction } from '../ecs/components.ts';
+import type { Entity, Faction } from '../ecs/components.ts';
 import type { StrikeId } from '../rewardSystem.ts';
 import { createStrikeTimeline } from './strikeState.ts';
 import type { StrikeTimeline } from './strikeState.ts';
@@ -27,6 +27,12 @@ export interface MatchState {
   /** Terminal once set: deaths are no longer resolved after it. */
   outcome: MatchOutcome | null;
   rewards: Record<Faction, FactionRewardState>;
+  /**
+   * Per shield owner, the enemy soldiers that were inside its area when it rose. Specific to the
+   * activation: emptied when the shield falls, and a new match starts with none, because entity ids
+   * are reused after a world reset.
+   */
+  shieldInfiltrators: Record<Faction, Set<Entity>>;
   /** Strikes in flight; a new match starts with none. */
   strikes: StrikeTimeline;
 }
@@ -42,6 +48,7 @@ export function createMatchState(): MatchState {
       player: { cooldownUntilMs: 0, shieldUntilMs: 0, strikeActiveUntilMs: {} },
       enemy: { cooldownUntilMs: 0, shieldUntilMs: 0, strikeActiveUntilMs: {} }
     },
+    shieldInfiltrators: { player: new Set(), enemy: new Set() },
     strikes: createStrikeTimeline()
   };
 }

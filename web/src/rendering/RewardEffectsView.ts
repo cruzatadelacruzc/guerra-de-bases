@@ -6,39 +6,24 @@ import {
   ARTILLERY_SHELL_FLIGHT_SECONDS
 } from '../game/rewardSystem.ts';
 import type { ActiveStrike, StrikeTimeline } from '../game/match/strikeState.ts';
-import { apexHeightFor, ballisticPoint } from './ballisticArc.ts';
-import type { ArcPoint } from './ballisticArc.ts';
-
-/** Shells leave from just above the Nexus dome, side by side. */
-export const ARTILLERY_MUZZLE_HEIGHT = 5.5;
-export const ARTILLERY_MUZZLE_SPACING = 1.2;
-// Low enough to stay on screen when the camera frames the target, above the tallest buildings.
-const AIR_STRIKE_CRUISE_HEIGHT = 8;
-const AIR_STRIKE_FLIGHT_ARC_HEIGHT = 1.2;
-/** A bomb leaves this far below the aircraft and lands this high above its impact point. */
-const BOMB_DROP_OFFSET = 0.6;
-
-/** Where shell `index` of `shellCount` leaves a Nexus at `base`: side by side, centred, above the dome. */
-export function muzzleOrigin(
-  base: Readonly<{ x: number; z: number }>,
-  index: number,
-  shellCount: number
-): ArcPoint {
-  const middle = (shellCount - 1) / 2;
-  return { x: base.x + (index - middle) * ARTILLERY_MUZZLE_SPACING, y: ARTILLERY_MUZZLE_HEIGHT, z: base.z };
-}
+import {
+  AIR_STRIKE_FLIGHT_ARC_HEIGHT,
+  aircraftHeight,
+  ballisticPoint,
+  BOMB_DROP_OFFSET,
+  bombReleaseHeight
+} from '../game/ballistics.ts';
+import type { ArcPoint } from '../game/ballistics.ts';
 
 export interface RewardEffectsViewOptions {
   readonly scene: THREE.Scene;
-  /** Origen visual del proyectil i de la facción (sobre su Nexo); solo se lee al crear el visual. */
-  readonly shellOrigin: (faction: Faction, index: number, shellCount: number) => Readonly<{ x: number; y: number; z: number }>;
 }
 
 interface ShellVisual {
   readonly mesh: THREE.Mesh;
-  readonly origin: Readonly<ArcPoint>;
+  /** Reused every frame: the arc is the domain's (origin and apex live on the shell), only the point is cached. */
+  readonly origin: ArcPoint;
   readonly point: Readonly<ArcPoint>;
-  readonly apexHeight: number;
 }
 
 type StrikeVisual =
@@ -111,7 +96,6 @@ function disposeVisualTree(root: THREE.Object3D): void {
  */
 export class RewardEffectsView {
   readonly #scene: THREE.Scene;
-  readonly #shellOrigin: RewardEffectsViewOptions['shellOrigin'];
   readonly #visuals = new Map<number, StrikeVisual>();
   // Shells share one geometry/material; they are only released by dispose().
   readonly #shellGeometry = new THREE.SphereGeometry(0.42, 8, 8);
@@ -121,7 +105,6 @@ export class RewardEffectsView {
 
   constructor(options: RewardEffectsViewOptions) {
     this.#scene = options.scene;
-    this.#shellOrigin = options.shellOrigin;
   }
 
   /** Once per frame after the domain advanced: creates, places and drops visuals to match `strikes`. */
@@ -173,16 +156,14 @@ export class RewardEffectsView {
 
   #create(strike: ActiveStrike): StrikeVisual {
     if (strike.kind === 'artillery_strike') {
-      const shellCount = strike.shells.length;
       const shells = strike.shells.map((shell, index): ShellVisual => {
-        const from = this.#shellOrigin(strike.faction, index, shellCount);
-        const origin = { x: from.x, y: from.y, z: from.z };
+        const origin = { x: 0, y: 0, z: 0 };
         const point = { x: shell.x, y: 0, z: shell.z };
         const mesh = new THREE.Mesh(this.#shellGeometry, this.#shellMaterial);
         mesh.name = `strike-${strike.id}-shell-${index}`;
         mesh.visible = false;
         this.#add(mesh);
-        return { mesh, origin, point, apexHeight: apexHeightFor(origin, point) };
+        return { mesh, origin, point };
       });
       return { kind: 'artillery_strike', syncedAt: 0, shells };
     }
@@ -212,7 +193,11 @@ export class RewardEffectsView {
       shellVisual.mesh.visible = shell.launched && !shell.landed;
       if (!shellVisual.mesh.visible) continue;
       const flightProgress = Math.min(1, (strike.elapsedSeconds - shell.launchAtSeconds) / ARTILLERY_SHELL_FLIGHT_SECONDS);
-      ballisticPoint(shellVisual.origin, shellVisual.point, shellVisual.apexHeight, flightProgress, shellVisual.mesh.position);
+      // The arc is the one the domain fixed when the shell left, and the one its interception follows.
+      shellVisual.origin.x = shell.originX;
+      shellVisual.origin.y = shell.originY;
+      shellVisual.origin.z = shell.originZ;
+      ballisticPoint(shellVisual.origin, shellVisual.point, shell.apex, flightProgress, shellVisual.mesh.position);
     }
   }
 
@@ -223,7 +208,7 @@ export class RewardEffectsView {
     const progress = Math.min(1, strike.elapsedSeconds / AIR_STRIKE_FLIGHT_SECONDS);
     visual.aircraft.position.set(
       THREE.MathUtils.lerp(strike.startX, strike.endX, progress),
-      AIR_STRIKE_CRUISE_HEIGHT + Math.sin(progress * Math.PI) * AIR_STRIKE_FLIGHT_ARC_HEIGHT,
+      aircraftHeight(progress),
       THREE.MathUtils.lerp(strike.startZ, strike.endZ, progress)
     );
     orientAircraftAlongFlightPath(visual.aircraft, strike, progress);
@@ -233,9 +218,7 @@ export class RewardEffectsView {
       const mesh = visual.bombs[index];
       mesh.visible = bomb.released && !bomb.landed;
       if (!mesh.visible) continue;
-      const releaseY = AIR_STRIKE_CRUISE_HEIGHT
-        + Math.sin(bomb.releaseProgress * Math.PI) * AIR_STRIKE_FLIGHT_ARC_HEIGHT
-        - BOMB_DROP_OFFSET;
+      const releaseY = bombReleaseHeight(bomb.releaseProgress);
       const fallProgress = Math.min(1, bomb.fallElapsedSeconds / AIR_STRIKE_BOMB_FALL_SECONDS);
       mesh.position.set(
         THREE.MathUtils.lerp(bomb.releaseX, bomb.x, fallProgress),

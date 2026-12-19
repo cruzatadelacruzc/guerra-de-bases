@@ -13,6 +13,7 @@ test('a match starts with no points, streaks, losses or result', () => {
       player: { cooldownUntilMs: 0, shieldUntilMs: 0, strikeActiveUntilMs: {} },
       enemy: { cooldownUntilMs: 0, shieldUntilMs: 0, strikeActiveUntilMs: {} }
     },
+    shieldInfiltrators: { player: new Set(), enemy: new Set() },
     strikes: { active: [], nextId: 1 }
   });
 });

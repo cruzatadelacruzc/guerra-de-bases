@@ -91,13 +91,20 @@ export function createHQMesh(colorHex: number): THREE.Group {
     return group;
 }
 
-export function createNexusShieldVisual(color: number): THREE.Mesh {
+/**
+ * The shield dome: the hemisphere of `radius` standing on the ground around the Nexus, so its rim is
+ * the edge of the protected disc. The radius is the gameplay radius, passed in by the caller.
+ */
+/** Resting opacity of the dome; it breathes a few percent around it while it stands. */
+export const SHIELD_DOME_OPACITY = 0.26;
+
+export function createNexusShieldVisual(color: number, radius: number): THREE.Mesh {
     const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(9, 18, 12),
+        new THREE.SphereGeometry(radius, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2),
         new THREE.MeshBasicMaterial({
             color,
             transparent: true,
-            opacity: 0.24,
+            opacity: SHIELD_DOME_OPACITY,
             wireframe: true,
             depthWrite: false
         })

@@ -17,10 +17,10 @@ test('air strike facts list bombs and damage', () => {
   ]);
 });
 
-test('shield facts show reduction and duration', () => {
+test('shield facts show the protected radius and the duration', () => {
   assert.deepEqual(getRewardFacts('defensive_shield', 'easy'), [
-    { icon: 'shield', value: '−50%', label: 'daño' },
-    { icon: 'clock', value: '10 s', label: '' },
+    { icon: 'shield', value: '12 u', label: 'radio' },
+    { icon: 'clock', value: '5 s', label: '' },
   ]);
 });
 

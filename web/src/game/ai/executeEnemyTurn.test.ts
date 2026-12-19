@@ -84,7 +84,18 @@ test('the snapshot reads the same values as the old one from the ECS and the mat
 
   const snapshot = buildEnemyAiSnapshot(ctx);
   const legacy = LEGACY_STRATEGY.snapshot({ ...ctx });
-  assert.deepEqual({ ...snapshot, rewardCooldownUntilMs: 0, shieldActive: false }, legacy);
+  const { shield: situation, ...inherited } = snapshot;
+  assert.deepEqual({ ...inherited, rewardCooldownUntilMs: 0, shieldActive: false }, legacy);
+  assert.ok(situation, 'the snapshot also carries what the AI weighs about its shield');
+  assert.equal(situation.hostile.length, 1, 'the player soldier is the one hostile unit');
+  assert.equal(situation.radius, 12);
+  assert.equal(situation.goldCost, 220);
+  const at = (x: number, z: number) => situation.assets.find((asset) => asset.x === x && asset.z === z);
+  assert.ok((situation.assets[0].income ?? 0) > 0, 'the Nexus reports the base income');
+  assert.ok((at(10, -45)?.income ?? 0) > 0, 'a generator reports what it yields');
+  assert.equal(at(10, -45)?.dps, undefined, 'and has no fire');
+  assert.ok((at(0, -15)?.dps ?? 0) > 0, 'a turret reports its fire');
+  assert.equal(at(0, -15)?.income, undefined, 'and yields nothing');
   assert.equal(snapshot.rewardCooldownUntilMs, 9000);
   assert.equal(snapshot.shieldActive, true);
   assert.deepEqual(snapshot.idleFactories.map(({ entity }) => entity), [idle]);

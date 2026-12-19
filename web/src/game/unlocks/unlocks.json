@@ -21,9 +21,9 @@
     "id": "defensive_shield",
     "title": "Escudo defensivo",
     "type": "temporary",
-    "durationSeconds": 10,
+    "durationSeconds": 5,
     "meta": {
-      "description": "14 CP / 220 Oro. Reduce en un 50% el daño recibido por el Nexo durante 10 segundos."
+      "description": "14 CP / 220 Oro. Una cúpula de 12 unidades protege el Nexo y lo que cubre de los ataques externos durante 5 segundos."
     }
   }
 ]

@@ -118,7 +118,8 @@ test('with the pool exhausted the shot still reports its kind and creates no vis
     world.addComponent(projectile, COMPONENTS.transform, { x: index, y: 1, z: 0 });
     world.addComponent(projectile, COMPONENTS.projectile, {
       target: source, targetPosition: { x: 0, y: 0, z: 0 }, damage: 1, speed: 1,
-      remainingSeconds: 1, impactRadius: 1, isHeavy: true
+      remainingSeconds: 1, impactRadius: 1, isHeavy: true,
+      origin: { x: 0, y: 1, z: 0 }, ownerFaction: 'player'
     });
     events.push({ source, projectile });
   }
