@@ -27,7 +27,7 @@
         ],
         "vibrations": []
       },
-      "wall_seconds": 204.1
+      "wall_seconds": 187.3
     },
     "s2-build-train-sell": {
       "frames": 1239,
@@ -49,7 +49,7 @@
         ],
         "vibrations": []
       },
-      "wall_seconds": 217.5
+      "wall_seconds": 196.6
     },
     "s3-rewards": {
       "frames": 1137,
@@ -78,7 +78,7 @@
           "60"
         ]
       },
-      "wall_seconds": 209.9
+      "wall_seconds": 192.7
     },
     "s4-shield": {
       "frames": 482,
@@ -99,7 +99,7 @@
         ],
         "vibrations": []
       },
-      "wall_seconds": 80.5
+      "wall_seconds": 78.4
     },
     "s5-match-end": {
       "frames": 1390,
@@ -127,7 +127,7 @@
           "70"
         ]
       },
-      "wall_seconds": 177.5
+      "wall_seconds": 168.9
     },
     "s6-pause-lifecycle": {
       "frames": 629,
@@ -145,14 +145,14 @@
         ],
         "vibrations": []
       },
-      "wall_seconds": 89.1
+      "wall_seconds": 86.3
     }
   },
   "source": {
     "dirty": false,
     "mode": "git archive",
-    "rev": "6d8f781626c88b0d0fa57d817f66322756ca9d6d",
-    "tree": "9c04849c5471bb0e8bd0d9b06936cc5d18a9026c",
-    "web_sha256": "6ed242ba2bea0ba260fff350b09d06dda2fb56ae21e91d7bd98c0f6a73a9a708"
+    "rev": "7c5a7f9cc88589af9d52ec1237be12f4c4ad74f2",
+    "tree": "5e20fe843b38df81f7791ffe456b5a5fedec29d8",
+    "web_sha256": "283676c5a9c296e1c48d5007e45f615d8bd8645678edab69a08c50ba14ba538a"
   }
 }
