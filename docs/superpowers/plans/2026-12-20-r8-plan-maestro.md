@@ -123,7 +123,7 @@ Informe completo y evidencias: `docs/superpowers/plans/r8-tareas/R8.1-banco-de-c
 - La primera línea base se descartó por un 403 de fuentes en la copia aislada; el banco aborta ahora si una fuente falla.
 - El banco **no** protege el orden IA↔simulación ni escudo↔ataques: se revisan a mano en R8.8 y donde se toquen.
 
-**Pendiente de decisión del usuario:** la revisión de R8.1 y la autorización de R8.2, y qué hacer con la modificación previa de `AGENTS.md` (ajena a R8; no está en el commit de R8.1).
+**Pendiente de decisión del usuario:** qué hacer con la modificación previa de `AGENTS.md` (ajena a R8). R8.1 quedó revisada y R8.2 autorizada.
 
 ### R8.2 — Borrar los espejos de oro muertos
 
