@@ -1,6 +1,6 @@
 # R8 — Raíz de composición — Plan maestro
 
-Fecha: 2026-12-20 · Commit base: `6d8f781` · Estado del documento: **PROPUESTA de R8.0, pendiente de revisión y aprobación del usuario**. Hasta que el usuario la apruebe, **no se implementa nada**.
+Fecha: 2026-12-20 · Commit base: `6d8f781` · Estado del documento: **R8.0 y las decisiones D1–D7 aprobadas por el usuario (2026-12-21), con las salvaguardas arquitectónicas discutidas. R8.1 hecha el 2026-12-24, pendiente de su revisión**; las demás tareas siguen sin iniciar y no se empieza ninguna sin aprobación explícita.
 
 Evidencia y razonamiento: `docs/audits/2026-12-20-r8-0-auditoria-game-application.md` (las referencias `§` de este plan apuntan a ese documento). Estado vivo entre sesiones: `docs/superpowers/plans/2026-12-20-r8-traspaso.md`. Plantilla de informe de tarea: `docs/superpowers/plans/r8-tareas/_plantilla.md`.
 
@@ -10,8 +10,8 @@ Evidencia y razonamiento: `docs/audits/2026-12-20-r8-0-auditoria-game-applicatio
 
 | Tarea | Título | Estado |
 |---|---|---|
-| R8.0 | Auditoría y plan | ✅ Hecha (2026-12-20). **Pendiente de revisión del usuario** |
-| R8.1 | Banco de caracterización determinista (sin cambios de código de producción) | ⬜ No iniciada |
+| R8.0 | Auditoría y plan | ✅ Hecha (2026-12-20) y **aprobada** (commit local `ec03967`, sin push) |
+| R8.1 | Banco de caracterización determinista (sin cambios de código de producción) | ✅ Hecha (2026-12-24), **pendiente de revisión del usuario** para dar paso a R8.2; commit local independiente autorizado por el usuario el 2026-12-25 (sin push; el hash está en `git log`). Informe: `r8-tareas/R8.1-banco-de-caracterizacion.md` |
 | R8.2 | Borrar los espejos de oro muertos | ⬜ No iniciada |
 | R8.3 | `SFX` → `platform/SoundEffects.ts` | ⬜ No iniciada |
 | R8.4 | Diagnóstico (1/2): observación y muestreo → `dev/` | ⬜ No iniciada |
@@ -54,7 +54,7 @@ tools/r8-harness/               R8.1  banco de caracterización (decisión D1)
 
 Cada módulo recibe sus colaboradores por **parámetros explícitos** (puertos mínimos, no un contexto global): nada de bus de eventos, contenedor de dependencias, clase base ni «Manager».
 
-## 3. Decisiones que necesito del usuario
+## 3. Decisiones (D1–D7 **aprobadas** por el usuario el 2026-12-21, con las salvaguardas arquitectónicas discutidas)
 
 | Id | Decisión | Propuesta | Si se rechaza |
 |---|---|---|---|
@@ -88,7 +88,7 @@ Todas las tareas con código la ejecutan y anotan resultados en su informe. **L�
 | Código de desarrollo fuera de producción | `grep -l "__gameDiagnostics\|runCombatScenario\|runStressScenario\|prepareRewardScenario\|MetricRing\|DiagnosticsOverlay\|checkVisualConsistency" dist/assets/*.js` | **0 ficheros** |
 | Traslado literal | `git diff --color-moved=zebra` | solo traslado y cableado |
 | Formato | `git diff --check` | limpio |
-| Banco de caracterización | `tools/r8-harness` (tras R8.1) | trazas idénticas a las base (salvo cambios declarados) |
+| Banco de caracterización | `cd tools/r8-harness && nohup python3 -u r8h.py check --jobs 3 > ~/.cache/r8-harness/check.log 2>&1 &` (≈ 8–11 min; leer el registro) | `IDENTICAL` en 6 escenarios × 6 categorías, salvo cambios declarados. **No vigila** el orden IA↔simulación ni escudo↔ataques |
 | Fronteras | pruebas `*Boundary.test.ts` | en verde |
 
 Rendimiento (solo R8.4, R8.7, R8.9 o si algo toca el bucle caliente): batería de R7/T5 (`runCombatScenario({ barracksPerSide: 4, warmupSeconds: 10, durationSeconds: 30 })`, escritorio y móvil emulado, 2 ejecuciones) **A/B contra `HEAD` en la misma sesión** (la variación entre ejecuciones supera la diferencia entre versiones, T5). Un pico aislado no es un fallo si no se reproduce.
@@ -99,33 +99,31 @@ Rendimiento (solo R8.4, R8.7, R8.9 o si algo toca el bucle caliente): batería d
 
 Cada tarea es independiente de revisar y verificable; se ejecuta en **una sesión**. El orden va de menor a mayor riesgo y cada paso reduce el anfitrión del siguiente.
 
-### R8.1 — Banco de caracterización determinista
+### R8.1 — Banco de caracterización determinista — ✅ HECHA (pendiente de revisión)
 
-**Objetivo:** crear la red de seguridad que hoy no existe (§6.1, §10.6): una forma de ejecutar el juego **real** de forma reproducible y comparar efectos observables antes y después de cada tarea. **No modifica código de producción.**
+Informe completo y evidencias: `docs/superpowers/plans/r8-tareas/R8.1-banco-de-caracterizacion.md`. Manual: `tools/r8-harness/README.md`.
 
-**Alcance.**
-- `tools/r8-harness/` (D1): guion de inicio en el navegador (`init.js`) + ejecutor (`run.py`, Python + Playwright ya instalados globalmente) + `README.md` + trazas base.
-- El guion de inicio sustituye, **solo en el banco**: `Math.random` (sembrado), `requestAnimationFrame`/`cancelAnimationFrame` (avance manual `__step(n)`), `setTimeout`/`setInterval`/`clearTimeout`/`clearInterval`, `Date.now` y `performance.now` (todos gobernados por el mismo avance), y **registra** `AudioContext` (llamadas y parámetros), `navigator.vibrate`, avisos (observador de mutaciones) y texto del HUD.
-- Escenarios mínimos (ampliables): **S1** partida contra la IA sin intervención del jugador; **S2** el jugador construye (clic en el lienzo con `screenPointFor`) y entrena; **S3** artillería y bombardeo aéreo (jugador e IA); **S4** escudo (activación, interceptación, expiración); **S5** victoria y derrota (fin de partida con sus temporizadores, salir al menú y **partida nueva**, comprobando que `lifecycleCounts`/`readResources` no crecen tras 3 partidas); **S6** pausa/reanudar, app inactiva/activa, botón atrás, vender.
-- Traza por escenario: censo de entidades, oro/CP/vida cada N fotogramas, texto del HUD, avisos en orden, registro de audio y vibración, `renderer.info`, y huella SHA-256 de capturas del lienzo en fotogramas fijos.
-- Trazas base grabadas contra `6d8f781`, con el entorno anotado (Chrome 155.0.8059.39, WebGL por software, tamaño del lienzo).
+**Objetivo:** la red de seguridad que no existía (auditoría §6.1, §10.6): ejecutar el juego **real** (`main.ts → createGameRuntime`) de forma reproducible y comparar efectos observables antes y después de cada tarea. **No modifica `web/`.**
 
-**Fuera de alcance:** cambiar `web/src/**`, añadir una API de depuración nueva, integrarlo en `npm test`, medir rendimiento.
+**Qué se construyó** (en `tools/r8-harness/`, sin dependencias nuevas, `package.json` intacto):
+- `init.js` (navegador): reloj virtual único que gobierna `Math.random` (sembrado), `performance.now`, `Date.now`, `requestAnimationFrame` (avance manual), `setTimeout`/`setInterval` y **`ResizeObserver`** (virtual); grabadoras de `AudioContext`, `navigator.vibrate`, cambios del HUD/avisos/modales y hash del buffer WebGL. *(No se usó el reloj falso de Playwright: no es determinista con este juego.)*
+- `core.py` + `scenarios.py`: servidor de desarrollo, sesión de navegador, clics reales; seis escenarios S1–S6 que comprueban que sus acciones surtieron efecto.
+- `r8h.py`: `list`, `record`, `determinism`, `check` (con `--rev SHA` y `--root DIR`) y `mutate`; informe por categorías (simulación, audio, vibración, HUD/DOM, lienzo, errores).
+- `mutations.py`, `diagnose_scheduling.py`, `frame_trace.py`, `baseline/` (6 trazas + `meta.json`).
 
-**Prerrequisitos:** D1 resuelta. Árbol limpio en `6d8f781`.
+**Resultados frente a los criterios originales:**
+1. *Dos ejecuciones idénticas:* cumplido. Dos pasadas S1–S6 idénticas; y la línea base corregida (`--rev 6d8f781`) frente al árbol de trabajo `ec03967` y frente a un `check` final con el código final: `IDENTICAL`, 6 × 6.
+2. *Sensibilidad por mutación:* control idéntico; **3 de 5 mutaciones detectadas** (vibración del Nexo, temblor nuclear, tono de construcción) y **2 no detectadas** (orden IA↔simulación, orden escudo↔ataques). Una comparación fotograma a fotograma demostró que esas dos **no tienen efecto observable** en los escenarios (idénticas en ≈ 4.300 fotogramas); no se forzó su detección. Quedan como puntos ciegos documentados.
+3. *`git diff --stat -- web/ package.json package-lock.json` vacío:* cumplido (comprobado también contra `graphify-out/`).
+4. *README:* escrito en español con comandos reales y límites.
+5. *Lecciones aplicadas:* y ampliadas (reloj falso de Playwright insuficiente; `ResizeObserver`; fuentes 403; reinicios).
 
-**Criterios de aceptación.**
-1. Dos ejecuciones consecutivas sobre el mismo commit dan trazas **idénticas byte a byte** en todos los escenarios.
-2. **Prueba de sensibilidad (mutación):** al menos 3 alteraciones desechables aplicadas a una **copia** del repositorio (p. ej. intercambiar `advanceRewardStrikes` y `syncShields`; quitar `haptics.nexusUnderAttack`; cambiar una frecuencia de `SFX`) cambian la traza de al menos un escenario. Las copias no se conservan.
-3. `git diff --stat -- web/ package.json package-lock.json` **vacío**.
-4. `README.md` con: cómo ejecutar, cómo comparar dos commits (`git worktree` o `git archive` a un directorio aparte), tiempo de ejecución, y **la lista de lo que el banco no ve** (§11.2, §11.4).
-5. Las lecciones de §11.2 de la auditoría aplicadas (`polling=100`, `; 0`, lotes de ≈ 20 fotogramas, temporizadores controlados).
+**Descubrimientos que cambian el plan:**
+- El HUD tenía una dependencia de planificación del navegador (`ResizeObserver` de `ActionBar`); controlada dentro del banco (no se usó la alternativa de comparar solo en puntos de control).
+- La primera línea base se descartó por un 403 de fuentes en la copia aislada; el banco aborta ahora si una fuente falla.
+- El banco **no** protege el orden IA↔simulación ni escudo↔ataques: se revisan a mano en R8.8 y donde se toquen.
 
-**Pruebas / verificación:** las del criterio 1–3; V-std debe seguir igual que la base (no hay cambios de `web/`).
-
-**Riesgos:** escenarios no deterministas por un temporizador no gobernado (detectarlo con el criterio 1); coste de tiempo (≈ 17 s por 300 fotogramas con WebGL por software → diseñar escenarios de 300–1.200 fotogramas y documentar el total); las huellas de capturas solo valen para el mismo Chrome y la misma máquina.
-
-**El siguiente agente necesita saber:** comando exacto de ejecución, dónde están las trazas base, qué campos se excluyen de la comparación (memoria JS, tiempos) y cuáles son los huecos.
+**Pendiente de decisión del usuario:** la revisión de R8.1 y la autorización de R8.2, y qué hacer con la modificación previa de `AGENTS.md` (ajena a R8; no está en el commit de R8.1).
 
 ### R8.2 — Borrar los espejos de oro muertos
 
@@ -137,7 +135,7 @@ Cada tarea es independiente de revisar y verificable; se ejecuta en **una sesió
 
 **Prerrequisitos:** R8.1 (para comparar trazas) y D3.
 
-**Criterios de aceptación.** `grep -n "enemyGold\|syncGoldMirrors" web/src/GameApplication.ts` sin resultados; el HUD muestra el mismo oro en las trazas S1–S3; trazas **idénticas** salvo la métrica de desarrollo `playerGold` tras terminar una partida (declarado); V-std.
+**Criterios de aceptación.** `grep -n "enemyGold\|syncGoldMirrors" web/src/GameApplication.ts` sin resultados; el HUD muestra el mismo oro en las trazas S1–S3; trazas **idénticas** salvo la métrica de desarrollo `playerGold` (declarada: aparecerá en la categoría `simulation` de los puntos de control posteriores al fin de partida y exige acordar con el usuario cómo regrabar la línea base, con el motivo documentado); V-std.
 
 **Pruebas:** las existentes + comprobación de que ninguna prueba importaba esos nombres. No se esperan pruebas nuevas.
 
@@ -227,7 +225,7 @@ Cada tarea es independiente de revisar y verificable; se ejecuta en **una sesió
 
 **Prerrequisitos:** R8.2–R8.7.
 
-**Criterios de aceptación.** Trazas del banco **idénticas**; el comentario del orden coincide línea a línea con el código (revisión); `grep -n "'player' | 'enemy'" web/src/GameApplication.ts` sin resultados; V-std.
+**Criterios de aceptación.** Trazas del banco **idénticas** (el banco **no vigila** el orden IA↔simulación ni escudo↔ataques, R8.1: revisarlos a mano); el comentario del orden coincide línea a línea con el código (revisión); `grep -n "'player' | 'enemy'" web/src/GameApplication.ts` sin resultados; V-std.
 
 **Riesgos:** medio–bajo (funciones anidadas; la lista de reinicio debe respetar el orden actual).
 
