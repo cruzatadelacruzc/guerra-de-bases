@@ -423,8 +423,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
     let diagnosticsOverlayRefreshedAt = 0;
 
     // Economy & AI Targets
-    let gold = 200;
-    let enemyGold = 200;
     let battleSimulation: BattleSimulation | null = null;
     /** The player's Nexus health one frame ago, for the damage alert. */
     let lastPlayerNexusHealth = NEXUS_HEALTH;
@@ -565,10 +563,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
 
         cameraController.reset();
 
-        // BOTH sides start CLEAN with ONLY the Nexus and 200 Gold
-        gold = 200;
-        enemyGold = 200;
-
         stats.soldiersTrained = 0;
         stats.buildingsConstructed = 0;
         stats.startTime = Date.now();
@@ -689,25 +683,13 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         }
     }
 
-    function getEconomyEntity(faction: 'player' | 'enemy'): Entity | undefined {
-        if (!battleSimulation) return undefined;
-        return faction === ECS_FACTIONS.player
+    /** Balance of a faction's economy; null without a simulation or once its Nexus is gone. */
+    function getFactionGold(faction: 'player' | 'enemy'): number | null {
+        if (!battleSimulation) return null;
+        const base = faction === ECS_FACTIONS.player
             ? battleSimulation.playerBase
             : battleSimulation.enemyBase;
-    }
-
-    function getFactionGold(faction: 'player' | 'enemy'): number {
-        const economyEntity = getEconomyEntity(faction);
-        const balance = economyEntity === undefined || !battleSimulation
-            ? undefined
-            : battleSimulation.world.getComponent(economyEntity, ECS_COMPONENTS.economy)?.gold;
-        return balance ?? (faction === ECS_FACTIONS.player ? gold : enemyGold);
-    }
-
-    /** Keeps the gold mirrors in step after a command spent or refunded gold. */
-    function syncGoldMirrors(): void {
-        gold = getFactionGold(ECS_FACTIONS.player);
-        enemyGold = getFactionGold(ECS_FACTIONS.enemy);
+        return battleSimulation.world.getComponent(base, ECS_COMPONENTS.economy)?.gold ?? null;
     }
 
     /** A fresh view of the match for one game command; the session phase is read now. */
@@ -758,7 +740,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             showToast(STRUCTURE_GONE_MESSAGE);
             return;
         }
-        syncGoldMirrors();
         SFX.playBuild();
         battlefieldView.removedWithoutEffects(mode.entity, 'sold');
         dispatchInteraction({ type: 'saleConfirmed' });
@@ -902,7 +883,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
 
             if (build.accepted) {
                 dispatchInteraction({ type: 'built' });
-                syncGoldMirrors();
                 SFX.playBuild();
                 stats.buildingsConstructed++;
                 unlocks.recordEvent('building_constructed', {
@@ -955,7 +935,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             },
             overrides
         );
-        syncGoldMirrors();
         hudPresenter.invalidateRewards();
         if (!result.accepted && (result.reason === 'match-over' || result.reason === 'not-playing')) return;
         if (!result.accepted) {
@@ -981,7 +960,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             }
         }
         hudPresenter.invalidateRewards();
-        syncGoldMirrors();
     }
 
     function updateEnemyAI(delta: number) {
@@ -1200,7 +1178,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         id: RewardId,
         result: Extract<ReturnType<typeof activateReward>, { accepted: true }>
     ): void {
-        syncGoldMirrors();
         const { definition, aim } = result;
         if (id === 'defensive_shield') {
             if (faction === ECS_FACTIONS.player) showToast(`Escudo activado: la cúpula protege el Nexo durante ${definition.durationSeconds} s.`);
@@ -1725,7 +1702,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
                 );
                 if (!playerEconomy) throw new Error('Player economy is unavailable in the reward scenario');
                 playerEconomy.gold = mode === 'insufficient-gold' ? 0 : 1200;
-                gold = playerEconomy.gold;
                 matchState.combatPoints.player = 100;
                 if (mode !== 'no-target') {
                     for (const x of [-56, -25, 7, 38]) {
