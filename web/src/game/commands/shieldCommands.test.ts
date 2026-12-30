@@ -135,8 +135,10 @@ for (const attacker of ['player', 'enemy'] as const) {
     assert.equal(build(30, 8).accepted, true, 'and so is anywhere else');
 
     // Selling stays allowed, and construction is back the moment it expires.
-    const sold = sellStructure(ctx, attacker, ctx.world.query(COMPONENTS.building, COMPONENTS.faction).find((entity) => entity !== ctx.bases[attacker]
-      && ctx.world.getComponent(entity, COMPONENTS.faction) === attacker)!);
+    const ownTower = ctx.world.query(COMPONENTS.building, COMPONENTS.faction).find((entity) => entity !== ctx.bases[attacker]
+      && ctx.world.getComponent(entity, COMPONENTS.faction) === attacker);
+    assert.ok(ownTower !== undefined, 'the attacker has a structure to sell');
+    const sold = sellStructure(ctx, attacker, ownTower);
     assert.equal(sold.accepted, true);
     const later: CommandContext = { ...ctx, nowMs: 5500 };
     assert.equal(activeShieldZones(later.world, later.match, later.bases, later.nowMs).length, 0);

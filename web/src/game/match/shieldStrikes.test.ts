@@ -109,12 +109,12 @@ for (const attacker of BOTH) {
     // Only the first shell of the salvo is checked: it lands exactly on the aim.
     scheduleStrike(flyOver.match, attacker, 'artillery_strike', over, undefined, flyOver.difficulty, 0);
     const overEvents = run(flyOver, 4);
-    const firstShell = (overEvents.filter((event) => event.type === 'impact') as Extract<StrikeEvent, { type: 'impact' }>[])
+    const firstShell = overEvents.filter((event) => event.type === 'impact')
       .find((event) => event.index === 0);
     assert.ok(firstShell, 'the shell that flies over lands');
     assert.ok(health(flyOver, exposed) < exposedFull, 'and hurts what is there');
     assert.equal(
-      (overEvents.filter((event) => event.type === 'intercepted') as Extract<StrikeEvent, { type: 'intercepted' }>[])
+      overEvents.filter((event) => event.type === 'intercepted')
         .filter((event) => event.index === 0).length,
       0,
       'the dome let it pass overhead'
@@ -126,12 +126,12 @@ for (const attacker of BOTH) {
     raise(clipping, defender, 0);
     scheduleStrike(clipping.match, attacker, 'artillery_strike', clip, undefined, clipping.difficulty, 0);
     const clipEvents = run(clipping, 4);
-    const stopped = (clipEvents.filter((event) => event.type === 'intercepted') as Extract<StrikeEvent, { type: 'intercepted' }>[])
+    const stopped = clipEvents.filter((event) => event.type === 'intercepted')
       .find((event) => event.index === 0);
     assert.ok(stopped, 'the clipping shell is stopped at the dome');
     assert.ok(onDome(stopped.point, nexusZ));
     assert.ok(
-      !(clipEvents.filter((event) => event.type === 'impact') as Extract<StrikeEvent, { type: 'impact' }>[]).some((event) => event.index === 0),
+      !clipEvents.filter((event) => event.type === 'impact').some((event) => event.index === 0),
       'and never lands'
     );
     assert.ok(health(clipping, beside) >= fullHealth - 2 * 120, 'the first shell did not reach what it was aimed at');

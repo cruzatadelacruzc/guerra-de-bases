@@ -24,10 +24,14 @@ if (Capacitor.isNativePlatform()) {
   App.addListener('backButton', () => {
     const event = new Event('native-back-button', { cancelable: true });
     if (window.dispatchEvent(event)) void App.exitApp();
+  }).catch((error: unknown) => {
+    console.error('No se pudo registrar el botón Atrás.', error);
   });
 
   App.addListener('appStateChange', ({ isActive }) => {
     window.dispatchEvent(new Event(isActive ? 'native-app-active' : 'native-app-inactive'));
+  }).catch((error: unknown) => {
+    console.error('No se pudo registrar el cambio de estado de la aplicación.', error);
   });
 }
 

@@ -15,11 +15,11 @@ test('input listeners attach once, detach cleanly, and can be reattached', () =>
   });
   Object.defineProperty(globalThis, 'window', {
     configurable: true,
-    value: windowTarget as unknown as Window,
+    value: windowTarget,
   });
   Object.defineProperty(globalThis, 'document', {
     configurable: true,
-    value: documentTarget as unknown as Document,
+    value: documentTarget,
   });
 
   let clickCount = 0;
@@ -79,11 +79,11 @@ test('construction input comes from a canvas pointerdown+pointerup tap, not a co
   });
   Object.defineProperty(globalThis, 'window', {
     configurable: true,
-    value: windowTarget as unknown as Window,
+    value: windowTarget,
   });
   Object.defineProperty(globalThis, 'document', {
     configurable: true,
-    value: documentTarget as unknown as Document,
+    value: documentTarget,
   });
 
   let placementCount = 0;
@@ -145,8 +145,8 @@ test('a second finger cancels the pending tap instead of starting a new one', ()
   const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
   const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
   const canvasTarget = new EventTarget();
-  Object.defineProperty(globalThis, 'window', { configurable: true, value: new EventTarget() as unknown as Window });
-  Object.defineProperty(globalThis, 'document', { configurable: true, value: new EventTarget() as unknown as Document });
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: new EventTarget() });
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: new EventTarget() });
 
   let downs = 0;
   let cancels = 0;

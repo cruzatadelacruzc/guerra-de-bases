@@ -606,7 +606,7 @@ test('a soldier blocked by an off-target structure slides around it over several
     `soldier should have slid past the obstacle's far edge (z < ${obstacleFarEdgeZ}), got z=${finalPosition?.z}`
   );
   assert.ok(
-    finalPosition !== undefined && finalPosition.z < (firstBlockedZ as number) - 1,
+    finalPosition !== undefined && finalPosition.z < firstBlockedZ - 1,
     'soldier should have made net progress past where it first got blocked, not frozen there'
   );
 });

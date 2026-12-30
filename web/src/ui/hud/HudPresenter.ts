@@ -11,7 +11,7 @@ import {
   getRewardDefinitionForDifficulty,
   validateRewardActivation
 } from '../../game/rewardSystem.ts';
-import type { Difficulty, RewardId, StrikeId } from '../../game/rewardSystem.ts';
+import type { Difficulty, RewardId } from '../../game/rewardSystem.ts';
 import { ACTION_CATALOG, structurePresentation } from './actionCatalog.ts';
 import type { ActionPresentation } from './actionCatalog.ts';
 import type {
@@ -217,7 +217,7 @@ export class HudPresenter {
 
       const activeUntil = reward.id === 'defensive_shield'
         ? state.shieldUntilMs
-        : state.strikeActiveUntilMs[reward.id as StrikeId] ?? 0;
+        : state.strikeActiveUntilMs[reward.id] ?? 0;
       if (activeUntil > nowMs) {
         reward.state = 'active';
         reward.remainingSeconds = (activeUntil - nowMs) / 1000;

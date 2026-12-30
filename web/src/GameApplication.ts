@@ -197,7 +197,9 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
                 if (AudioContextConstructor) this.ctx = new AudioContextConstructor();
             }
             if (this.ctx && this.ctx.state === 'suspended') {
-                this.ctx.resume();
+                this.ctx.resume().catch((error: unknown) => {
+                    console.warn('No se pudo reanudar el audio.', error);
+                });
             }
         },
         playBuild: function() {
