@@ -1,6 +1,6 @@
 # Project Engineering Guidelines
 
-Revision: 2026-12-29-r2
+Revision: 2026-12-30-r1
 
 Increment the revision on every change to this file; on a new date, use that date with `-r1`.
 
@@ -80,6 +80,19 @@ Applies to production code and tests.
 - Preserve existing and unrelated changes. Stage explicit paths only, never `git add -A`.
 - Work on `main` unless authorized otherwise; ask before creating a branch.
 - `GRAPHIFY_SKIP_HOOK=1` is required only when deliberately separating a code commit from a Graphify refresh commit.
+
+### Sequential commit workflow
+
+Applies once the user has authorized commits; it grants no authorization by itself.
+
+1. Work in small, logically coherent changes. A commit is one logical unit with every file needed to compile, not necessarily a single file.
+2. Review the relevant diff before staging, and stage only reviewed files by explicit path, never with `git add .`, `git commit -a` or other broad staging. Keep unrelated or unreviewed changes out of the staging area.
+3. Do not modify staged content. If a change is needed, review the new diff and stage it again before committing.
+4. Commit each reviewed change before starting the next, so Husky's `pre-commit` runs.
+5. If the hook fails, fix the cause, review the resulting diff, stage it again and retry.
+6. After the commit, verify its contents and that nothing unintended remains staged.
+
+`pre-commit` checks the working tree, not the staged snapshot. This workflow reduces that risk but does not guarantee that the committed content is what Oxlint and TypeScript checked.
 
 ## Verification
 
