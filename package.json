@@ -14,7 +14,8 @@
     "android:open": "cap open android",
     "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug",
     "lint": "oxlint web/src",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "prepare": "husky"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.9",
@@ -29,6 +30,7 @@
     "@capacitor/cli": "^7.6.9",
     "@types/three": "^0.128.0",
     "autoprefixer": "^10.4.21",
+    "husky": "9.1.7",
     "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "postcss": "^8.5.6",

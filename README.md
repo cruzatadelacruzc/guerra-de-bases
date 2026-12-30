@@ -4,14 +4,66 @@ Juego de estrategia 3D web empaquetable como aplicación Android con Capacitor. 
 
 ## Requisitos
 
-- Node.js 20 o posterior
+- Node.js `^20.19` o `>=22.12`
+- Git, [uv](https://docs.astral.sh/uv/) y Graphify 0.9.31 (obligatorio para desarrollar; ver [Entorno de desarrollo](#entorno-de-desarrollo))
 - JDK 17
 - Android Studio con Android SDK instalado y `ANDROID_HOME` o `ANDROID_SDK_ROOT` configurado
+
+## Entorno de desarrollo
+
+Graphify es un requisito de desarrollo, no una dependencia del juego. Los hooks de Git se gestionan con Husky y viven en `.husky/`. En un clon nuevo:
+
+```sh
+git clone <repositorio> && cd <directorio>
+uv tool install "graphifyy==0.9.31"
+npm ci --include=dev          # "prepare" activa Husky
+graphify hook install         # configura el merge driver de graph.json
+```
+
+Comprobaciones:
+
+```sh
+graphify hook status                     # post-commit y post-checkout: installed
+git config --get core.hooksPath          # .husky/_
+git config --get merge.graphify.driver   # debe mostrar un comando
+git status --short                       # sin cambios
+graphify query "GameFrameLoop"
+graphify update .                        # revisar git status después
+```
+
+- `--include=dev` es necesario cuando el entorno define `NODE_ENV=production` (por ejemplo, la terminal de Desktop Commander). Sin las dependencias de desarrollo, `prepare` falla a propósito.
+- `npm ci --ignore-scripts` no activa Husky. En ese caso, ejecutar `npm run prepare`.
+- `core.hooksPath` y el merge driver son configuración local de cada clon; `.husky/`, `scripts/` y `.gitattributes` están versionados.
+- Los hooks antiguos de `.git/hooks/` quedan inactivos mientras `core.hooksPath` apunte a `.husky/_`.
+
+### Qué hacen los hooks
+
+| Hook | Acción | Si falta Graphify o su versión es otra |
+|---|---|---|
+| `pre-commit` | Comprueba Graphify, el merge driver y los hooks; ejecuta lint y typecheck | Rechaza el commit |
+| `post-commit` | Lanza la actualización del grafo | Avisa; el commit ya está creado |
+| `post-checkout` | Igual, al cambiar de rama | Avisa y termina correctamente |
+
+La actualización del grafo se ejecuta en segundo plano: que el hook la lance no significa que haya terminado bien. El resultado queda en `~/.cache/graphify-rebuild.log`; `graphify update .` la ejecuta en primer plano. `GRAPHIFY_SKIP_HOOK=1` omite solo la actualización del grafo, nunca lint ni typecheck.
+
+Los clientes gráficos de Git pueden no tener `graphify` o `node` en el `PATH`; se añade en `~/.config/husky/init.sh`.
+
+### Reinstalar o actualizar los hooks de Graphify
+
+`graphify hook uninstall` quita los bloques de Graphify, el merge driver y su línea de `.gitattributes`. Al reinstalar, Graphify escribe la ruta local de Python, que no debe versionarse:
+
+```sh
+graphify hook install
+sed -i "s/^_PINNED=.*/_PINNED=''/" .husky/post-commit .husky/post-checkout
+git diff .husky .gitattributes
+```
+
+`pre-commit` rechaza el commit si queda una ruta en `_PINNED`. Cambiar la versión de Graphify es una tarea aparte: actualizar `scripts/require-graphify.sh`, reinstalar los hooks y repetir las comprobaciones.
 
 ## Ejecutar y compilar la web
 
 ```sh
-npm install
+npm ci --include=dev
 npm run dev
 npm run build
 ```
@@ -176,8 +228,7 @@ La medición de referencia de la versión actual está en [docs/performance/2026
 
 ```sh
 npm run dev
-npm run typecheck
-npm test
+npm run check     # typecheck, lint y tests
 npm run build
 ```
 
