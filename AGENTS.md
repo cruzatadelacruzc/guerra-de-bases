@@ -1,6 +1,6 @@
 # Project Engineering Guidelines
 
-Revision: 2026-12-30-r1
+Revision: 2026-12-31-r1
 
 Increment the revision on every change to this file; on a new date, use that date with `-r1`.
 
@@ -56,11 +56,11 @@ Applies to production code and tests.
 
 - Graphify 0.9.31 is mandatory for developing this repository (not a game dependency). Upgrading it is a separate task.
 - If the CLI is missing, fails or has another version, report it, give the fix (`uv tool install "graphifyy==0.9.31"`) and stop development work. Do not fall back to manual exploration.
-- If `graphify-out/graph.json` is missing or stale, run `graphify update .` (ask first in read-only tasks); if that fails, stop.
+- Before code navigation, if `graphify-out/graph.json` is missing or stale relative to the committed source, run `graphify update .` (ask first in read-only tasks); if that fails, stop. Do not manually refresh Graphify merely because source files have uncommitted changes; let the post-commit hook handle them.
 - Exceptions: diagnosing Graphify itself, or the user explicitly asks not to use it.
 - Husky hooks in `.husky/`: `pre-commit` requires Graphify 0.9.31 and the registered Graphify merge driver, then runs lint and typecheck. Graphify navigation exceptions do not waive these pre-commit requirements.
 - `post-commit` and `post-checkout` attempt Graphify's asynchronous refresh. They do not run lint or typecheck. If Graphify is unavailable, they warn and exit successfully so an already completed Git operation is not reported as failed. Refresh failures are recorded in the Graphify log.
-- `GRAPHIFY_SKIP_HOOK=1` skips only the Graphify refresh in post-commit and post-checkout. It never skips pre-commit requirements, lint or typecheck.
+- `GRAPHIFY_SKIP_HOOK=1` skips only the automatic Graphify refresh in post-commit and post-checkout. Do not use it in the normal workflow. Use it only with explicit user authorization. If used, manually refresh Graphify afterward when an updated graph is required. It never skips pre-commit requirements, lint or typecheck.
 - Never bypass project hooks using `--no-verify`, `HUSKY=0` or equivalent mechanisms without explicit user authorization.
 
 ## Codebase navigation
@@ -79,7 +79,6 @@ Applies to production code and tests.
 - Never stage, commit or push without explicit authorization.
 - Preserve existing and unrelated changes. Stage explicit paths only, never `git add -A`.
 - Work on `main` unless authorized otherwise; ask before creating a branch.
-- `GRAPHIFY_SKIP_HOOK=1` is required only when deliberately separating a code commit from a Graphify refresh commit.
 
 ### Sequential commit workflow
 
@@ -111,4 +110,4 @@ Rules:
 - Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- After code commits, rely on the automatic post-commit hook to refresh Graphify. Wait for the asynchronous refresh to finish and verify its result using the Graphify log and generated files. Do not routinely run `graphify update .` after a successful automatic refresh. Run it manually only if the hook fails, the graph remains missing or stale after the hook completes, or the user explicitly authorizes skipping the hook. Graphify refreshes modify generated files but never stage or commit them.
