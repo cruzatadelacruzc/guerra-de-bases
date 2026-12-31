@@ -13,7 +13,7 @@ Evidencia y razonamiento: `docs/audits/2026-12-20-r8-0-auditoria-game-applicatio
 | R8.0 | Auditoría y plan | ✅ Hecha (2026-12-20) y **aprobada** (commit local `ec03967`, sin push) |
 | R8.1 | Banco de caracterización determinista (sin cambios de código de producción) | ✅ Hecha (2026-12-24), aprobada por el usuario; commit local independiente autorizado por el usuario el 2026-12-25 (sin push; el hash está en `git log`). Informe: `r8-tareas/R8.1-banco-de-caracterizacion.md` |
 | R8.2 | Borrar los espejos de oro muertos | ✅ Hecha (2026-12-26), aprobada por el usuario; commit local (sin push). Informe: `r8-tareas/R8.2-espejos-de-oro.md` |
-| R8.3 | `SFX` → `platform/SoundEffects.ts` | ⬜ No iniciada |
+| R8.3 | `SFX` → `platform/SoundEffects.ts` | ✅ Hecha y aprobada (2026-12-31), probada por el usuario en Android; commit local (sin push). Informe: `r8-tareas/R8.3-efectos-de-sonido.md` |
 | R8.4 | Diagnóstico (1/2): observación y muestreo → `dev/` | ⬜ No iniciada |
 | R8.5 | Diagnóstico (2/2): escenarios → `dev/` | ⬜ No iniciada |
 | R8.6 | Retroalimentación sensorial → `app/BattleFeedback.ts` | ⬜ No iniciada |

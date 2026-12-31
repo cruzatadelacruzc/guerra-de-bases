@@ -37,7 +37,7 @@ MUTATIONS = [
     {
         'id': 'build-sound-pitch',
         'description': 'audio: the build chime rises to 1760 Hz instead of 880 Hz',
-        'file': 'web/src/GameApplication.ts',
+        'file': 'web/src/platform/SoundEffects.ts',
         'old': "osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.15);",
         'new': "osc.frequency.exponentialRampToValueAtTime(1760, this.ctx.currentTime + 0.15);",
         'scenarios': ['s2-build-train-sell'],

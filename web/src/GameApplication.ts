@@ -35,6 +35,7 @@ import type { ShieldPolicy } from './game/match/shield.ts';
 import { unlockEventsFor } from './game/match/unlockEvents.ts';
 import { createNexusDamageAlert } from './game/nexusDamageAlert.ts';
 import { createHapticFeedback, createPlatformVibrate } from './platform/HapticFeedback.ts';
+import { createSoundEffects } from './platform/SoundEffects.ts';
 import {
     AIR_STRIKE_FLIGHT_SECONDS,
     ARTILLERY_SHELL_FLIGHT_SECONDS,
@@ -74,10 +75,6 @@ import { checkVisualConsistency, describeInconsistencies, isConsistent } from '.
 import type { ConsistencyReport } from './dev/visualConsistency.ts';
 
 const STRUCTURE_GONE_MESSAGE = 'La estructura ya no existe';
-
-interface AudioWindow extends Window {
-    webkitAudioContext?: typeof AudioContext;
-}
 
 interface PerformanceWithMemory extends Performance {
     memory?: { usedJSHeapSize: number };
@@ -134,22 +131,6 @@ declare global {
     }
 }
 
-interface SoundEffects {
-    ctx: AudioContext | null;
-    noiseBuffers: Map<number, AudioBuffer>;
-    init(): void;
-    playBuild(): void;
-    playRifleShot(): void;
-    playHeavyCannon(): void;
-    playCinematicExplosion(isNuclear?: boolean): void;
-    playShellWhistle(flightSeconds: number): void;
-    playJetFlyby(durationSeconds: number): void;
-    playAirRaidSiren(): void;
-    getNoiseBuffer(durationSeconds: number): AudioBuffer | null;
-    suspend(): void;
-    resume(): void;
-}
-
 interface UnlockEvent {
     definition?: { title?: string };
 }
@@ -188,177 +169,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
     const haptics = createHapticFeedback({ vibrate: createPlatformVibrate(), now: () => performance.now() });
     const nexusDamageAlert = createNexusDamageAlert();
 
-    const SFX: SoundEffects = {
-        ctx: null,
-        noiseBuffers: new Map<number, AudioBuffer>(),
-        init: function() {
-            if (!this.ctx) {
-                const AudioContextConstructor = window.AudioContext || (window as AudioWindow).webkitAudioContext;
-                if (AudioContextConstructor) this.ctx = new AudioContextConstructor();
-            }
-            if (this.ctx && this.ctx.state === 'suspended') {
-                this.ctx.resume().catch((error: unknown) => {
-                    console.warn('No se pudo reanudar el audio.', error);
-                });
-            }
-        },
-        playBuild: function() {
-            if (!this.ctx) return;
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(440, this.ctx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.15);
-            gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start();
-            osc.stop(this.ctx.currentTime + 0.15);
-        },
-        playRifleShot: function() {
-            if (!this.ctx) return;
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(320, this.ctx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(50, this.ctx.currentTime + 0.08);
-            gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start();
-            osc.stop(this.ctx.currentTime + 0.08);
-        },
-        playHeavyCannon: function() {
-            if (!this.ctx) return;
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(150, this.ctx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(25, this.ctx.currentTime + 0.28);
-            gain.gain.setValueAtTime(0.35, this.ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.28);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start();
-            osc.stop(this.ctx.currentTime + 0.28);
-        },
-        getNoiseBuffer: function(durationSeconds: number) {
-            if (!this.ctx) return null;
-            let buffer = this.noiseBuffers.get(durationSeconds);
-            if (!buffer) {
-                const bufferSize = this.ctx.sampleRate * durationSeconds;
-                buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufferSize; i++) {
-                    data[i] = Math.random() * 2 - 1;
-                }
-                this.noiseBuffers.set(durationSeconds, buffer);
-            }
-            return buffer;
-        },
-        playCinematicExplosion: function(isNuclear = false) {
-            if (!this.ctx) return;
-            const dur = isNuclear ? 3.8 : 0.8;
-            const buffer = this.getNoiseBuffer(dur);
-            if (!buffer) return;
-            const noise = this.ctx.createBufferSource();
-            noise.buffer = buffer;
-
-            const filter = this.ctx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(isNuclear ? 700 : 850, this.ctx.currentTime);
-            filter.frequency.exponentialRampToValueAtTime(20, this.ctx.currentTime + dur);
-
-            const gain = this.ctx.createGain();
-            gain.gain.setValueAtTime(isNuclear ? 0.85 : 0.35, this.ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + dur);
-
-            noise.connect(filter);
-            filter.connect(gain);
-            gain.connect(this.ctx.destination);
-            noise.start();
-        },
-        /** Falling whistle over the last stretch of a shell's flight, ending on impact. */
-        playShellWhistle: function(flightSeconds: number) {
-            if (!this.ctx) return;
-            const impactAt = this.ctx.currentTime + flightSeconds;
-            const startAt = Math.max(this.ctx.currentTime, impactAt - 1.2);
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(1800, startAt);
-            osc.frequency.exponentialRampToValueAtTime(350, impactAt);
-            gain.gain.setValueAtTime(0.001, startAt);
-            gain.gain.exponentialRampToValueAtTime(0.06, startAt + 0.1);
-            gain.gain.setValueAtTime(0.06, impactAt - 0.05);
-            gain.gain.exponentialRampToValueAtTime(0.001, impactAt);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(startAt);
-            osc.stop(impactAt);
-        },
-        /** Jet roar that swells as the aircraft passes overhead and drops in pitch (doppler). */
-        playJetFlyby: function(durationSeconds: number) {
-            if (!this.ctx) return;
-            const buffer = this.getNoiseBuffer(0.8);
-            if (!buffer) return;
-            const now = this.ctx.currentTime;
-            const end = now + durationSeconds;
-            const noise = this.ctx.createBufferSource();
-            noise.buffer = buffer;
-            noise.loop = true;
-            const filter = this.ctx.createBiquadFilter();
-            filter.type = 'bandpass';
-            filter.Q.value = 0.8;
-            filter.frequency.setValueAtTime(900, now);
-            filter.frequency.exponentialRampToValueAtTime(250, end);
-            const gain = this.ctx.createGain();
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.exponentialRampToValueAtTime(0.22, now + durationSeconds / 2);
-            gain.gain.exponentialRampToValueAtTime(0.001, end);
-            noise.connect(filter);
-            filter.connect(gain);
-            gain.connect(this.ctx.destination);
-            noise.start(now);
-            noise.stop(end);
-        },
-        /** Two rise-and-fall sweeps warning that an enemy strike is incoming. */
-        playAirRaidSiren: function() {
-            if (!this.ctx) return;
-            const now = this.ctx.currentTime;
-            const sweep = 1.2;
-            const end = now + sweep * 2;
-            const osc = this.ctx.createOscillator();
-            const filter = this.ctx.createBiquadFilter();
-            const gain = this.ctx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(400, now);
-            osc.frequency.linearRampToValueAtTime(850, now + sweep / 2);
-            osc.frequency.linearRampToValueAtTime(400, now + sweep);
-            osc.frequency.linearRampToValueAtTime(850, now + sweep * 1.5);
-            osc.frequency.linearRampToValueAtTime(400, end);
-            filter.type = 'lowpass';
-            filter.frequency.value = 1200;
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.exponentialRampToValueAtTime(0.1, now + 0.15);
-            gain.gain.setValueAtTime(0.1, end - 0.3);
-            gain.gain.exponentialRampToValueAtTime(0.001, end);
-            osc.connect(filter);
-            filter.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(now);
-            osc.stop(end);
-        },
-        // Freezing the audio clock keeps scheduled whistles and engines in sync with a paused simulation.
-        suspend: function() {
-            if (this.ctx && this.ctx.state === 'running') void this.ctx.suspend();
-        },
-        resume: function() {
-            if (this.ctx && this.ctx.state === 'suspended') void this.ctx.resume();
-        }
-    };
+    const sfx = createSoundEffects();
 
     let scene: THREE.Scene;
     let camera: THREE.PerspectiveCamera;
@@ -538,7 +349,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
     }
 
     function startNewGame(settings = ui.getMissionSettings()) {
-        SFX.init();
+        sfx.init();
         nexusDamageAlert.reset();
 
         aiDifficulty = settings.difficulty;
@@ -620,11 +431,11 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
 
     function togglePause() {
         if (session.pause()) {
-            SFX.suspend();
+            sfx.suspend();
             ui.setPaused(true);
         } else if (session.resume()) {
             frameLoop?.resetDelta();
-            SFX.resume();
+            sfx.resume();
             ui.setPaused(false);
         }
     }
@@ -742,7 +553,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             showToast(STRUCTURE_GONE_MESSAGE);
             return;
         }
-        SFX.playBuild();
+        sfx.playBuild();
         battlefieldView.removedWithoutEffects(mode.entity, 'sold');
         dispatchInteraction({ type: 'saleConfirmed' });
         showToast(`${structurePresentation(sale.kind).fullName} vendida · +${sale.refund} de oro`);
@@ -885,7 +696,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
 
             if (build.accepted) {
                 dispatchInteraction({ type: 'built' });
-                SFX.playBuild();
+                sfx.playBuild();
                 stats.buildingsConstructed++;
                 unlocks.recordEvent('building_constructed', {
                     buildingsPlaced: stats.buildingsConstructed,
@@ -945,7 +756,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
                 : "La Barraca no está disponible para producir.");
             return;
         }
-        SFX.playBuild();
+        sfx.playBuild();
         showToast(`Orden aceptada: ${unitType === 'rifleman' ? 'soldado' : 'tanque'}.`);
     }
 
@@ -978,17 +789,17 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
     function playExplosionFeedback(cue: ExplosionCue): void {
         if (cue.nuclear) {
             cameraShake = 4.5;
-            SFX.playCinematicExplosion(true);
+            sfx.playCinematicExplosion(true);
             haptics.nexusDestroyed();
             return;
         }
-        SFX.playCinematicExplosion(false);
+        sfx.playCinematicExplosion(false);
         cameraShake = Math.max(cameraShake, cue.scale * 0.7);
     }
 
     /** An explosion that is not a death: heavy impacts, strike impacts and the stress scenario. */
     function createCinematicExplosion(position: THREE.Vector3, scale = 1.0) {
-        SFX.playCinematicExplosion(false);
+        sfx.playCinematicExplosion(false);
         cameraShake = Math.max(cameraShake, scale * 0.7);
         combatEffects.createExplosion(position, scale);
     }
@@ -1008,8 +819,8 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
 
         projectileView.fired(simulation.world, simulation.drainWeaponEvents(), time, shots);
         for (const shot of shots) {
-            if (shot === 'rifle') SFX.playRifleShot();
-            else SFX.playHeavyCannon();
+            if (shot === 'rifle') sfx.playRifleShot();
+            else sfx.playHeavyCannon();
         }
         stats.soldiersTrained += battlefieldView.unitsProduced(simulation.drainProductionEvents());
         shieldFeedback.interceptions(simulation.drainShieldInterceptions());
@@ -1118,8 +929,8 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
                 const shell = strike?.kind === 'artillery_strike' ? strike.shells[event.index] : undefined;
                 const origin = shell ?? { originX: 0, originY: 0, originZ: 0 };
                 combatEffects.createExplosion(new THREE.Vector3(origin.originX, origin.originY, origin.originZ), 0.3);
-                SFX.playHeavyCannon();
-                SFX.playShellWhistle(ARTILLERY_SHELL_FLIGHT_SECONDS);
+                sfx.playHeavyCannon();
+                sfx.playShellWhistle(ARTILLERY_SHELL_FLIGHT_SECONDS);
             } else if (event.type === 'impact') {
                 createCinematicExplosion(
                     new THREE.Vector3(event.x, 0, event.z),
@@ -1192,7 +1003,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
                 // The command froze the heading in the scheduled strike; the cinematic frames exactly that run.
                 const scheduled = matchState.strikes.active.find((strike) => strike.id === result.strikeId);
                 if (!scheduled || scheduled.kind !== 'air_strike') throw new Error('The activated air strike was not scheduled');
-                SFX.playJetFlyby(AIR_STRIKE_FLIGHT_SECONDS);
+                sfx.playJetFlyby(AIR_STRIKE_FLIGHT_SECONDS);
                 if (faction === ECS_FACTIONS.player) playAirStrikeCinematic(aim, scheduled.heading);
             }
             if (faction === ECS_FACTIONS.player) {
@@ -1200,7 +1011,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
                     ? 'Bombardeo de artillería activado: impactos en camino.'
                     : 'Ataque aéreo activado: avión cruzando el campo.');
             } else {
-                SFX.playAirRaidSiren();
+                sfx.playAirRaidSiren();
                 showToast('¡ALERTA! Ataque enemigo entrante');
             }
         }
