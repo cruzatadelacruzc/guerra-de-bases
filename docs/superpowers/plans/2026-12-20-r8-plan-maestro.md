@@ -1,6 +1,6 @@
 # R8 — Raíz de composición — Plan maestro
 
-Fecha: 2026-12-20 · Commit base: `6d8f781` · Estado del documento: **R8.0 y las decisiones D1–D7 aprobadas por el usuario (2026-12-21), con las salvaguardas arquitectónicas discutidas. R8.1 hecha el 2026-12-24, pendiente de su revisión**; las demás tareas siguen sin iniciar y no se empieza ninguna sin aprobación explícita.
+Fecha: 2026-12-20 · Commit base: `6d8f781` · Estado del documento: **R8.0 y las decisiones D1–D7 aprobadas por el usuario (2026-12-21), con las salvaguardas arquitectónicas discutidas. R8.1–R8.4 hechas y aprobadas** (ver la tabla); las demás tareas siguen sin iniciar y no se empieza ninguna sin aprobación explícita.
 
 Evidencia y razonamiento: `docs/audits/2026-12-20-r8-0-auditoria-game-application.md` (las referencias `§` de este plan apuntan a ese documento). Estado vivo entre sesiones: `docs/superpowers/plans/2026-12-20-r8-traspaso.md`. Plantilla de informe de tarea: `docs/superpowers/plans/r8-tareas/_plantilla.md`.
 
@@ -14,7 +14,7 @@ Evidencia y razonamiento: `docs/audits/2026-12-20-r8-0-auditoria-game-applicatio
 | R8.1 | Banco de caracterización determinista (sin cambios de código de producción) | ✅ Hecha (2026-12-24), aprobada por el usuario; commit local independiente autorizado por el usuario el 2026-12-25 (sin push; el hash está en `git log`). Informe: `r8-tareas/R8.1-banco-de-caracterizacion.md` |
 | R8.2 | Borrar los espejos de oro muertos | ✅ Hecha (2026-12-26), aprobada por el usuario; commit local (sin push). Informe: `r8-tareas/R8.2-espejos-de-oro.md` |
 | R8.3 | `SFX` → `platform/SoundEffects.ts` | ✅ Hecha y aprobada (2026-12-31), probada por el usuario en Android; commit local (sin push). Informe: `r8-tareas/R8.3-efectos-de-sonido.md` |
-| R8.4 | Diagnóstico (1/2): observación y muestreo → `dev/` | 🟡 Hecha y verificada (2026-12-31), **pendiente de revisión**; sin commit. Informe: `r8-tareas/R8.4-diagnostico-observacion.md` |
+| R8.4 | Diagnóstico (1/2): observación y muestreo → `dev/` | ✅ Hecha y aprobada (2027-01-01); commit local `4084f8a` (sin push). Informe: `r8-tareas/R8.4-diagnostico-observacion.md` |
 | R8.5 | Diagnóstico (2/2): escenarios → `dev/` | ⬜ No iniciada |
 | R8.6 | Retroalimentación sensorial → `app/BattleFeedback.ts` | ⬜ No iniciada |
 | R8.7 | Propiedad de los recursos de render → `app/PresentationStack.ts` y `dispose()` completo | ⬜ No iniciada |
@@ -99,7 +99,7 @@ Rendimiento (solo R8.4, R8.7, R8.9 o si algo toca el bucle caliente): batería d
 
 Cada tarea es independiente de revisar y verificable; se ejecuta en **una sesión**. El orden va de menor a mayor riesgo y cada paso reduce el anfitrión del siguiente.
 
-### R8.1 — Banco de caracterización determinista — ✅ HECHA (pendiente de revisión)
+### R8.1 — Banco de caracterización determinista — ✅ HECHA (aprobada)
 
 Informe completo y evidencias: `docs/superpowers/plans/r8-tareas/R8.1-banco-de-caracterizacion.md`. Manual: `tools/r8-harness/README.md`.
 
