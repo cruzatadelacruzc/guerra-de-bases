@@ -15,7 +15,7 @@ Evidencia y razonamiento: `docs/audits/2026-12-20-r8-0-auditoria-game-applicatio
 | R8.2 | Borrar los espejos de oro muertos | ✅ Hecha (2026-12-26), aprobada por el usuario; commit local (sin push). Informe: `r8-tareas/R8.2-espejos-de-oro.md` |
 | R8.3 | `SFX` → `platform/SoundEffects.ts` | ✅ Hecha y aprobada (2026-12-31), probada por el usuario en Android; commit local (sin push). Informe: `r8-tareas/R8.3-efectos-de-sonido.md` |
 | R8.4 | Diagnóstico (1/2): observación y muestreo → `dev/` | ✅ Hecha y aprobada (2027-01-01); commit local `4084f8a` (sin push). Informe: `r8-tareas/R8.4-diagnostico-observacion.md` |
-| R8.5 | Diagnóstico (2/2): escenarios → `dev/` | ✅ Implementada, verificada y aprobada (2027-01-02); en proceso de commit. Informe: `r8-tareas/R8.5-diagnostico-escenarios.md` |
+| R8.5 | Diagnóstico (2/2): escenarios → `dev/` | ✅ Implementada, verificada y aprobada (2027-01-02); commit local `e2e1c4e` (sin push). Informe: `r8-tareas/R8.5-diagnostico-escenarios.md` |
 | R8.6 | Retroalimentación sensorial → `app/BattleFeedback.ts` | ⬜ No iniciada |
 | R8.7 | Propiedad de los recursos de render → `app/PresentationStack.ts` y `dispose()` completo | ⬜ No iniciada |
 | R8.8 | Higiene del estado por partida y orden del fotograma explícito (dentro de `GameApplication`) | ⬜ No iniciada |
