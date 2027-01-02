@@ -6,7 +6,6 @@ import { NO_INTERACTION, nextInteractionMode } from './game/InteractionMode.ts';
 import type { InteractionEvent, InteractionMode } from './game/InteractionMode.ts';
 import { visitCombatPositions } from './game/ecs/combatFocus.ts';
 import { ENEMY_BASE_POSITION, PLAYER_BASE_POSITION, SOLDIER_PRODUCTION } from './game/ecs/initialBattle.ts';
-import { requestUnitProduction } from './game/ecs/systems.ts';
 import type { ProductionOverrides } from './game/ecs/systems.ts';
 import { EnemyAiController } from './game/ai/EnemyAiController.ts';
 import type { EnemyAiTurn } from './game/ai/enemyAi.ts';
@@ -19,7 +18,6 @@ import type { RewardRejection } from './game/commands/rewardCommand.ts';
 import { buildStructure, sellRefund, sellStructure } from './game/commands/structureCommands.ts';
 import { validatePlacement } from './game/commands/placement.ts';
 import { idleFactories, liveFactories, trainUnit as trainUnitCommand } from './game/commands/trainCommand.ts';
-import { placeDiagnosticStructure } from './dev/diagnosticStructures.ts';
 import { NEXUS_HEALTH } from './game/definitions/structures.ts';
 import { GameFrameLoop } from './game/GameFrameLoop.ts';
 import type { FrameTiming } from './game/GameFrameLoop.ts';
@@ -27,7 +25,7 @@ import { exceedsTapTolerance, GameInputController, isDoubleTap, type TapSample }
 import { GameSession } from './game/GameSession.ts';
 import { DeathResolver } from './game/match/DeathResolver.ts';
 import { createMatchState } from './game/match/MatchState.ts';
-import { advanceStrikes, clearStrikes } from './game/match/rewardExecution.ts';
+import { advanceStrikes } from './game/match/rewardExecution.ts';
 import type { StrikeEvent } from './game/match/rewardExecution.ts';
 import { activeShieldZones, createShieldPolicy, shieldStateKey } from './game/match/shield.ts';
 import type { ShieldPolicy } from './game/match/shield.ts';
@@ -65,9 +63,10 @@ import { PlacementGhost } from './rendering/PlacementGhost.ts';
 import { RewardEffectsView } from './rendering/RewardEffectsView.ts';
 import { ShieldFeedback } from './rendering/ShieldFeedback.ts';
 import { ShieldRippleView } from './rendering/ShieldRippleView.ts';
-import { formatDiagnosticsResult } from './dev/DiagnosticsOverlay.ts';
 import { createGameDiagnostics } from './dev/GameDiagnostics.ts';
-import { disableBackdropBlur } from './dev/backdropBlur.ts';
+import { createDiagnosticsScenarios } from './dev/diagnosticsScenarios.ts';
+import type { DiagnosticsScenarios } from './dev/diagnosticsScenarios.ts';
+import { runDiagnosticsStartup } from './dev/diagnosticsStartup.ts';
 
 const STRUCTURE_GONE_MESSAGE = 'La estructura ya no existe';
 
@@ -130,7 +129,8 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
 
-    let rewardScenarioEntities: Entity[] = [];
+    /** Development only: the scenarios of the diagnostics API, created with `?diagnostics=1`. */
+    let scenarios: DiagnosticsScenarios | undefined;
     let projectileView: ProjectileView;
     const shots: ShotKind[] = [];
     const heavyImpacts: Position[] = [];
@@ -145,7 +145,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             get simulation() { return battleSimulation; },
             get matchState() { return matchState; },
             get gameplayClockMs() { return gameplayClockMs; },
-            get rewardScenarioEntities() { return rewardScenarioEntities; },
+            get rewardScenarioEntities() { return scenarios?.rewardScenarioEntities ?? []; },
             get battlefieldView() { return battlefieldView; },
             get scene() { return scene; },
             get camera() { return camera; },
@@ -380,7 +380,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         combatEffects.clear();
         battleSimulation?.world.clear();
         cameraShake = 0;
-        rewardScenarioEntities = [];
+        scenarios?.matchTornDown();
         battleSimulation = null;
         hudInput = null;
         dispatchInteraction({ type: 'reset' });
@@ -1064,273 +1064,29 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         diagnostics?.frameRendered(frameStart, renderStart, session.state === 'PLAYING' ? delta : 0);
     }
 
-    // Scenarios and mutators of the development API; the observation half comes from the module.
+    // The scenarios and mutators of the development API, then what runs at startup. The observation half
+    // of the API comes from GameDiagnostics.
     if (import.meta.env.DEV && diagnostics?.observation) {
-        const observation = diagnostics.observation;
-        const waitSeconds = (seconds: number) => new Promise<void>((resolve) => {
-            window.setTimeout(resolve, seconds * 1000);
+        scenarios = createDiagnosticsScenarios({
+            get isPlaying() { return session.state === 'PLAYING'; },
+            get simulation() { return battleSimulation; },
+            get matchState() { return matchState; },
+            get gameplayClockMs() { return gameplayClockMs; },
+            get battlefieldView() { return battlefieldView; },
+            get rewardEffectsView() { return rewardEffectsView; },
+            startNewGame,
+            setEnemyAiEnabled(enabled) { enemyAIEnabled = enabled; },
+            syncShields() { battlefieldView.syncShields(currentShieldState(), gameplayClockMs); },
+            invalidateRewards() { hudPresenter.invalidateRewards(); },
+            addSoldiersTrained(count) { stats.soldiersTrained += count; },
+            cinematicExplosion: createCinematicExplosion
+        }, diagnostics.observation);
+        window.__gameDiagnostics = { ...diagnostics.observation, ...scenarios.operations };
+        runDiagnosticsStartup({
+            options: diagnostics.options,
+            ensureOverlay: () => diagnostics.ensureOverlay(),
+            api: () => window.__gameDiagnostics
         });
-        /** A side's structure, placed without validation or cost (scenario use only). */
-        const spawnScenarioStructure = (type: BuildingType, isPlayer: boolean, position: Position) => {
-            const simulation = battleSimulation;
-            if (!simulation) throw new Error('Start a match before placing scenario structures');
-            const faction = isPlayer ? ECS_FACTIONS.player : ECS_FACTIONS.enemy;
-            const entity = placeDiagnosticStructure(simulation.world, faction, type, position);
-            battlefieldView.structureBuilt(entity);
-            return entity;
-        };
-        /** C11: a scenario deletes an entity directly, so it tells the view itself. */
-        const discardEntity = (entity: Entity) => {
-            const simulation = battleSimulation;
-            if (!simulation) throw new Error('Start a match before discarding scenario entities');
-            simulation.world.removeEntity(entity);
-            battlefieldView.removedWithoutEffects(entity, 'diagnostic');
-        };
-        window.__gameDiagnostics = {
-            ...observation,
-            // 25 s by default: an idle player usually loses a Normal match within 35-40 s.
-            async runMatchScenario({ difficulty = 'normal', warmupSeconds = 5, durationSeconds = 25 } = {}) {
-                startNewGame({ difficulty, mode: 'ai' });
-                await waitSeconds(warmupSeconds);
-                observation.reset();
-                await waitSeconds(durationSeconds);
-                return observation.read();
-            },
-            async runCombatScenario({ barracksPerSide = 4, warmupSeconds = 10, durationSeconds = 30 } = {}) {
-                if (!Number.isInteger(barracksPerSide) || barracksPerSide < 1) {
-                    throw new RangeError('Combat scenario needs at least one barracks per side');
-                }
-                startNewGame({ difficulty: 'normal', mode: 'ai' });
-                enemyAIEnabled = false;
-                const simulation = battleSimulation;
-                if (!simulation) throw new Error('The battle simulation was not initialized');
-                for (const base of [simulation.playerBase, simulation.enemyBase]) {
-                    const economy = simulation.world.getComponent(base, ECS_COMPONENTS.economy);
-                    if (!economy) throw new Error('Combat scenario requires initialized faction economies');
-                    economy.gold = 1_000_000;
-                }
-                // Mirrored layout: generators behind the Nexus, barracks in front of it, turrets ahead.
-                for (const isPlayer of [true, false]) {
-                    const side = isPlayer ? 1 : -1;
-                    for (const x of [-12, 12]) {
-                        spawnScenarioStructure('generator', isPlayer, { x, y: 0, z: side * 68 });
-                        spawnScenarioStructure('turret', isPlayer, { x, y: 0, z: side * 30 });
-                    }
-                    for (let index = 0; index < barracksPerSide; index++) {
-                        const x = (index - (barracksPerSide - 1) / 2) * 10;
-                        spawnScenarioStructure('barracks', isPlayer, { x, y: 0, z: side * 42 });
-                    }
-                }
-                // Keep every barracks busy: three riflemen for every tank.
-                let ordersPlaced = 0;
-                const feeder = window.setInterval(() => {
-                    if (session.state !== 'PLAYING' || battleSimulation !== simulation) return;
-                    for (const faction of [ECS_FACTIONS.player, ECS_FACTIONS.enemy]) {
-                        for (const factory of liveFactories(simulation.world, faction)) {
-                            if (simulation.world.getComponent(factory, ECS_COMPONENTS.production)?.order) continue;
-                            const accepted = requestUnitProduction(
-                                simulation.world,
-                                factory,
-                                faction === ECS_FACTIONS.player ? simulation.playerBase : simulation.enemyBase,
-                                ordersPlaced % 4 === 3 ? 'tank' : 'rifleman'
-                            ).accepted;
-                            if (accepted) ordersPlaced++;
-                        }
-                    }
-                }, 250);
-                try {
-                    await waitSeconds(warmupSeconds);
-                    observation.reset();
-                    await waitSeconds(durationSeconds);
-                } finally {
-                    window.clearInterval(feeder);
-                }
-                return observation.read();
-            },
-            prepareRewardScenario(mode = 'ready') {
-                if (session.state !== 'PLAYING' || !battleSimulation) {
-                    throw new Error('Start a match before preparing the reward scenario');
-                }
-                enemyAIEnabled = false;
-                clearStrikes(matchState);
-                matchState.rewards.player.strikeActiveUntilMs = {};
-                rewardEffectsView.clear();
-                matchState.rewards.player.cooldownUntilMs = gameplayClockMs;
-                matchState.rewards.player.shieldUntilMs = 0;
-                battlefieldView.syncShields(currentShieldState(), gameplayClockMs);
-                const { world } = battleSimulation;
-                for (const entity of world.query(ECS_COMPONENTS.building, ECS_COMPONENTS.faction)) {
-                    if (world.getComponent(entity, ECS_COMPONENTS.faction) !== ECS_FACTIONS.enemy) continue;
-                    if (world.getComponent(entity, ECS_COMPONENTS.building)?.kind === 'hq') continue;
-                    discardEntity(entity);
-                }
-                rewardScenarioEntities = [];
-                if (mode === 'no-target') {
-                    for (const entity of world.query(ECS_COMPONENTS.soldier, ECS_COMPONENTS.faction)) {
-                        if (world.getComponent(entity, ECS_COMPONENTS.faction) === ECS_FACTIONS.enemy) discardEntity(entity);
-                    }
-                }
-                const playerEconomy = battleSimulation.world.getComponent(
-                    battleSimulation.playerBase,
-                    ECS_COMPONENTS.economy
-                );
-                if (!playerEconomy) throw new Error('Player economy is unavailable in the reward scenario');
-                playerEconomy.gold = mode === 'insufficient-gold' ? 0 : 1200;
-                matchState.combatPoints.player = 100;
-                if (mode !== 'no-target') {
-                    for (const x of [-56, -25, 7, 38]) {
-                        rewardScenarioEntities.push(spawnScenarioStructure('turret', false, { x, y: 0, z: -15 }));
-                    }
-                    rewardScenarioEntities.push(spawnScenarioStructure('turret', false, { x: 0, y: 0, z: 30 }));
-                }
-                hudPresenter.invalidateRewards();
-            },
-            setNexusHealth(faction, value) {
-                if (session.state !== 'PLAYING' || !battleSimulation) {
-                    throw new Error('Start a match before setting a Nexus health');
-                }
-                if (!Number.isFinite(value) || value < 0) {
-                    throw new RangeError('Nexus health must be a finite number of zero or more');
-                }
-                const base = faction === ECS_FACTIONS.player ? battleSimulation.playerBase : battleSimulation.enemyBase;
-                const health = battleSimulation.world.getComponent(base, ECS_COMPONENTS.health);
-                if (!health) throw new Error('That Nexus has already been destroyed');
-                health.current = Math.min(value, health.max);
-            },
-            setHealth(entity, value) {
-                if (session.state !== 'PLAYING' || !battleSimulation) {
-                    throw new Error('Start a match before setting an entity health');
-                }
-                if (!Number.isFinite(value) || value < 0) {
-                    throw new RangeError('Entity health must be a finite number of zero or more');
-                }
-                const health = battleSimulation.world.getComponent(entity, ECS_COMPONENTS.health);
-                if (!health) throw new Error('That entity has no health');
-                health.current = Math.min(value, health.max);
-            },
-            setEnemyAiEnabled(enabled) {
-                enemyAIEnabled = enabled;
-            },
-            async runStressScenario(explosionCount = 30, intervalMs = 200) {
-                if (!Number.isInteger(explosionCount) || explosionCount < 1
-                    || !Number.isFinite(intervalMs) || intervalMs < 1) {
-                    throw new RangeError('Stress scenario requires a positive count and interval');
-                }
-                startNewGame();
-                enemyAIEnabled = false;
-                const simulation = battleSimulation;
-                if (!simulation) throw new Error('The battle simulation was not initialized');
-                const playerEconomy = simulation.world.getComponent(
-                    simulation.playerBase,
-                    ECS_COMPONENTS.economy
-                );
-                const enemyEconomy = simulation.world.getComponent(
-                    simulation.enemyBase,
-                    ECS_COMPONENTS.economy
-                );
-                if (!playerEconomy || !enemyEconomy) {
-                    throw new Error('Stress scenario requires initialized faction economies');
-                }
-                playerEconomy.gold = 500;
-                enemyEconomy.gold = 500;
-                const testFactories: Entity[] = [];
-                for (let index = 0; index < 5; index++) {
-                    const x = (index - 2) * 1.4;
-                    // Invisible factories inside each Nexus: no visual, as before.
-                    const playerFactory = placeDiagnosticStructure(
-                        simulation.world,
-                        ECS_FACTIONS.player,
-                        'barracks',
-                        { x, y: 0, z: PLAYER_BASE_POSITION.z }
-                    );
-                    const enemyFactory = placeDiagnosticStructure(
-                        simulation.world,
-                        ECS_FACTIONS.enemy,
-                        'barracks',
-                        { x, y: 0, z: ENEMY_BASE_POSITION.z }
-                    );
-                    battlefieldView.declareWithoutVisual(playerFactory);
-                    battlefieldView.declareWithoutVisual(enemyFactory);
-                    testFactories.push(playerFactory, enemyFactory);
-                    const playerOrder = requestUnitProduction(
-                        simulation.world,
-                        playerFactory,
-                        simulation.playerBase,
-                        'rifleman',
-                        { x, y: 0, z: 4 }
-                    );
-                    const enemyOrder = requestUnitProduction(
-                        simulation.world,
-                        enemyFactory,
-                        simulation.enemyBase,
-                        'rifleman',
-                        { x, y: 0, z: -4 }
-                    );
-                    if (!playerOrder.accepted || !enemyOrder.accepted) {
-                        throw new Error('Stress scenario failed to accept a production order');
-                    }
-                }
-                for (let index = 0; index < 21; index++) simulation.advance(0.1);
-                stats.soldiersTrained += battlefieldView.unitsProduced(simulation.drainProductionEvents());
-                for (const factory of testFactories) {
-                    simulation.world.removeEntity(factory);
-                    battlefieldView.forgetWithoutVisual(factory);
-                }
-                for (const x of [-5, 0, 5]) spawnScenarioStructure('turret', false, { x, y: 0, z: 0 });
-                observation.reset();
-                let explosionIndex = 0;
-                await new Promise((resolve) => {
-                    const timer = window.setInterval(() => {
-                        createCinematicExplosion(
-                            new THREE.Vector3((explosionIndex % 5 - 2) * 2, 0, (explosionIndex % 3 - 1) * 2),
-                            0.6
-                        );
-                        explosionIndex++;
-                        if (explosionIndex >= explosionCount) {
-                            window.clearInterval(timer);
-                            window.setTimeout(resolve, 2500);
-                        }
-                    }, intervalMs);
-                });
-                return this.read();
-            }
-        };
-        const options = diagnostics.options;
-        if (options && !options.blur) disableBackdropBlur(document);
-        const scenario = options?.scenario;
-        if (options && scenario) {
-            // `?scenario=` runs a scenario on load and leaves its result on screen, so a
-            // phone can be measured without a debugging console.
-            const overlay = diagnostics.ensureOverlay();
-            const scenarioName = scenario === 'combat' ? 'combate' : 'partida (Normal)';
-            overlay.showMessage(`Midiendo ${scenarioName}… no toques la pantalla (unos 40 s)`);
-            const runScenario = async () => {
-                const api = window.__gameDiagnostics;
-                if (!api) return;
-                const reading = scenario === 'combat'
-                    ? await api.runCombatScenario()
-                    : await api.runMatchScenario();
-                const environment = api.environment();
-                const heading = [
-                    `RESULTADO · ${scenarioName} · ${reading.sampleCount ?? 0} fotogramas`,
-                    `Ajustes: dpr ${options.maxPixelRatio ?? 'por defecto'} → renderer `
-                        + `${environment.rendererPixelRatio} (${environment.drawingBuffer}) · `
-                        + `ondas ${options.shockwaves ? 'sí' : 'no'} · humo ${options.smoke ? 'sí' : 'no'} · `
-                        + `desenfoque ${options.blur ? 'sí' : 'no'} · barras ${options.bars ? 'sí' : 'no'}`,
-                    `GPU: ${environment.gpuRenderer}`
-                ];
-                if (scenario === 'match') {
-                    heading.push(`Nexo del jugador al final: ${reading.playerNexusHealth ?? 'partida terminada'}`);
-                }
-                overlay.showResult(formatDiagnosticsResult(heading, reading));
-                console.info('[diagnostics] result', JSON.stringify({ options, environment, reading }));
-            };
-            window.setTimeout(() => {
-                runScenario().catch((error: unknown) => {
-                    overlay.showResult([`El escenario falló: ${error instanceof Error ? error.message : String(error)}`]);
-                });
-            }, 1000);
-        }
     }
 
     let initialized = false;

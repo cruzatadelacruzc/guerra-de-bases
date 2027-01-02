@@ -1,6 +1,6 @@
 # R8 — Raíz de composición — Plan maestro
 
-Fecha: 2026-12-20 · Commit base: `6d8f781` · Estado del documento: **R8.0 y las decisiones D1–D7 aprobadas por el usuario (2026-12-21), con las salvaguardas arquitectónicas discutidas. R8.1–R8.4 hechas y aprobadas** (ver la tabla); las demás tareas siguen sin iniciar y no se empieza ninguna sin aprobación explícita.
+Fecha: 2026-12-20 · Commit base: `6d8f781` · Estado del documento: **R8.0 y las decisiones D1–D7 aprobadas por el usuario (2026-12-21), con las salvaguardas arquitectónicas discutidas. R8.1–R8.5 hechas y aprobadas** (ver la tabla); las demás tareas siguen sin iniciar y no se empieza ninguna sin aprobación explícita.
 
 Evidencia y razonamiento: `docs/audits/2026-12-20-r8-0-auditoria-game-application.md` (las referencias `§` de este plan apuntan a ese documento). Estado vivo entre sesiones: `docs/superpowers/plans/2026-12-20-r8-traspaso.md`. Plantilla de informe de tarea: `docs/superpowers/plans/r8-tareas/_plantilla.md`.
 
@@ -15,7 +15,7 @@ Evidencia y razonamiento: `docs/audits/2026-12-20-r8-0-auditoria-game-applicatio
 | R8.2 | Borrar los espejos de oro muertos | ✅ Hecha (2026-12-26), aprobada por el usuario; commit local (sin push). Informe: `r8-tareas/R8.2-espejos-de-oro.md` |
 | R8.3 | `SFX` → `platform/SoundEffects.ts` | ✅ Hecha y aprobada (2026-12-31), probada por el usuario en Android; commit local (sin push). Informe: `r8-tareas/R8.3-efectos-de-sonido.md` |
 | R8.4 | Diagnóstico (1/2): observación y muestreo → `dev/` | ✅ Hecha y aprobada (2027-01-01); commit local `4084f8a` (sin push). Informe: `r8-tareas/R8.4-diagnostico-observacion.md` |
-| R8.5 | Diagnóstico (2/2): escenarios → `dev/` | ⬜ No iniciada |
+| R8.5 | Diagnóstico (2/2): escenarios → `dev/` | ✅ Implementada, verificada y aprobada (2027-01-02); en proceso de commit. Informe: `r8-tareas/R8.5-diagnostico-escenarios.md` |
 | R8.6 | Retroalimentación sensorial → `app/BattleFeedback.ts` | ⬜ No iniciada |
 | R8.7 | Propiedad de los recursos de render → `app/PresentationStack.ts` y `dispose()` completo | ⬜ No iniciada |
 | R8.8 | Higiene del estado por partida y orden del fotograma explícito (dentro de `GameApplication`) | ⬜ No iniciada |
@@ -40,7 +40,8 @@ web/src/
     SoundEffects.ts             R8.3  createSoundEffects(): síntesis Web Audio (hoja sin dependencias del cierre)
   dev/
     GameDiagnostics.ts          R8.4  muestreo por fotograma, lectura, entorno, entidades, recursos, consistencia
-    diagnosticsScenarios.ts     R8.5  escenarios de estrés/partida/combate/recompensas y ?scenario=
+    diagnosticsScenarios.ts     R8.5  escenarios de estrés/partida/combate/recompensas y mutadores
+    diagnosticsStartup.ts       R8.5  ?scenario= y blur=0
   app/                          NUEVA carpeta (decisión D2): módulos que unen dominio + render + audio
     BattleFeedback.ts           R8.6  resultados del dominio → sonido, hápticos, temblor, explosiones, avisos
     PresentationStack.ts        R8.7  crea, limpia por partida y libera TODOS los objetos de render
@@ -173,7 +174,9 @@ Informe completo y evidencias: `docs/superpowers/plans/r8-tareas/R8.1-banco-de-c
 
 **Riesgos:** medio. Arrastrar el módulo a producción (comprobado con `grep`); cambiar el momento de una medición.
 
-### R8.5 — Diagnóstico (2/2): escenarios → `dev/diagnosticsScenarios.ts`
+### R8.5 — Diagnóstico (2/2): escenarios → `dev/diagnosticsScenarios.ts` y `dev/diagnosticsStartup.ts`
+
+**Cambios aprobados al implementar (2027-01-02):** dos módulos (el arranque `?scenario=`/`blur=0` no conoce el juego) y anfitrión de 12 miembros. El banco no ejecuta `runCombatScenario` ni `runStressScenario`: sus censos se comprobaron con una sonda A/B aparte. Resultado y límites en el informe.
 
 **Objetivo:** mover los escenarios y los mutadores de desarrollo (≈ 300 líneas).
 

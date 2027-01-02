@@ -3,8 +3,9 @@
  * inspection half of `window.__gameDiagnostics`, the live panel and the visual consistency monitor.
  *
  * The application creates it only under `import.meta.env.DEV`, so none of it ships in production.
- * It reads the game through {@link DiagnosticsHost} and never changes it; the scenarios and mutators
- * of the API stay in the application.
+ * It reads the game through {@link DiagnosticsHost} and never changes it. Scenario execution and the
+ * mutation helpers of the API are in {@link ./diagnosticsScenarios.ts}; {@link ./diagnosticsStartup.ts}
+ * runs `?scenario=` and applies `blur=0`.
  */
 import * as THREE from 'three';
 
@@ -50,7 +51,7 @@ export interface DiagnosticsObservation {
     };
 }
 
-/** The whole `window.__gameDiagnostics` API: the observation above plus the application's scenarios. */
+/** The whole `window.__gameDiagnostics` API: the observation above plus the scenarios and mutators. */
 export interface GameDiagnostics extends DiagnosticsObservation {
     runStressScenario(
         explosionCount?: number,
