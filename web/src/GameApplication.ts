@@ -4,7 +4,6 @@ import type { Entity, Position } from './game/ecs/components.ts';
 import { BattleSimulation } from './game/ecs/BattleSimulation.ts';
 import { NO_INTERACTION, nextInteractionMode } from './game/InteractionMode.ts';
 import type { InteractionEvent, InteractionMode } from './game/InteractionMode.ts';
-import type { SimulationPhase, SimulationProfiler } from './game/ecs/BattleSimulation.ts';
 import { visitCombatPositions } from './game/ecs/combatFocus.ts';
 import { ENEMY_BASE_POSITION, PLAYER_BASE_POSITION, SOLDIER_PRODUCTION } from './game/ecs/initialBattle.ts';
 import { requestUnitProduction } from './game/ecs/systems.ts';
@@ -59,77 +58,18 @@ import { createBattlefieldTerrain, MenuSoldiers, type BattlefieldTerrain } from 
 import { applyCameraShake, CAMERA_SHAKE_DECAY_PER_SECOND } from './rendering/cameraShake.ts';
 import { airStrikeShots, artilleryShots } from './rendering/strikeCinematics.ts';
 import { BattlefieldView } from './rendering/BattlefieldView.ts';
-import type { ExplosionCue, LifecycleCounts } from './rendering/BattlefieldView.ts';
+import type { ExplosionCue } from './rendering/BattlefieldView.ts';
 import { ProjectileView } from './rendering/ProjectileView.ts';
 import type { ShotKind } from './rendering/ProjectileView.ts';
 import { PlacementGhost } from './rendering/PlacementGhost.ts';
 import { RewardEffectsView } from './rendering/RewardEffectsView.ts';
 import { ShieldFeedback } from './rendering/ShieldFeedback.ts';
 import { ShieldRippleView } from './rendering/ShieldRippleView.ts';
-import { DiagnosticsOverlay, formatDiagnosticsResult } from './dev/DiagnosticsOverlay.ts';
-import { parseDiagnosticsOptions } from './dev/diagnosticsOptions.ts';
+import { formatDiagnosticsResult } from './dev/DiagnosticsOverlay.ts';
+import { createGameDiagnostics } from './dev/GameDiagnostics.ts';
 import { disableBackdropBlur } from './dev/backdropBlur.ts';
-import { countEntities, createEntityCensus } from './dev/entityCensus.ts';
-import { MetricRing } from './dev/MetricRing.ts';
-import { checkVisualConsistency, describeInconsistencies, isConsistent } from './dev/visualConsistency.ts';
-import type { ConsistencyReport } from './dev/visualConsistency.ts';
 
 const STRUCTURE_GONE_MESSAGE = 'La estructura ya no existe';
-
-interface PerformanceWithMemory extends Performance {
-    memory?: { usedJSHeapSize: number };
-}
-
-interface GameDiagnostics {
-    /** Summarizes the latest `latest` frames (every stored frame by default). */
-    read(latest?: number): Record<string, number | null>;
-    /** Forgets every stored frame so the next read covers only what follows. */
-    reset(): void;
-    environment(): Record<string, string | number | boolean>;
-    runStressScenario(
-        explosionCount?: number,
-        intervalMs?: number
-    ): Promise<Record<string, number | null>>;
-    runMatchScenario(options?: {
-        difficulty?: 'easy' | 'normal' | 'hard';
-        warmupSeconds?: number;
-        durationSeconds?: number;
-    }): Promise<Record<string, number | null>>;
-    runCombatScenario(options?: {
-        barracksPerSide?: number;
-        warmupSeconds?: number;
-        durationSeconds?: number;
-    }): Promise<Record<string, number | null>>;
-    prepareRewardScenario(mode?: 'ready' | 'insufficient-gold' | 'no-target'): void;
-    /**
-     * Writes a Nexus's ECS health only; the next frame's death resolution
-     * decides the result, so 0 forces the normal victory or defeat flow.
-     */
-    setNexusHealth(faction: 'player' | 'enemy', value: number): void;
-    /** Throws when the visual registry and the ECS disagree (only between frames). */
-    assertConsistency(): void;
-    lifecycleCounts(): LifecycleCounts;
-    /** Window CSS pixels of the ground point (x, 0, z) as the camera sees it. */
-    screenPointFor(x: number, z: number): { x: number; y: number };
-    /** Writes an entity's ECS health only; never removes it nor sets the outcome. */
-    setHealth(entity: number, value: number): void;
-    setEnemyAiEnabled(enabled: boolean): void;
-    entities(filter?: { faction?: 'player' | 'enemy'; kind?: string }): number[];
-    readResources(): {
-        geometries: number;
-        textures: number;
-        sceneGeometries: number;
-        sceneMaterials: number;
-        effectGeometries: number;
-        effectMaterials: number;
-    };
-}
-
-declare global {
-    interface Window {
-        __gameDiagnostics?: GameDiagnostics;
-    }
-}
 
 interface UnlockEvent {
     definition?: { title?: string };
@@ -199,41 +139,22 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
     /** Refilled from the match state before each syncShields call. */
     const shieldState: Record<'player' | 'enemy', boolean> = { player: false, enemy: false };
     let menuSoldiers: MenuSoldiers;
-    const diagnosticsEnabled = import.meta.env.DEV
-        && new URLSearchParams(window.location.search).get('diagnostics') === '1';
-    const diagnosticsOptions = diagnosticsEnabled ? parseDiagnosticsOptions(window.location.search) : null;
-    // About one minute of frames at 60 FPS, so a whole scenario fits in one summary.
-    const diagnosticsSamples = diagnosticsEnabled ? new MetricRing(3600) : null;
-    let diagnosticsPreviousFrame = 0;
-    // Dev-only visual consistency check: last report, throttle clock and the signatures already logged.
-    let visualConsistencyReport: ConsistencyReport | null = null;
-    let lastVisualCheckMs = -Infinity;
-    const reportedVisualInconsistencies = new Set<string>();
-    let diagnosticsSimulationMs = 0;
-    let diagnosticsEffectsMs = 0;
-    let diagnosticsAiMs = 0;
-    let diagnosticsAiCalls = 0;
-    let diagnosticsAiDecisions = 0;
-    const diagnosticsPhaseMs = {
-        queries: 0,
-        targeting: 0,
-        movement: 0,
-        weapons: 0,
-        production: 0,
-        resources: 0,
-        projectiles: 0
-    } satisfies Record<SimulationPhase, number>;
-    const diagnosticsProfiler: SimulationProfiler | undefined = diagnosticsEnabled
-        ? {
-            now: () => performance.now(),
-            record: (phase, milliseconds) => {
-                diagnosticsPhaseMs[phase] += milliseconds;
-            }
-        }
+    /** Development only: undefined in production, where the whole module is left out of the bundle. */
+    const diagnostics = import.meta.env.DEV
+        ? createGameDiagnostics({
+            get simulation() { return battleSimulation; },
+            get matchState() { return matchState; },
+            get gameplayClockMs() { return gameplayClockMs; },
+            get rewardScenarioEntities() { return rewardScenarioEntities; },
+            get battlefieldView() { return battlefieldView; },
+            get scene() { return scene; },
+            get camera() { return camera; },
+            get renderer() { return renderer; },
+            get combatEffects() { return combatEffects; },
+            get projectilePool() { return projectilePool; },
+            get projectileView() { return projectileView; }
+        }, window.location.search)
         : undefined;
-    let diagnosticsOverlay: DiagnosticsOverlay | null = null;
-    let diagnosticsOverlayRefresh: (() => void) | null = null;
-    let diagnosticsOverlayRefreshedAt = 0;
 
     // Economy & AI Targets
     let battleSimulation: BattleSimulation | null = null;
@@ -266,10 +187,10 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
     function initEngine() {
         renderCoordinator = new ThreeRenderCoordinator(
             ui.getCanvasContainer(),
-            diagnosticsOptions
+            diagnostics?.options
                 ? {
-                    maxPixelRatio: diagnosticsOptions.maxPixelRatio,
-                    effects: { shockwaves: diagnosticsOptions.shockwaves, smoke: diagnosticsOptions.smoke }
+                    maxPixelRatio: diagnostics.options.maxPixelRatio,
+                    effects: { shockwaves: diagnostics.options.shockwaves, smoke: diagnostics.options.smoke }
                 }
                 : undefined
         );
@@ -291,7 +212,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             scene,
             soldiers: soldierRenderer,
             effects: combatEffects,
-            healthBarsVisible: !diagnosticsOptions || diagnosticsOptions.bars
+            healthBarsVisible: !diagnostics?.options || diagnostics.options.bars
         });
         projectilePool = renderCoordinator.projectiles;
         projectileView = new ProjectileView(projectilePool, soldierRenderer);
@@ -383,11 +304,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         lastShieldKey = '';
         gameplayClockMs = 0;
         hudPresenter.reset();
-        if (import.meta.env.DEV) {
-            reportedVisualInconsistencies.clear();
-            lastVisualCheckMs = -Infinity;
-            visualConsistencyReport = null;
-        }
+        diagnostics?.resetMatch();
 
         // A fresh enemy AI per match: its own decision clock and structure targets.
         enemyAi = new EnemyAiController(getEnemyAiProfile(aiDifficulty), Math.random);
@@ -397,7 +314,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         const enemyBaseIncome = getDifficultyProfile(aiDifficulty).enemyBaseIncome;
         battleSimulation = new BattleSimulation({
             enemyBaseIncome,
-            profiler: diagnosticsProfiler,
+            profiler: diagnostics?.profiler,
             // The shield rules every simulation mode shares: the game, the AI runner and the test harness.
             createShield: (world, bases) => (shieldPolicy = createShieldPolicy(world, matchState, bases))
         });
@@ -494,15 +411,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             showToast(`NEXO ${formatPercent(view.player.healthPercent)}`);
             haptics.nexusUnderAttack();
         }
-    }
-
-    /** Balance of a faction's economy; null without a simulation or once its Nexus is gone. */
-    function getFactionGold(faction: 'player' | 'enemy'): number | null {
-        if (!battleSimulation) return null;
-        const base = faction === ECS_FACTIONS.player
-            ? battleSimulation.playerBase
-            : battleSimulation.enemyBase;
-        return battleSimulation.world.getComponent(base, ECS_COMPONENTS.economy)?.gold ?? null;
     }
 
     /** A fresh view of the match for one game command; the session phase is read now. */
@@ -778,10 +686,10 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
     function updateEnemyAI(delta: number) {
         const simulation = battleSimulation;
         if (!enemyAIEnabled || !enemyAi || !simulation) return;
-        if (diagnosticsEnabled) diagnosticsAiCalls++;
+        diagnostics?.aiCalled();
         const turn = enemyAi.update(delta, () => buildEnemyAiSnapshot(commandContext(simulation)));
         if (!turn) return;
-        if (diagnosticsEnabled) diagnosticsAiDecisions++;
+        diagnostics?.aiDecided();
         representEnemyTurn(turn, simulation);
     }
 
@@ -808,12 +716,12 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         const simulation = battleSimulation;
         if (!simulation) return;
 
-        const simulationStart = diagnosticsEnabled ? performance.now() : 0;
+        const simulationStart = diagnostics?.mark() ?? 0;
         // gameplayClockMs already includes this frame: the simulation clock starts where the frame began.
         simulation.setClockMs(Math.max(0, gameplayClockMs - delta * 1000));
         simulation.advance(delta);
         shieldPolicy?.tick(gameplayClockMs);
-        if (diagnosticsEnabled) diagnosticsSimulationMs = performance.now() - simulationStart;
+        diagnostics?.simulationFinished(simulationStart);
 
         simulation.drainGeneratedIncome();
 
@@ -867,10 +775,10 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         // Units, with billboarded health bars, then the turret heads
         battlefieldView.syncUnitsAndTurrets(camera);
 
-        const effectsStart = diagnosticsEnabled ? performance.now() : 0;
+        const effectsStart = diagnostics?.mark() ?? 0;
         combatEffects.update(delta);
         shieldRippleView.update(delta);
-        if (diagnosticsEnabled) diagnosticsEffectsMs = performance.now() - effectsStart;
+        diagnostics?.effectsFinished(effectsStart);
 
         battlefieldView.deathsResolved(events, 'structures', explosionCues);
         for (const cue of explosionCues) playExplosionFeedback(cue);
@@ -1122,105 +1030,13 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
 
     /** Runs one enemy AI update and, with diagnostics on, adds its cost to this frame. */
     function runEnemyAIUpdate(delta: number): void {
-        if (!diagnosticsEnabled) {
-            updateEnemyAI(delta);
-            return;
-        }
-        const start = performance.now();
+        const start = diagnostics?.mark() ?? 0;
         updateEnemyAI(delta);
-        diagnosticsAiMs += performance.now() - start;
-    }
-
-    function resetDiagnosticsFrame(): void {
-        diagnosticsSimulationMs = 0;
-        diagnosticsEffectsMs = 0;
-        diagnosticsAiMs = 0;
-        diagnosticsAiCalls = 0;
-        diagnosticsAiDecisions = 0;
-        diagnosticsPhaseMs.queries = 0;
-        diagnosticsPhaseMs.targeting = 0;
-        diagnosticsPhaseMs.movement = 0;
-        diagnosticsPhaseMs.weapons = 0;
-        diagnosticsPhaseMs.production = 0;
-        diagnosticsPhaseMs.resources = 0;
-        diagnosticsPhaseMs.projectiles = 0;
-    }
-
-    function recordDiagnosticsFrame(
-        ring: MetricRing,
-        now: number,
-        frameStart: number,
-        renderStart: number,
-        combatMs: number,
-        gameplayDeltaSeconds: number
-    ): void {
-        const effectStats = combatEffects.stats();
-        const projectileStats = projectilePool.stats();
-        ring.record('frameMs', now - diagnosticsPreviousFrame);
-        ring.record('workMs', now - frameStart);
-        ring.record('combatMs', combatMs);
-        ring.record('simulationMs', diagnosticsSimulationMs);
-        ring.record('simulationSteps', gameplayDeltaSeconds > 0 ? battleSimulation?.lastStepCount ?? 0 : 0);
-        ring.record('ecsQueriesMs', diagnosticsPhaseMs.queries);
-        ring.record('ecsTargetingMs', diagnosticsPhaseMs.targeting);
-        ring.record('ecsMovementMs', diagnosticsPhaseMs.movement);
-        ring.record('ecsWeaponsMs', diagnosticsPhaseMs.weapons);
-        ring.record('ecsProductionMs', diagnosticsPhaseMs.production);
-        ring.record('ecsResourcesMs', diagnosticsPhaseMs.resources);
-        ring.record('ecsProjectilesMs', diagnosticsPhaseMs.projectiles);
-        ring.record('aiMs', diagnosticsAiMs);
-        ring.record('aiCalls', diagnosticsAiCalls);
-        ring.record('aiDecisions', diagnosticsAiDecisions);
-        ring.record('gameplayDeltaSeconds', gameplayDeltaSeconds);
-        ring.record('effectsMs', diagnosticsEffectsMs);
-        // Gameplay work outside the simulation, AI and effects: visual sync, UI, rewards, camera.
-        ring.record('gameplayOtherMs', Math.max(
-            0,
-            combatMs - diagnosticsSimulationMs - diagnosticsAiMs - diagnosticsEffectsMs
-        ));
-        ring.record('renderMs', now - renderStart);
-        ring.record('drawCalls', renderer.info.render.calls);
-        ring.record('triangles', renderer.info.render.triangles);
-        ring.record('geometries', renderer.info.memory.geometries);
-        ring.record('textures', renderer.info.memory.textures);
-        ring.record('sceneObjects', scene.children.length);
-        ring.record('particles', effectStats.activeParticles);
-        ring.record('shockwaves', effectStats.activeShockwaves);
-        ring.record('emitters', effectStats.activeEmitters);
-        ring.record('projectiles', projectileView.stats().active);
-        ring.record('cachedProjectiles', projectileStats.cached);
-        const visuals = battlefieldView.stats();
-        const playerSoldiers = visuals.player.tanks + visuals.player.riflemen;
-        const enemySoldiers = visuals.enemy.tanks + visuals.enemy.riflemen;
-        ring.record('soldiers', playerSoldiers + enemySoldiers);
-        ring.record('playerSoldiers', playerSoldiers);
-        ring.record('enemySoldiers', enemySoldiers);
-    }
-
-    /** Dev only: compares the visual registry with the ECS at most once per gameplay second. */
-    function runVisualConsistencyCheck(): void {
-        if (gameplayClockMs - lastVisualCheckMs < 1000 || !battleSimulation) return;
-        lastVisualCheckMs = gameplayClockMs;
-        const report = checkVisualConsistency(battleSimulation.world, battlefieldView);
-        visualConsistencyReport = report;
-        if (isConsistent(report)) return;
-        const fresh: string[] = [];
-        for (const category of Object.keys(report) as Array<keyof ConsistencyReport>) {
-            for (const entity of report[category]) {
-                const signature = `${category}:${entity}`;
-                if (!reportedVisualInconsistencies.has(signature)) {
-                    reportedVisualInconsistencies.add(signature);
-                    fresh.push(signature);
-                }
-            }
-        }
-        if (fresh.length > 0) console.error(describeInconsistencies(report));
+        diagnostics?.aiFinished(start);
     }
 
     function animate({ deltaSeconds: delta, elapsedSeconds: time }: FrameTiming) {
-        const frameStart = diagnosticsEnabled ? performance.now() : 0;
-        let combatMs = 0;
-        if (diagnosticsEnabled) resetDiagnosticsFrame();
+        const frameStart = diagnostics?.frameStarted() ?? 0;
 
         if (session.state === 'MENU') {
             camera.position.x = Math.sin(time * 0.25) * 60;
@@ -1230,166 +1046,30 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
         } else if (session.state === 'PLAYING') {
             gameplayClockMs += delta * 1000;
             cameraController.update(delta);
-            const combatStart = diagnosticsEnabled ? performance.now() : 0;
+            const combatStart = diagnostics?.mark() ?? 0;
             runEnemyAIUpdate(delta);
             advanceBattleSimulation(delta, time);
             advanceRewardStrikes(delta);
             battlefieldView.syncShields(currentShieldState(), gameplayClockMs);
             refreshPlacementOnShieldChange();
             updateCombat(delta);
-            if (diagnosticsEnabled) combatMs = performance.now() - combatStart;
-            if (import.meta.env.DEV) runVisualConsistencyCheck();
+            diagnostics?.combatFinished(combatStart);
+            diagnostics?.checkVisualConsistency();
         } else if (session.state === 'MATCH_ENDING') {
             updateMatchEnding(delta);
         }
 
-        const renderStart = diagnosticsEnabled ? performance.now() : 0;
+        const renderStart = diagnostics?.mark() ?? 0;
         renderCoordinator.render(time);
-        if (diagnosticsEnabled && diagnosticsSamples) {
-            const now = performance.now();
-            if (diagnosticsPreviousFrame > 0) {
-                recordDiagnosticsFrame(
-                    diagnosticsSamples,
-                    now,
-                    frameStart,
-                    renderStart,
-                    combatMs,
-                    session.state === 'PLAYING' ? delta : 0
-                );
-            }
-            diagnosticsPreviousFrame = now;
-            if (diagnosticsOverlayRefresh && now - diagnosticsOverlayRefreshedAt >= 500) {
-                diagnosticsOverlayRefreshedAt = now;
-                diagnosticsOverlayRefresh();
-            }
-        }
+        diagnostics?.frameRendered(frameStart, renderStart, session.state === 'PLAYING' ? delta : 0);
     }
 
-    if (diagnosticsEnabled && diagnosticsSamples) {
-        const samples = diagnosticsSamples;
-        const census = createEntityCensus();
-        const censusScratch: Entity[] = [];
+    // Scenarios and mutators of the development API; the observation half comes from the module.
+    if (import.meta.env.DEV && diagnostics?.observation) {
+        const observation = diagnostics.observation;
         const waitSeconds = (seconds: number) => new Promise<void>((resolve) => {
             window.setTimeout(resolve, seconds * 1000);
         });
-        const countInconsistencies = (report: ConsistencyReport) => report.missingVisual.length
-            + report.orphanVisual.length + report.missingComponent.length + report.kindMismatch.length
-            + report.exemptWithVisual.length + report.staleExemption.length;
-        const resetSamples = () => {
-            samples.clear();
-            diagnosticsPreviousFrame = 0;
-        };
-        const readDiagnostics = (latest?: number): Record<string, number | null> => {
-            const effectStats = combatEffects.stats();
-            const projectileStats = projectilePool.stats();
-            const average = (key: string) => samples.summary(key, latest).average;
-            const maximum = (key: string) => samples.summary(key, latest).maximum;
-            const lastOr = (key: string, fallback: number) => {
-                const summary = samples.summary(key, latest);
-                return summary.count > 0 ? summary.last : fallback;
-            };
-            const frame = samples.summary('frameMs', latest);
-            const gameplaySeconds = average('gameplayDeltaSeconds');
-            const simulation = battleSimulation;
-            if (simulation) countEntities(simulation.world, censusScratch, census);
-            const playerNexusHealth = simulation?.world
-                .getComponent(simulation.playerBase, ECS_COMPONENTS.health)?.current ?? null;
-            const rewardScenarioHealth = simulation
-                ? rewardScenarioEntities.reduce((total, entity) => total + (
-                    simulation.world.getComponent(entity, ECS_COMPONENTS.health)?.current ?? 0
-                ), 0)
-                : null;
-            const visuals = battlefieldView.stats();
-            const factionCounts = (prefix: 'player' | 'enemy') => {
-                const counts = census[prefix];
-                return simulation
-                    ? {
-                        [`${prefix}Rifleman`]: counts.rifleman,
-                        [`${prefix}Tank`]: counts.tank,
-                        [`${prefix}Hq`]: counts.hq,
-                        [`${prefix}Generator`]: counts.generator,
-                        [`${prefix}Barracks`]: counts.barracks,
-                        [`${prefix}Turret`]: counts.turret
-                    }
-                    : {};
-            };
-            return {
-                sampleCount: frame.count,
-                frameMs: frame.average,
-                p95FrameMs: frame.p95,
-                maxFrameMs: frame.maximum,
-                fps: 1000 / Math.max(frame.average, 0.001),
-                workMs: average('workMs'),
-                p95WorkMs: samples.summary('workMs', latest).p95,
-                idleMs: Math.max(0, frame.average - average('workMs')),
-                combatMs: average('combatMs'),
-                simulationMs: average('simulationMs'),
-                simulationSteps: average('simulationSteps'),
-                ecsQueriesMs: average('ecsQueriesMs'),
-                ecsTargetingMs: average('ecsTargetingMs'),
-                ecsMovementMs: average('ecsMovementMs'),
-                ecsWeaponsMs: average('ecsWeaponsMs'),
-                ecsProductionMs: average('ecsProductionMs'),
-                ecsResourcesMs: average('ecsResourcesMs'),
-                ecsProjectilesMs: average('ecsProjectilesMs'),
-                aiMs: average('aiMs'),
-                maxAiMs: maximum('aiMs'),
-                aiCallsPerFrame: average('aiCalls'),
-                aiDecisionsPerSecond: gameplaySeconds > 0 ? average('aiDecisions') / gameplaySeconds : 0,
-                effectsMs: average('effectsMs'),
-                gameplayOtherMs: average('gameplayOtherMs'),
-                renderMs: average('renderMs'),
-                p95RenderMs: samples.summary('renderMs', latest).p95,
-                drawCalls: average('drawCalls'),
-                maxDrawCalls: maximum('drawCalls'),
-                triangles: average('triangles'),
-                maxTriangles: maximum('triangles'),
-                geometries: lastOr('geometries', renderer.info.memory.geometries),
-                textures: lastOr('textures', renderer.info.memory.textures),
-                maxGeometries: maximum('geometries'),
-                maxTextures: maximum('textures'),
-                sceneObjects: lastOr('sceneObjects', scene.children.length),
-                maxSceneObjects: maximum('sceneObjects'),
-                particles: effectStats.activeParticles,
-                maxParticles: maximum('particles'),
-                particleSlots: effectStats.particleSlots,
-                shockwaves: effectStats.activeShockwaves,
-                maxShockwaves: maximum('shockwaves'),
-                shockwaveSlots: effectStats.shockwaveSlots,
-                emitters: effectStats.activeEmitters,
-                maxEmitters: maximum('emitters'),
-                emitterSlots: effectStats.emitterSlots,
-                effectGeometries: effectStats.geometries,
-                effectMaterials: effectStats.materials,
-                projectiles: lastOr('projectiles', 0),
-                maxProjectiles: maximum('projectiles'),
-                cachedProjectiles: projectileStats.cached,
-                soldiers: lastOr('soldiers', 0),
-                maxSoldiers: maximum('soldiers'),
-                playerSoldiers: lastOr('playerSoldiers', visuals.player.tanks + visuals.player.riflemen),
-                enemySoldiers: lastOr('enemySoldiers', visuals.enemy.tanks + visuals.enemy.riflemen),
-                ecsEntities: simulation ? census.total : null,
-                ecsProjectiles: simulation ? census.projectiles : null,
-                ...factionCounts('player'),
-                ...factionCounts('enemy'),
-                playerCombatPoints: matchState.combatPoints.player,
-                playerGold: getFactionGold(ECS_FACTIONS.player),
-                playerNexusHealth,
-                playerShieldRemainingMs: Math.max(0, matchState.rewards.player.shieldUntilMs - gameplayClockMs),
-                rewardScenarioHealth,
-                activeArtilleryStrikes: matchState.strikes.active.filter((strike) => strike.kind === 'artillery_strike').length,
-                activeAirStrikes: matchState.strikes.active.filter((strike) => strike.kind === 'air_strike').length,
-                visualInconsistencies: visualConsistencyReport ? countInconsistencies(visualConsistencyReport) : 0,
-                memoryBytes: (performance as PerformanceWithMemory).memory?.usedJSHeapSize ?? null
-            };
-        };
-        // A scenario run keeps the live panel off so it measures like a console run.
-        if (diagnosticsOptions?.overlay && !diagnosticsOptions.scenario) {
-            const overlay = new DiagnosticsOverlay(document.body);
-            diagnosticsOverlay = overlay;
-            // The overlay summarizes about the last two seconds so its own cost stays small.
-            diagnosticsOverlayRefresh = () => overlay.show(readDiagnostics(120));
-        }
         /** A side's structure, placed without validation or cost (scenario use only). */
         const spawnScenarioStructure = (type: BuildingType, isPlayer: boolean, position: Position) => {
             const simulation = battleSimulation;
@@ -1407,33 +1087,14 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             battlefieldView.removedWithoutEffects(entity, 'diagnostic');
         };
         window.__gameDiagnostics = {
-            read: readDiagnostics,
-            reset: resetSamples,
-            environment() {
-                const gl = renderer.getContext();
-                const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-                return {
-                    userAgent: navigator.userAgent,
-                    gpuVendor: String(gl.getParameter(debugInfo ? debugInfo.UNMASKED_VENDOR_WEBGL : gl.VENDOR)),
-                    gpuRenderer: String(gl.getParameter(debugInfo ? debugInfo.UNMASKED_RENDERER_WEBGL : gl.RENDERER)),
-                    webgl: renderer.capabilities.isWebGL2 ? 'WebGL2' : 'WebGL1',
-                    devicePixelRatio: window.devicePixelRatio,
-                    rendererPixelRatio: renderer.getPixelRatio(),
-                    viewport: `${window.innerWidth}x${window.innerHeight}`,
-                    drawingBuffer: `${renderer.domElement.width}x${renderer.domElement.height}`,
-                    antialias: gl.getContextAttributes()?.antialias ?? false,
-                    shadows: renderer.shadowMap.enabled,
-                    coarsePointer: window.matchMedia('(pointer: coarse)').matches,
-                    overlay: diagnosticsOverlay !== null
-                };
-            },
+            ...observation,
             // 25 s by default: an idle player usually loses a Normal match within 35-40 s.
             async runMatchScenario({ difficulty = 'normal', warmupSeconds = 5, durationSeconds = 25 } = {}) {
                 startNewGame({ difficulty, mode: 'ai' });
                 await waitSeconds(warmupSeconds);
-                resetSamples();
+                observation.reset();
                 await waitSeconds(durationSeconds);
-                return readDiagnostics();
+                return observation.read();
             },
             async runCombatScenario({ barracksPerSide = 4, warmupSeconds = 10, durationSeconds = 30 } = {}) {
                 if (!Number.isInteger(barracksPerSide) || barracksPerSide < 1) {
@@ -1479,12 +1140,12 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
                 }, 250);
                 try {
                     await waitSeconds(warmupSeconds);
-                    resetSamples();
+                    observation.reset();
                     await waitSeconds(durationSeconds);
                 } finally {
                     window.clearInterval(feeder);
                 }
-                return readDiagnostics();
+                return observation.read();
             },
             prepareRewardScenario(mode = 'ready') {
                 if (session.state !== 'PLAYING' || !battleSimulation) {
@@ -1536,19 +1197,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
                 if (!health) throw new Error('That Nexus has already been destroyed');
                 health.current = Math.min(value, health.max);
             },
-            assertConsistency() {
-                const report = checkVisualConsistency(battleSimulation?.world, battlefieldView);
-                if (!isConsistent(report)) throw new Error(describeInconsistencies(report));
-            },
-            lifecycleCounts: () => battlefieldView.lifecycleCounts(),
-            screenPointFor(x, z) {
-                const point = new THREE.Vector3(x, 0, z).project(camera);
-                const rect = renderer.domElement.getBoundingClientRect();
-                return {
-                    x: rect.left + (point.x + 1) / 2 * rect.width,
-                    y: rect.top + (1 - point.y) / 2 * rect.height
-                };
-            },
             setHealth(entity, value) {
                 if (session.state !== 'PLAYING' || !battleSimulation) {
                     throw new Error('Start a match before setting an entity health');
@@ -1562,38 +1210,6 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             },
             setEnemyAiEnabled(enabled) {
                 enemyAIEnabled = enabled;
-            },
-            entities(filter) {
-                const world = battleSimulation?.world;
-                if (!world) return [];
-                const found: Entity[] = [];
-                world.queryInto(found, [ECS_COMPONENTS.faction]);
-                return found.filter((entity) => {
-                    if (filter?.faction && world.getComponent(entity, ECS_COMPONENTS.faction) !== filter.faction) return false;
-                    if (!filter?.kind) return true;
-                    const kind = world.getComponent(entity, ECS_COMPONENTS.building)?.kind
-                        ?? world.getComponent(entity, ECS_COMPONENTS.soldierKind);
-                    return kind === filter.kind;
-                });
-            },
-            readResources() {
-                const geometries = new Set<unknown>();
-                const materials = new Set<unknown>();
-                scene.traverse((object) => {
-                    if (!(object instanceof THREE.Mesh)) return;
-                    geometries.add(object.geometry);
-                    if (Array.isArray(object.material)) for (const material of object.material) materials.add(material);
-                    else materials.add(object.material);
-                });
-                const effectStats = combatEffects.stats();
-                return {
-                    geometries: renderer.info.memory.geometries,
-                    textures: renderer.info.memory.textures,
-                    sceneGeometries: geometries.size,
-                    sceneMaterials: materials.size,
-                    effectGeometries: effectStats.geometries,
-                    effectMaterials: effectStats.materials
-                };
             },
             async runStressScenario(explosionCount = 30, intervalMs = 200) {
                 if (!Number.isInteger(explosionCount) || explosionCount < 1
@@ -1661,7 +1277,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
                     battlefieldView.forgetWithoutVisual(factory);
                 }
                 for (const x of [-5, 0, 5]) spawnScenarioStructure('turret', false, { x, y: 0, z: 0 });
-                resetSamples();
+                observation.reset();
                 let explosionIndex = 0;
                 await new Promise((resolve) => {
                     const timer = window.setInterval(() => {
@@ -1679,35 +1295,35 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
                 return this.read();
             }
         };
-        if (diagnosticsOptions && !diagnosticsOptions.blur) disableBackdropBlur(document);
-        const scenario = diagnosticsOptions?.scenario;
-        if (diagnosticsOptions && scenario) {
+        const options = diagnostics.options;
+        if (options && !options.blur) disableBackdropBlur(document);
+        const scenario = options?.scenario;
+        if (options && scenario) {
             // `?scenario=` runs a scenario on load and leaves its result on screen, so a
             // phone can be measured without a debugging console.
-            const overlay = diagnosticsOverlay ?? new DiagnosticsOverlay(document.body);
-            diagnosticsOverlay = overlay;
+            const overlay = diagnostics.ensureOverlay();
             const scenarioName = scenario === 'combat' ? 'combate' : 'partida (Normal)';
             overlay.showMessage(`Midiendo ${scenarioName}… no toques la pantalla (unos 40 s)`);
             const runScenario = async () => {
-                const diagnostics = window.__gameDiagnostics;
-                if (!diagnostics) return;
+                const api = window.__gameDiagnostics;
+                if (!api) return;
                 const reading = scenario === 'combat'
-                    ? await diagnostics.runCombatScenario()
-                    : await diagnostics.runMatchScenario();
-                const environment = diagnostics.environment();
+                    ? await api.runCombatScenario()
+                    : await api.runMatchScenario();
+                const environment = api.environment();
                 const heading = [
                     `RESULTADO · ${scenarioName} · ${reading.sampleCount ?? 0} fotogramas`,
-                    `Ajustes: dpr ${diagnosticsOptions.maxPixelRatio ?? 'por defecto'} → renderer `
+                    `Ajustes: dpr ${options.maxPixelRatio ?? 'por defecto'} → renderer `
                         + `${environment.rendererPixelRatio} (${environment.drawingBuffer}) · `
-                        + `ondas ${diagnosticsOptions.shockwaves ? 'sí' : 'no'} · humo ${diagnosticsOptions.smoke ? 'sí' : 'no'} · `
-                        + `desenfoque ${diagnosticsOptions.blur ? 'sí' : 'no'} · barras ${diagnosticsOptions.bars ? 'sí' : 'no'}`,
+                        + `ondas ${options.shockwaves ? 'sí' : 'no'} · humo ${options.smoke ? 'sí' : 'no'} · `
+                        + `desenfoque ${options.blur ? 'sí' : 'no'} · barras ${options.bars ? 'sí' : 'no'}`,
                     `GPU: ${environment.gpuRenderer}`
                 ];
                 if (scenario === 'match') {
                     heading.push(`Nexo del jugador al final: ${reading.playerNexusHealth ?? 'partida terminada'}`);
                 }
                 overlay.showResult(formatDiagnosticsResult(heading, reading));
-                console.info('[diagnostics] result', JSON.stringify({ options: diagnosticsOptions, environment, reading }));
+                console.info('[diagnostics] result', JSON.stringify({ options, environment, reading }));
             };
             window.setTimeout(() => {
                 runScenario().catch((error: unknown) => {
@@ -1763,7 +1379,7 @@ export function createGameRuntime(ui: GameUiPort, unlocks: UnlockService) {
             rewardEffectsView?.dispose();
             shieldRippleView?.dispose();
             renderCoordinator?.dispose();
-            diagnosticsOverlay?.dispose();
+            diagnostics?.dispose();
             for (const unsubscribe of unlockSubscriptions.splice(0)) unsubscribe();
         },
         get state() {
