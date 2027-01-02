@@ -248,15 +248,15 @@
       "norm_label": "6. tareas"
     },
     {
-      "label": "R8.1 \u2014 Banco de caracterizaci\u00f3n determinista \u2014 \u2705 HECHA (pendiente de revisi\u00f3n)",
+      "label": "R8.1 \u2014 Banco de caracterizaci\u00f3n determinista \u2014 \u2705 HECHA (aprobada)",
       "file_type": "document",
       "source_file": "docs/superpowers/plans/2026-12-20-r8-plan-maestro.md",
       "source_location": "L102",
       "_origin": "ast",
-      "id": "docs_superpowers_plans_2026_12_20_r8_plan_maestro_r8_1_banco_de_caracterizaci\u00f3n_determinista_hecha_pendiente_de_revisi\u00f3n",
+      "id": "docs_superpowers_plans_2026_12_20_r8_plan_maestro_r8_1_banco_de_caracterizaci\u00f3n_determinista_hecha_aprobada",
       "community": 108,
       "community_name": "6. Tareas",
-      "norm_label": "r8.1 \u2014 banco de caracterizacion determinista \u2014 \u2705 hecha (pendiente de revision)"
+      "norm_label": "r8.1 \u2014 banco de caracterizacion determinista \u2014 \u2705 hecha (aprobada)"
     },
     {
       "label": "R8.2 \u2014 Borrar los espejos de oro muertos",
@@ -413,15 +413,15 @@
       "norm_label": "0. como usar este documento"
     },
     {
-      "label": "1. Estado actual (verificado el 2026-12-31)",
+      "label": "1. Estado actual (verificado el 2027-01-01)",
       "file_type": "document",
       "source_file": "docs/superpowers/plans/2026-12-20-r8-traspaso.md",
       "source_location": "L32",
       "_origin": "ast",
-      "id": "docs_superpowers_plans_2026_12_20_r8_traspaso_1_estado_actual_verificado_el_2026_12_31",
+      "id": "docs_superpowers_plans_2026_12_20_r8_traspaso_1_estado_actual_verificado_el_2027_01_01",
       "community": 118,
       "community_name": "R8 \u2014 Traspaso acumulado",
-      "norm_label": "1. estado actual (verificado el 2026-12-31)"
+      "norm_label": "1. estado actual (verificado el 2027-01-01)"
     },
     {
       "label": "2. R8.1: lo que existe y c\u00f3mo usarlo",
@@ -682,10 +682,10 @@
       "source_file": "web/src/GameApplication.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "web_src_gameapplication",
       "community": 99,
       "community_name": "GameApplication.ts",
-      "norm_label": "gameapplication.ts"
+      "norm_label": "gameapplication.ts",
+      "id": "web_src_gameapplication"
     },
     {
       "label": "UnlockEvent",
@@ -693,10 +693,10 @@
       "source_file": "web/src/GameApplication.ts",
       "source_location": "L74",
       "_origin": "ast",
-      "id": "web_src_gameapplication_unlockevent",
       "community": 99,
       "community_name": "GameApplication.ts",
-      "norm_label": "unlockevent"
+      "norm_label": "unlockevent",
+      "id": "web_src_gameapplication_unlockevent"
     },
     {
       "label": "UnlockService",
@@ -704,10 +704,10 @@
       "source_file": "web/src/GameApplication.ts",
       "source_location": "L78",
       "_origin": "ast",
-      "id": "web_src_gameapplication_unlockservice",
       "community": 50,
       "community_name": "UnlockService",
-      "norm_label": "unlockservice"
+      "norm_label": "unlockservice",
+      "id": "web_src_gameapplication_unlockservice"
     },
     {
       "label": ".resetProgress()",
@@ -715,10 +715,10 @@
       "source_file": "web/src/GameApplication.ts",
       "source_location": "L80",
       "_origin": "ast",
-      "id": "web_src_gameapplication_unlockservice_resetprogress",
       "community": 50,
       "community_name": "UnlockService",
-      "norm_label": ".resetprogress()"
+      "norm_label": ".resetprogress()",
+      "id": "web_src_gameapplication_unlockservice_resetprogress"
     },
     {
       "label": ".recordEvent()",
@@ -726,10 +726,10 @@
       "source_file": "web/src/GameApplication.ts",
       "source_location": "L81",
       "_origin": "ast",
-      "id": "web_src_gameapplication_unlockservice_recordevent",
       "community": 50,
       "community_name": "UnlockService",
-      "norm_label": ".recordevent()"
+      "norm_label": ".recordevent()",
+      "id": "web_src_gameapplication_unlockservice_recordevent"
     },
     {
       "label": ".isUnlocked()",
@@ -737,10 +737,10 @@
       "source_file": "web/src/GameApplication.ts",
       "source_location": "L82",
       "_origin": "ast",
-      "id": "web_src_gameapplication_unlockservice_isunlocked",
       "community": 50,
       "community_name": "UnlockService",
-      "norm_label": ".isunlocked()"
+      "norm_label": ".isunlocked()",
+      "id": "web_src_gameapplication_unlockservice_isunlocked"
     },
     {
       "label": ".hasTemporary()",
@@ -748,10 +748,10 @@
       "source_file": "web/src/GameApplication.ts",
       "source_location": "L83",
       "_origin": "ast",
-      "id": "web_src_gameapplication_unlockservice_hastemporary",
       "community": 50,
       "community_name": "UnlockService",
-      "norm_label": ".hastemporary()"
+      "norm_label": ".hastemporary()",
+      "id": "web_src_gameapplication_unlockservice_hastemporary"
     },
     {
       "label": ".consumeTemporary()",
@@ -759,10 +759,10 @@
       "source_file": "web/src/GameApplication.ts",
       "source_location": "L84",
       "_origin": "ast",
-      "id": "web_src_gameapplication_unlockservice_consumetemporary",
       "community": 50,
       "community_name": "UnlockService",
-      "norm_label": ".consumetemporary()"
+      "norm_label": ".consumetemporary()",
+      "id": "web_src_gameapplication_unlockservice_consumetemporary"
     },
     {
       "label": ".getAvailable()",
@@ -770,10 +770,10 @@
       "source_file": "web/src/GameApplication.ts",
       "source_location": "L85",
       "_origin": "ast",
-      "id": "web_src_gameapplication_unlockservice_getavailable",
       "community": 50,
       "community_name": "UnlockService",
-      "norm_label": ".getavailable()"
+      "norm_label": ".getavailable()",
+      "id": "web_src_gameapplication_unlockservice_getavailable"
     },
     {
       "label": ".on()",
@@ -781,10 +781,10 @@
       "source_file": "web/src/GameApplication.ts",
       "source_location": "L86",
       "_origin": "ast",
-      "id": "web_src_gameapplication_unlockservice_on",
       "community": 50,
       "community_name": "UnlockService",
-      "norm_label": ".on()"
+      "norm_label": ".on()",
+      "id": "web_src_gameapplication_unlockservice_on"
     },
     {
       "label": "createGameRuntime()",
@@ -792,10 +792,10 @@
       "source_file": "web/src/GameApplication.ts",
       "source_location": "L92",
       "_origin": "ast",
-      "id": "web_src_gameapplication_creategameruntime",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": "creategameruntime()"
+      "norm_label": "creategameruntime()",
+      "id": "web_src_gameapplication_creategameruntime"
     },
     {
       "label": "GameDiagnostics.test.ts",
@@ -803,10 +803,10 @@
       "source_file": "web/src/dev/GameDiagnostics.test.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_test",
       "community": 80,
       "community_name": "BattlefieldView.ts",
-      "norm_label": "gamediagnostics.test.ts"
+      "norm_label": "gamediagnostics.test.ts",
+      "id": "web_src_dev_gamediagnostics_test"
     },
     {
       "label": "createHost()",
@@ -814,10 +814,10 @@
       "source_file": "web/src/dev/GameDiagnostics.test.ts",
       "source_location": "L14",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_test_createhost",
       "community": 80,
       "community_name": "BattlefieldView.ts",
-      "norm_label": "createhost()"
+      "norm_label": "createhost()",
+      "id": "web_src_dev_gamediagnostics_test_createhost"
     },
     {
       "label": "fakeClock()",
@@ -825,10 +825,10 @@
       "source_file": "web/src/dev/GameDiagnostics.test.ts",
       "source_location": "L62",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_test_fakeclock",
       "community": 80,
       "community_name": "BattlefieldView.ts",
-      "norm_label": "fakeclock()"
+      "norm_label": "fakeclock()",
+      "id": "web_src_dev_gamediagnostics_test_fakeclock"
     },
     {
       "label": "GameDiagnostics.ts",
@@ -836,10 +836,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics",
       "community": 80,
       "community_name": "BattlefieldView.ts",
-      "norm_label": "gamediagnostics.ts"
+      "norm_label": "gamediagnostics.ts",
+      "id": "web_src_dev_gamediagnostics"
     },
     {
       "label": "PerformanceWithMemory",
@@ -847,10 +847,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L26",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_performancewithmemory",
       "community": 80,
       "community_name": "BattlefieldView.ts",
-      "norm_label": "performancewithmemory"
+      "norm_label": "performancewithmemory",
+      "id": "web_src_dev_gamediagnostics_performancewithmemory"
     },
     {
       "label": "DiagnosticsObservation",
@@ -858,10 +858,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L31",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_diagnosticsobservation",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": "diagnosticsobservation"
+      "norm_label": "diagnosticsobservation",
+      "id": "web_src_dev_gamediagnostics_diagnosticsobservation"
     },
     {
       "label": ".read()",
@@ -869,10 +869,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L33",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_read",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".read()"
+      "norm_label": ".read()",
+      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_read"
     },
     {
       "label": ".reset()",
@@ -880,10 +880,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L35",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_reset",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".reset()"
+      "norm_label": ".reset()",
+      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_reset"
     },
     {
       "label": ".environment()",
@@ -891,10 +891,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L36",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_environment",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".environment()"
+      "norm_label": ".environment()",
+      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_environment"
     },
     {
       "label": ".assertConsistency()",
@@ -902,10 +902,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L38",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_assertconsistency",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".assertconsistency()"
+      "norm_label": ".assertconsistency()",
+      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_assertconsistency"
     },
     {
       "label": ".lifecycleCounts()",
@@ -913,10 +913,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L39",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_lifecyclecounts",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".lifecyclecounts()"
+      "norm_label": ".lifecyclecounts()",
+      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_lifecyclecounts"
     },
     {
       "label": ".screenPointFor()",
@@ -924,10 +924,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L41",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_screenpointfor",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".screenpointfor()"
+      "norm_label": ".screenpointfor()",
+      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_screenpointfor"
     },
     {
       "label": ".entities()",
@@ -935,10 +935,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L42",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_entities",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".entities()"
+      "norm_label": ".entities()",
+      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_entities"
     },
     {
       "label": ".readResources()",
@@ -946,10 +946,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L43",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_readresources",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".readresources()"
+      "norm_label": ".readresources()",
+      "id": "web_src_dev_gamediagnostics_diagnosticsobservation_readresources"
     },
     {
       "label": "GameDiagnostics",
@@ -957,10 +957,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L54",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_gamediagnostics",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": "gamediagnostics"
+      "norm_label": "gamediagnostics",
+      "id": "web_src_dev_gamediagnostics_gamediagnostics"
     },
     {
       "label": ".runStressScenario()",
@@ -968,10 +968,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L55",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_gamediagnostics_runstressscenario",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".runstressscenario()"
+      "norm_label": ".runstressscenario()",
+      "id": "web_src_dev_gamediagnostics_gamediagnostics_runstressscenario"
     },
     {
       "label": ".runMatchScenario()",
@@ -979,10 +979,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L59",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_gamediagnostics_runmatchscenario",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".runmatchscenario()"
+      "norm_label": ".runmatchscenario()",
+      "id": "web_src_dev_gamediagnostics_gamediagnostics_runmatchscenario"
     },
     {
       "label": ".runCombatScenario()",
@@ -990,10 +990,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L64",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_gamediagnostics_runcombatscenario",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".runcombatscenario()"
+      "norm_label": ".runcombatscenario()",
+      "id": "web_src_dev_gamediagnostics_gamediagnostics_runcombatscenario"
     },
     {
       "label": ".prepareRewardScenario()",
@@ -1001,10 +1001,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L69",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_gamediagnostics_preparerewardscenario",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".preparerewardscenario()"
+      "norm_label": ".preparerewardscenario()",
+      "id": "web_src_dev_gamediagnostics_gamediagnostics_preparerewardscenario"
     },
     {
       "label": ".setNexusHealth()",
@@ -1012,10 +1012,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L74",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_gamediagnostics_setnexushealth",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".setnexushealth()"
+      "norm_label": ".setnexushealth()",
+      "id": "web_src_dev_gamediagnostics_gamediagnostics_setnexushealth"
     },
     {
       "label": ".setHealth()",
@@ -1023,10 +1023,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L76",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_gamediagnostics_sethealth",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".sethealth()"
+      "norm_label": ".sethealth()",
+      "id": "web_src_dev_gamediagnostics_gamediagnostics_sethealth"
     },
     {
       "label": ".setEnemyAiEnabled()",
@@ -1034,10 +1034,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L77",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_gamediagnostics_setenemyaienabled",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": ".setenemyaienabled()"
+      "norm_label": ".setenemyaienabled()",
+      "id": "web_src_dev_gamediagnostics_gamediagnostics_setenemyaienabled"
     },
     {
       "label": "Window",
@@ -1045,10 +1045,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L81",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_window",
       "community": 80,
       "community_name": "BattlefieldView.ts",
-      "norm_label": "window"
+      "norm_label": "window",
+      "id": "web_src_dev_gamediagnostics_window"
     },
     {
       "label": "DiagnosticsHost",
@@ -1056,10 +1056,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L90",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_diagnosticshost",
       "community": 80,
       "community_name": "BattlefieldView.ts",
-      "norm_label": "diagnosticshost"
+      "norm_label": "diagnosticshost",
+      "id": "web_src_dev_gamediagnostics_diagnosticshost"
     },
     {
       "label": "getBoundingClientRect()",
@@ -1067,10 +1067,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L106",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_getboundingclientrect",
       "community": 80,
       "community_name": "BattlefieldView.ts",
-      "norm_label": "getboundingclientrect()"
+      "norm_label": "getboundingclientrect()",
+      "id": "web_src_dev_gamediagnostics_getboundingclientrect"
     },
     {
       "label": "getPixelRatio()",
@@ -1078,10 +1078,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L110",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_getpixelratio",
       "community": 80,
       "community_name": "BattlefieldView.ts",
-      "norm_label": "getpixelratio()"
+      "norm_label": "getpixelratio()",
+      "id": "web_src_dev_gamediagnostics_getpixelratio"
     },
     {
       "label": "getContext()",
@@ -1089,10 +1089,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L111",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_getcontext",
       "community": 80,
       "community_name": "BattlefieldView.ts",
-      "norm_label": "getcontext()"
+      "norm_label": "getcontext()",
+      "id": "web_src_dev_gamediagnostics_getcontext"
     },
     {
       "label": "createGameDiagnostics()",
@@ -1100,10 +1100,10 @@
       "source_file": "web/src/dev/GameDiagnostics.ts",
       "source_location": "L122",
       "_origin": "ast",
-      "id": "web_src_dev_gamediagnostics_creategamediagnostics",
       "community": 11,
       "community_name": "UnlockManager",
-      "norm_label": "creategamediagnostics()"
+      "norm_label": "creategamediagnostics()",
+      "id": "web_src_dev_gamediagnostics_creategamediagnostics"
     },
     {
       "label": "post-checkout",
@@ -28074,7 +28074,7 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "docs_superpowers_plans_2026_12_20_r8_plan_maestro_6_tareas",
-      "target": "docs_superpowers_plans_2026_12_20_r8_plan_maestro_r8_1_banco_de_caracterizaci\u00f3n_determinista_hecha_pendiente_de_revisi\u00f3n",
+      "target": "docs_superpowers_plans_2026_12_20_r8_plan_maestro_r8_1_banco_de_caracterizaci\u00f3n_determinista_hecha_aprobada",
       "confidence_score": 1.0
     },
     {
@@ -28195,7 +28195,7 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "docs_superpowers_plans_2026_12_20_r8_traspaso_r8_traspaso_acumulado",
-      "target": "docs_superpowers_plans_2026_12_20_r8_traspaso_1_estado_actual_verificado_el_2026_12_31",
+      "target": "docs_superpowers_plans_2026_12_20_r8_traspaso_1_estado_actual_verificado_el_2027_01_01",
       "confidence_score": 1.0
     },
     {
@@ -28459,9 +28459,9 @@
       "source_location": "L70",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_dev_backdropblur",
-      "confidence_score": 1.0
+      "target": "web_src_dev_backdropblur"
     },
     {
       "relation": "imports",
@@ -28471,9 +28471,9 @@
       "source_location": "L70",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_dev_backdropblur_disablebackdropblur",
-      "confidence_score": 1.0
+      "target": "web_src_dev_backdropblur_disablebackdropblur"
     },
     {
       "relation": "imports_from",
@@ -28483,9 +28483,9 @@
       "source_location": "L68",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_dev_diagnosticsoverlay",
-      "confidence_score": 1.0
+      "target": "web_src_dev_diagnosticsoverlay"
     },
     {
       "relation": "imports",
@@ -28495,9 +28495,9 @@
       "source_location": "L68",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_dev_diagnosticsoverlay_formatdiagnosticsresult",
-      "confidence_score": 1.0
+      "target": "web_src_dev_diagnosticsoverlay_formatdiagnosticsresult"
     },
     {
       "relation": "imports_from",
@@ -28507,9 +28507,9 @@
       "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_dev_diagnosticstructures",
-      "confidence_score": 1.0
+      "target": "web_src_dev_diagnosticstructures"
     },
     {
       "relation": "imports",
@@ -28519,9 +28519,9 @@
       "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_dev_diagnosticstructures_placediagnosticstructure",
-      "confidence_score": 1.0
+      "target": "web_src_dev_diagnosticstructures_placediagnosticstructure"
     },
     {
       "relation": "imports_from",
@@ -28531,9 +28531,9 @@
       "source_location": "L69",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_dev_gamediagnostics",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics"
     },
     {
       "relation": "imports",
@@ -28543,9 +28543,9 @@
       "source_location": "L69",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_dev_gamediagnostics_creategamediagnostics",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_creategamediagnostics"
     },
     {
       "relation": "imports_from",
@@ -28555,9 +28555,9 @@
       "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ai_aisnapshot",
-      "confidence_score": 1.0
+      "target": "web_src_game_ai_aisnapshot"
     },
     {
       "relation": "imports",
@@ -28567,9 +28567,9 @@
       "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ai_aisnapshot_buildenemyaisnapshot",
-      "confidence_score": 1.0
+      "target": "web_src_game_ai_aisnapshot_buildenemyaisnapshot"
     },
     {
       "relation": "imports_from",
@@ -28579,9 +28579,9 @@
       "source_location": "L12",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ai_enemyai",
-      "confidence_score": 1.0
+      "target": "web_src_game_ai_enemyai"
     },
     {
       "relation": "imports",
@@ -28591,9 +28591,9 @@
       "source_location": "L12",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ai_enemyai_enemyaiturn",
-      "confidence_score": 1.0
+      "target": "web_src_game_ai_enemyai_enemyaiturn"
     },
     {
       "relation": "imports_from",
@@ -28603,9 +28603,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ai_enemyaicontroller",
-      "confidence_score": 1.0
+      "target": "web_src_game_ai_enemyaicontroller"
     },
     {
       "relation": "imports",
@@ -28615,9 +28615,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ai_enemyaicontroller_enemyaicontroller",
-      "confidence_score": 1.0
+      "target": "web_src_game_ai_enemyaicontroller_enemyaicontroller"
     },
     {
       "relation": "imports_from",
@@ -28627,9 +28627,9 @@
       "source_location": "L13",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ai_enemyaiprofile",
-      "confidence_score": 1.0
+      "target": "web_src_game_ai_enemyaiprofile"
     },
     {
       "relation": "imports",
@@ -28639,9 +28639,9 @@
       "source_location": "L13",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ai_enemyaiprofile_getenemyaiprofile",
-      "confidence_score": 1.0
+      "target": "web_src_game_ai_enemyaiprofile_getenemyaiprofile"
     },
     {
       "relation": "imports_from",
@@ -28651,9 +28651,9 @@
       "source_location": "L15",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ai_executeenemyturn",
-      "confidence_score": 1.0
+      "target": "web_src_game_ai_executeenemyturn"
     },
     {
       "relation": "imports",
@@ -28663,9 +28663,9 @@
       "source_location": "L15",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ai_executeenemyturn_executeenemyturn",
-      "confidence_score": 1.0
+      "target": "web_src_game_ai_executeenemyturn_executeenemyturn"
     },
     {
       "relation": "imports_from",
@@ -28675,9 +28675,9 @@
       "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_commandcontext",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_commandcontext"
     },
     {
       "relation": "imports",
@@ -28687,9 +28687,9 @@
       "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_commandcontext_commandcontext",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_commandcontext_commandcontext"
     },
     {
       "relation": "imports_from",
@@ -28699,9 +28699,9 @@
       "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_placement",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_placement"
     },
     {
       "relation": "imports",
@@ -28711,9 +28711,9 @@
       "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_placement_validateplacement",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_placement_validateplacement"
     },
     {
       "relation": "imports_from",
@@ -28723,9 +28723,9 @@
       "source_location": "L18",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_rewardcommand",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_rewardcommand"
     },
     {
       "relation": "imports",
@@ -28735,9 +28735,9 @@
       "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_rewardcommand_activatereward",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_rewardcommand_activatereward"
     },
     {
       "relation": "imports",
@@ -28747,9 +28747,9 @@
       "source_location": "L18",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_rewardcommand_rewardrejection",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_rewardcommand_rewardrejection"
     },
     {
       "relation": "imports",
@@ -28759,9 +28759,9 @@
       "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_rewardcommand_rewardtargetcandidates",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_rewardcommand_rewardtargetcandidates"
     },
     {
       "relation": "imports_from",
@@ -28771,9 +28771,9 @@
       "source_location": "L19",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_structurecommands",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_structurecommands"
     },
     {
       "relation": "imports",
@@ -28783,9 +28783,9 @@
       "source_location": "L19",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_structurecommands_buildstructure",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_structurecommands_buildstructure"
     },
     {
       "relation": "imports",
@@ -28795,9 +28795,9 @@
       "source_location": "L19",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_structurecommands_sellrefund",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_structurecommands_sellrefund"
     },
     {
       "relation": "imports",
@@ -28807,9 +28807,9 @@
       "source_location": "L19",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_structurecommands_sellstructure",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_structurecommands_sellstructure"
     },
     {
       "relation": "imports_from",
@@ -28819,9 +28819,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_traincommand",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_traincommand"
     },
     {
       "relation": "imports",
@@ -28831,9 +28831,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_traincommand_idlefactories",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_traincommand_idlefactories"
     },
     {
       "relation": "imports",
@@ -28843,9 +28843,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_traincommand_livefactories",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_traincommand_livefactories"
     },
     {
       "relation": "imports",
@@ -28855,9 +28855,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_commands_traincommand_trainunit",
-      "confidence_score": 1.0
+      "target": "web_src_game_commands_traincommand_trainunit"
     },
     {
       "relation": "imports_from",
@@ -28867,9 +28867,9 @@
       "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_definitions_structures",
-      "confidence_score": 1.0
+      "target": "web_src_game_definitions_structures"
     },
     {
       "relation": "imports",
@@ -28879,9 +28879,9 @@
       "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_definitions_structures_nexus_health",
-      "confidence_score": 1.0
+      "target": "web_src_game_definitions_structures_nexus_health"
     },
     {
       "relation": "imports_from",
@@ -28891,9 +28891,9 @@
       "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_battlesimulation",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_battlesimulation"
     },
     {
       "relation": "imports",
@@ -28903,9 +28903,9 @@
       "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_battlesimulation_battlesimulation",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_battlesimulation_battlesimulation"
     },
     {
       "relation": "imports_from",
@@ -28915,9 +28915,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_combatfocus",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_combatfocus"
     },
     {
       "relation": "imports",
@@ -28927,9 +28927,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_combatfocus_visitcombatpositions",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_combatfocus_visitcombatpositions"
     },
     {
       "relation": "imports_from",
@@ -28939,9 +28939,9 @@
       "source_location": "L3",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_components",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_components"
     },
     {
       "relation": "imports",
@@ -28951,9 +28951,9 @@
       "source_location": "L2",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_components_components",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_components_components"
     },
     {
       "relation": "imports",
@@ -28963,9 +28963,9 @@
       "source_location": "L3",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_components_entity",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_components_entity"
     },
     {
       "relation": "imports",
@@ -28975,9 +28975,9 @@
       "source_location": "L2",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_components_factions",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_components_factions"
     },
     {
       "relation": "imports",
@@ -28987,9 +28987,9 @@
       "source_location": "L3",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_components_position",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_components_position"
     },
     {
       "relation": "imports_from",
@@ -28999,9 +28999,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_initialbattle",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_initialbattle"
     },
     {
       "relation": "imports",
@@ -29011,9 +29011,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_initialbattle_enemy_base_position",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_initialbattle_enemy_base_position"
     },
     {
       "relation": "imports",
@@ -29023,9 +29023,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_initialbattle_player_base_position",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_initialbattle_player_base_position"
     },
     {
       "relation": "imports",
@@ -29035,9 +29035,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_initialbattle_soldier_production",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_initialbattle_soldier_production"
     },
     {
       "relation": "imports_from",
@@ -29047,9 +29047,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_systems",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_systems"
     },
     {
       "relation": "imports",
@@ -29059,9 +29059,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_systems_productionoverrides",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_systems_productionoverrides"
     },
     {
       "relation": "imports",
@@ -29071,9 +29071,9 @@
       "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_ecs_systems_requestunitproduction",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_systems_requestunitproduction"
     },
     {
       "relation": "imports_from",
@@ -29083,9 +29083,9 @@
       "source_location": "L25",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_gameframeloop",
-      "confidence_score": 1.0
+      "target": "web_src_game_gameframeloop"
     },
     {
       "relation": "imports",
@@ -29095,9 +29095,9 @@
       "source_location": "L25",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_gameframeloop_frametiming",
-      "confidence_score": 1.0
+      "target": "web_src_game_gameframeloop_frametiming"
     },
     {
       "relation": "imports",
@@ -29107,9 +29107,9 @@
       "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_gameframeloop_gameframeloop",
-      "confidence_score": 1.0
+      "target": "web_src_game_gameframeloop_gameframeloop"
     },
     {
       "relation": "imports_from",
@@ -29119,9 +29119,9 @@
       "source_location": "L26",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_gameinputcontroller",
-      "confidence_score": 1.0
+      "target": "web_src_game_gameinputcontroller"
     },
     {
       "relation": "imports",
@@ -29131,9 +29131,9 @@
       "source_location": "L26",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_gameinputcontroller_exceedstaptolerance",
-      "confidence_score": 1.0
+      "target": "web_src_game_gameinputcontroller_exceedstaptolerance"
     },
     {
       "relation": "imports",
@@ -29143,9 +29143,9 @@
       "source_location": "L26",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_gameinputcontroller_gameinputcontroller",
-      "confidence_score": 1.0
+      "target": "web_src_game_gameinputcontroller_gameinputcontroller"
     },
     {
       "relation": "imports",
@@ -29155,9 +29155,9 @@
       "source_location": "L26",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_gameinputcontroller_isdoubletap",
-      "confidence_score": 1.0
+      "target": "web_src_game_gameinputcontroller_isdoubletap"
     },
     {
       "relation": "imports",
@@ -29167,9 +29167,9 @@
       "source_location": "L26",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_gameinputcontroller_tapsample",
-      "confidence_score": 1.0
+      "target": "web_src_game_gameinputcontroller_tapsample"
     },
     {
       "relation": "imports_from",
@@ -29179,9 +29179,9 @@
       "source_location": "L27",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_gamesession",
-      "confidence_score": 1.0
+      "target": "web_src_game_gamesession"
     },
     {
       "relation": "imports",
@@ -29191,9 +29191,9 @@
       "source_location": "L27",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_gamesession_gamesession",
-      "confidence_score": 1.0
+      "target": "web_src_game_gamesession_gamesession"
     },
     {
       "relation": "imports_from",
@@ -29203,9 +29203,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_interactionmode",
-      "confidence_score": 1.0
+      "target": "web_src_game_interactionmode"
     },
     {
       "relation": "imports",
@@ -29215,9 +29215,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_interactionmode_interactionevent",
-      "confidence_score": 1.0
+      "target": "web_src_game_interactionmode_interactionevent"
     },
     {
       "relation": "imports",
@@ -29227,9 +29227,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_interactionmode_interactionmode",
-      "confidence_score": 1.0
+      "target": "web_src_game_interactionmode_interactionmode"
     },
     {
       "relation": "imports",
@@ -29239,9 +29239,9 @@
       "source_location": "L5",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_interactionmode_nextinteractionmode",
-      "confidence_score": 1.0
+      "target": "web_src_game_interactionmode_nextinteractionmode"
     },
     {
       "relation": "imports",
@@ -29251,9 +29251,9 @@
       "source_location": "L5",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_interactionmode_no_interaction",
-      "confidence_score": 1.0
+      "target": "web_src_game_interactionmode_no_interaction"
     },
     {
       "relation": "imports_from",
@@ -29263,9 +29263,9 @@
       "source_location": "L28",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_deathresolver",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_deathresolver"
     },
     {
       "relation": "imports",
@@ -29275,9 +29275,9 @@
       "source_location": "L28",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_deathresolver_deathresolver",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_deathresolver_deathresolver"
     },
     {
       "relation": "imports_from",
@@ -29287,9 +29287,9 @@
       "source_location": "L29",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_matchstate",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_matchstate"
     },
     {
       "relation": "imports",
@@ -29299,9 +29299,9 @@
       "source_location": "L29",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_matchstate_creatematchstate",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_matchstate_creatematchstate"
     },
     {
       "relation": "imports_from",
@@ -29311,9 +29311,9 @@
       "source_location": "L31",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_rewardexecution",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_rewardexecution"
     },
     {
       "relation": "imports",
@@ -29323,9 +29323,9 @@
       "source_location": "L30",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_rewardexecution_advancestrikes",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_rewardexecution_advancestrikes"
     },
     {
       "relation": "imports",
@@ -29335,9 +29335,9 @@
       "source_location": "L30",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_rewardexecution_clearstrikes",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_rewardexecution_clearstrikes"
     },
     {
       "relation": "imports",
@@ -29347,9 +29347,9 @@
       "source_location": "L31",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_rewardexecution_strikeevent",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_rewardexecution_strikeevent"
     },
     {
       "relation": "imports_from",
@@ -29359,9 +29359,9 @@
       "source_location": "L33",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_shield",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_shield"
     },
     {
       "relation": "imports",
@@ -29371,9 +29371,9 @@
       "source_location": "L32",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_shield_activeshieldzones",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_shield_activeshieldzones"
     },
     {
       "relation": "imports",
@@ -29383,9 +29383,9 @@
       "source_location": "L32",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_shield_createshieldpolicy",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_shield_createshieldpolicy"
     },
     {
       "relation": "imports",
@@ -29395,9 +29395,9 @@
       "source_location": "L33",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_shield_shieldpolicy",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_shield_shieldpolicy"
     },
     {
       "relation": "imports",
@@ -29407,9 +29407,9 @@
       "source_location": "L32",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_shield_shieldstatekey",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_shield_shieldstatekey"
     },
     {
       "relation": "imports_from",
@@ -29419,9 +29419,9 @@
       "source_location": "L34",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_unlockevents",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_unlockevents"
     },
     {
       "relation": "imports",
@@ -29431,9 +29431,9 @@
       "source_location": "L34",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_match_unlockevents_unlockeventsfor",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_unlockevents_unlockeventsfor"
     },
     {
       "relation": "imports_from",
@@ -29443,9 +29443,9 @@
       "source_location": "L35",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_nexusdamagealert",
-      "confidence_score": 1.0
+      "target": "web_src_game_nexusdamagealert"
     },
     {
       "relation": "imports",
@@ -29455,9 +29455,9 @@
       "source_location": "L35",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_nexusdamagealert_createnexusdamagealert",
-      "confidence_score": 1.0
+      "target": "web_src_game_nexusdamagealert_createnexusdamagealert"
     },
     {
       "relation": "imports_from",
@@ -29467,9 +29467,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_rewardsystem",
-      "confidence_score": 1.0
+      "target": "web_src_game_rewardsystem"
     },
     {
       "relation": "imports",
@@ -29479,9 +29479,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_rewardsystem_air_strike_flight_seconds",
-      "confidence_score": 1.0
+      "target": "web_src_game_rewardsystem_air_strike_flight_seconds"
     },
     {
       "relation": "imports",
@@ -29491,9 +29491,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_rewardsystem_artillery_shell_flight_seconds",
-      "confidence_score": 1.0
+      "target": "web_src_game_rewardsystem_artillery_shell_flight_seconds"
     },
     {
       "relation": "imports",
@@ -29503,9 +29503,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_rewardsystem_enemy_air_strike_heading",
-      "confidence_score": 1.0
+      "target": "web_src_game_rewardsystem_enemy_air_strike_heading"
     },
     {
       "relation": "imports",
@@ -29515,9 +29515,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_rewardsystem_getdifficultyprofile",
-      "confidence_score": 1.0
+      "target": "web_src_game_rewardsystem_getdifficultyprofile"
     },
     {
       "relation": "imports",
@@ -29527,9 +29527,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_rewardsystem_rewardid",
-      "confidence_score": 1.0
+      "target": "web_src_game_rewardsystem_rewardid"
     },
     {
       "relation": "imports",
@@ -29539,9 +29539,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_game_rewardsystem_strikeaim",
-      "confidence_score": 1.0
+      "target": "web_src_game_rewardsystem_strikeaim"
     },
     {
       "relation": "contains",
@@ -29550,9 +29550,9 @@
       "source_location": "L92",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_gameapplication_creategameruntime",
-      "confidence_score": 1.0
+      "target": "web_src_gameapplication_creategameruntime"
     },
     {
       "relation": "contains",
@@ -29561,9 +29561,9 @@
       "source_location": "L74",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_gameapplication_unlockevent",
-      "confidence_score": 1.0
+      "target": "web_src_gameapplication_unlockevent"
     },
     {
       "relation": "contains",
@@ -29572,9 +29572,9 @@
       "source_location": "L78",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_gameapplication_unlockservice",
-      "confidence_score": 1.0
+      "target": "web_src_gameapplication_unlockservice"
     },
     {
       "relation": "imports_from",
@@ -29584,9 +29584,9 @@
       "source_location": "L36",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_platform_hapticfeedback",
-      "confidence_score": 1.0
+      "target": "web_src_platform_hapticfeedback"
     },
     {
       "relation": "imports",
@@ -29596,9 +29596,9 @@
       "source_location": "L36",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_platform_hapticfeedback_createhapticfeedback",
-      "confidence_score": 1.0
+      "target": "web_src_platform_hapticfeedback_createhapticfeedback"
     },
     {
       "relation": "imports",
@@ -29608,9 +29608,9 @@
       "source_location": "L36",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_platform_hapticfeedback_createplatformvibrate",
-      "confidence_score": 1.0
+      "target": "web_src_platform_hapticfeedback_createplatformvibrate"
     },
     {
       "relation": "imports_from",
@@ -29620,9 +29620,9 @@
       "source_location": "L37",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_platform_soundeffects",
-      "confidence_score": 1.0
+      "target": "web_src_platform_soundeffects"
     },
     {
       "relation": "imports",
@@ -29632,9 +29632,9 @@
       "source_location": "L37",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_platform_soundeffects_createsoundeffects",
-      "confidence_score": 1.0
+      "target": "web_src_platform_soundeffects_createsoundeffects"
     },
     {
       "relation": "imports_from",
@@ -29644,9 +29644,9 @@
       "source_location": "L57",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_battlefieldscene",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_battlefieldscene"
     },
     {
       "relation": "imports",
@@ -29656,9 +29656,9 @@
       "source_location": "L57",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_battlefieldscene_battlefieldterrain",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_battlefieldscene_battlefieldterrain"
     },
     {
       "relation": "imports",
@@ -29668,9 +29668,9 @@
       "source_location": "L57",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_battlefieldscene_createbattlefieldterrain",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_battlefieldscene_createbattlefieldterrain"
     },
     {
       "relation": "imports",
@@ -29680,9 +29680,9 @@
       "source_location": "L57",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_battlefieldscene_menusoldiers",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_battlefieldscene_menusoldiers"
     },
     {
       "relation": "imports_from",
@@ -29692,9 +29692,9 @@
       "source_location": "L61",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_battlefieldview",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_battlefieldview"
     },
     {
       "relation": "imports",
@@ -29704,9 +29704,9 @@
       "source_location": "L60",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_battlefieldview_battlefieldview",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_battlefieldview_battlefieldview"
     },
     {
       "relation": "imports",
@@ -29716,9 +29716,9 @@
       "source_location": "L61",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_battlefieldview_explosioncue",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_battlefieldview_explosioncue"
     },
     {
       "relation": "imports_from",
@@ -29728,9 +29728,9 @@
       "source_location": "L58",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_camerashake",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_camerashake"
     },
     {
       "relation": "imports",
@@ -29740,9 +29740,9 @@
       "source_location": "L58",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_camerashake_applycamerashake",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_camerashake_applycamerashake"
     },
     {
       "relation": "imports",
@@ -29752,9 +29752,9 @@
       "source_location": "L58",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_camerashake_camera_shake_decay_per_second",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_camerashake_camera_shake_decay_per_second"
     },
     {
       "relation": "imports_from",
@@ -29764,9 +29764,9 @@
       "source_location": "L56",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_mapcameracontroller",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_mapcameracontroller"
     },
     {
       "relation": "imports",
@@ -29776,9 +29776,9 @@
       "source_location": "L56",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_mapcameracontroller_mapcameracontroller",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_mapcameracontroller_mapcameracontroller"
     },
     {
       "relation": "imports_from",
@@ -29788,9 +29788,9 @@
       "source_location": "L64",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_placementghost",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_placementghost"
     },
     {
       "relation": "imports",
@@ -29800,9 +29800,9 @@
       "source_location": "L64",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_placementghost_placementghost",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_placementghost_placementghost"
     },
     {
       "relation": "imports_from",
@@ -29812,9 +29812,9 @@
       "source_location": "L63",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_projectileview",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_projectileview"
     },
     {
       "relation": "imports",
@@ -29824,9 +29824,9 @@
       "source_location": "L62",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_projectileview_projectileview",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_projectileview_projectileview"
     },
     {
       "relation": "imports",
@@ -29836,9 +29836,9 @@
       "source_location": "L63",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_projectileview_shotkind",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_projectileview_shotkind"
     },
     {
       "relation": "imports_from",
@@ -29848,9 +29848,9 @@
       "source_location": "L65",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_rewardeffectsview",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_rewardeffectsview"
     },
     {
       "relation": "imports",
@@ -29860,9 +29860,9 @@
       "source_location": "L65",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_rewardeffectsview_rewardeffectsview",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_rewardeffectsview_rewardeffectsview"
     },
     {
       "relation": "imports_from",
@@ -29872,9 +29872,9 @@
       "source_location": "L66",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_shieldfeedback",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_shieldfeedback"
     },
     {
       "relation": "imports",
@@ -29884,9 +29884,9 @@
       "source_location": "L66",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_shieldfeedback_shieldfeedback",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_shieldfeedback_shieldfeedback"
     },
     {
       "relation": "imports_from",
@@ -29896,9 +29896,9 @@
       "source_location": "L67",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_shieldrippleview",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_shieldrippleview"
     },
     {
       "relation": "imports",
@@ -29908,9 +29908,9 @@
       "source_location": "L67",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_shieldrippleview_shieldrippleview",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_shieldrippleview_shieldrippleview"
     },
     {
       "relation": "imports_from",
@@ -29920,9 +29920,9 @@
       "source_location": "L59",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_strikecinematics",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_strikecinematics"
     },
     {
       "relation": "imports",
@@ -29932,9 +29932,9 @@
       "source_location": "L59",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_strikecinematics_airstrikeshots",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_strikecinematics_airstrikeshots"
     },
     {
       "relation": "imports",
@@ -29944,9 +29944,9 @@
       "source_location": "L59",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_strikecinematics_artilleryshots",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_strikecinematics_artilleryshots"
     },
     {
       "relation": "imports_from",
@@ -29956,9 +29956,9 @@
       "source_location": "L49",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_threerendercoordinator",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_threerendercoordinator"
     },
     {
       "relation": "imports",
@@ -29968,9 +29968,9 @@
       "source_location": "L49",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_rendering_threerendercoordinator_threerendercoordinator",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_threerendercoordinator_threerendercoordinator"
     },
     {
       "relation": "imports_from",
@@ -29980,9 +29980,9 @@
       "source_location": "L50",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_ui_contracts",
-      "confidence_score": 1.0
+      "target": "web_src_ui_contracts"
     },
     {
       "relation": "imports",
@@ -29992,9 +29992,9 @@
       "source_location": "L50",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_ui_contracts_buildingtype",
-      "confidence_score": 1.0
+      "target": "web_src_ui_contracts_buildingtype"
     },
     {
       "relation": "imports",
@@ -30004,9 +30004,9 @@
       "source_location": "L50",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_ui_contracts_gameuiport",
-      "confidence_score": 1.0
+      "target": "web_src_ui_contracts_gameuiport"
     },
     {
       "relation": "imports",
@@ -30016,9 +30016,9 @@
       "source_location": "L50",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_ui_contracts_unittype",
-      "confidence_score": 1.0
+      "target": "web_src_ui_contracts_unittype"
     },
     {
       "relation": "imports",
@@ -30028,9 +30028,9 @@
       "source_location": "L50",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_ui_contracts_unlockview",
-      "confidence_score": 1.0
+      "target": "web_src_ui_contracts_unlockview"
     },
     {
       "relation": "imports_from",
@@ -30040,9 +30040,9 @@
       "source_location": "L47",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_ui_hud_actioncatalog",
-      "confidence_score": 1.0
+      "target": "web_src_ui_hud_actioncatalog"
     },
     {
       "relation": "imports",
@@ -30052,9 +30052,9 @@
       "source_location": "L47",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_ui_hud_actioncatalog_structurepresentation",
-      "confidence_score": 1.0
+      "target": "web_src_ui_hud_actioncatalog_structurepresentation"
     },
     {
       "relation": "imports_from",
@@ -30064,9 +30064,9 @@
       "source_location": "L48",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_ui_hud_hudformat",
-      "confidence_score": 1.0
+      "target": "web_src_ui_hud_hudformat"
     },
     {
       "relation": "imports",
@@ -30076,9 +30076,9 @@
       "source_location": "L48",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_ui_hud_hudformat_formatpercent",
-      "confidence_score": 1.0
+      "target": "web_src_ui_hud_hudformat_formatpercent"
     },
     {
       "relation": "imports_from",
@@ -30088,9 +30088,9 @@
       "source_location": "L46",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_ui_hud_hudpresenter",
-      "confidence_score": 1.0
+      "target": "web_src_ui_hud_hudpresenter"
     },
     {
       "relation": "imports",
@@ -30100,9 +30100,9 @@
       "source_location": "L46",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_ui_hud_hudpresenter_hudpresenter",
-      "confidence_score": 1.0
+      "target": "web_src_ui_hud_hudpresenter_hudpresenter"
     },
     {
       "relation": "imports",
@@ -30112,9 +30112,9 @@
       "source_location": "L46",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication",
-      "target": "web_src_ui_hud_hudpresenter_hudpresenterinput",
-      "confidence_score": 1.0
+      "target": "web_src_ui_hud_hudpresenter_hudpresenterinput"
     },
     {
       "relation": "imports_from",
@@ -30135,9 +30135,9 @@
       "source_location": "L84",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication_unlockservice",
-      "target": "web_src_gameapplication_unlockservice_consumetemporary",
-      "confidence_score": 1.0
+      "target": "web_src_gameapplication_unlockservice_consumetemporary"
     },
     {
       "relation": "method",
@@ -30146,9 +30146,9 @@
       "source_location": "L85",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication_unlockservice",
-      "target": "web_src_gameapplication_unlockservice_getavailable",
-      "confidence_score": 1.0
+      "target": "web_src_gameapplication_unlockservice_getavailable"
     },
     {
       "relation": "method",
@@ -30157,9 +30157,9 @@
       "source_location": "L83",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication_unlockservice",
-      "target": "web_src_gameapplication_unlockservice_hastemporary",
-      "confidence_score": 1.0
+      "target": "web_src_gameapplication_unlockservice_hastemporary"
     },
     {
       "relation": "method",
@@ -30168,9 +30168,9 @@
       "source_location": "L82",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication_unlockservice",
-      "target": "web_src_gameapplication_unlockservice_isunlocked",
-      "confidence_score": 1.0
+      "target": "web_src_gameapplication_unlockservice_isunlocked"
     },
     {
       "relation": "method",
@@ -30179,9 +30179,9 @@
       "source_location": "L86",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication_unlockservice",
-      "target": "web_src_gameapplication_unlockservice_on",
-      "confidence_score": 1.0
+      "target": "web_src_gameapplication_unlockservice_on"
     },
     {
       "relation": "method",
@@ -30190,9 +30190,9 @@
       "source_location": "L81",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication_unlockservice",
-      "target": "web_src_gameapplication_unlockservice_recordevent",
-      "confidence_score": 1.0
+      "target": "web_src_gameapplication_unlockservice_recordevent"
     },
     {
       "relation": "method",
@@ -30201,9 +30201,9 @@
       "source_location": "L80",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_gameapplication_unlockservice",
-      "target": "web_src_gameapplication_unlockservice_resetprogress",
-      "confidence_score": 1.0
+      "target": "web_src_gameapplication_unlockservice_resetprogress"
     },
     {
       "relation": "calls",
@@ -30237,9 +30237,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_dev_gamediagnostics",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics"
     },
     {
       "relation": "imports",
@@ -30249,9 +30249,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_dev_gamediagnostics_creategamediagnostics",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_creategamediagnostics"
     },
     {
       "relation": "imports",
@@ -30261,9 +30261,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_dev_gamediagnostics_diagnosticshost",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_diagnosticshost"
     },
     {
       "relation": "contains",
@@ -30272,9 +30272,9 @@
       "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_dev_gamediagnostics_test_createhost",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_test_createhost"
     },
     {
       "relation": "contains",
@@ -30283,9 +30283,9 @@
       "source_location": "L62",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_dev_gamediagnostics_test_fakeclock",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_test_fakeclock"
     },
     {
       "relation": "imports_from",
@@ -30295,9 +30295,9 @@
       "source_location": "L5",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_game_ecs_battlesimulation",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_battlesimulation"
     },
     {
       "relation": "imports",
@@ -30307,9 +30307,9 @@
       "source_location": "L5",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_game_ecs_battlesimulation_battlesimulation",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_battlesimulation_battlesimulation"
     },
     {
       "relation": "imports_from",
@@ -30319,9 +30319,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_game_ecs_components",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_components"
     },
     {
       "relation": "imports",
@@ -30331,9 +30331,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_game_ecs_components_components",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_components_components"
     },
     {
       "relation": "imports",
@@ -30343,9 +30343,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_game_ecs_components_entity",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_components_entity"
     },
     {
       "relation": "imports_from",
@@ -30355,9 +30355,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_game_match_matchstate",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_matchstate"
     },
     {
       "relation": "imports",
@@ -30367,9 +30367,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_game_match_matchstate_creatematchstate",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_matchstate_creatematchstate"
     },
     {
       "relation": "imports_from",
@@ -30379,9 +30379,9 @@
       "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_rendering_battlefieldview",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_battlefieldview"
     },
     {
       "relation": "imports",
@@ -30391,9 +30391,9 @@
       "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_test",
-      "target": "web_src_rendering_battlefieldview_visualkind",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_battlefieldview_visualkind"
     },
     {
       "relation": "imports_from",
@@ -30403,9 +30403,9 @@
       "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_diagnosticsoptions",
-      "confidence_score": 1.0
+      "target": "web_src_dev_diagnosticsoptions"
     },
     {
       "relation": "imports",
@@ -30415,9 +30415,9 @@
       "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_diagnosticsoptions_diagnosticsoptions",
-      "confidence_score": 1.0
+      "target": "web_src_dev_diagnosticsoptions_diagnosticsoptions"
     },
     {
       "relation": "imports",
@@ -30427,9 +30427,9 @@
       "source_location": "L19",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_diagnosticsoptions_parsediagnosticsoptions",
-      "confidence_score": 1.0
+      "target": "web_src_dev_diagnosticsoptions_parsediagnosticsoptions"
     },
     {
       "relation": "imports_from",
@@ -30439,9 +30439,9 @@
       "source_location": "L18",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_diagnosticsoverlay",
-      "confidence_score": 1.0
+      "target": "web_src_dev_diagnosticsoverlay"
     },
     {
       "relation": "imports",
@@ -30451,9 +30451,9 @@
       "source_location": "L18",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_diagnosticsoverlay_diagnosticsoverlay",
-      "confidence_score": 1.0
+      "target": "web_src_dev_diagnosticsoverlay_diagnosticsoverlay"
     },
     {
       "relation": "imports_from",
@@ -30463,9 +30463,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_entitycensus",
-      "confidence_score": 1.0
+      "target": "web_src_dev_entitycensus"
     },
     {
       "relation": "imports",
@@ -30475,9 +30475,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_entitycensus_countentities",
-      "confidence_score": 1.0
+      "target": "web_src_dev_entitycensus_countentities"
     },
     {
       "relation": "imports",
@@ -30487,9 +30487,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_entitycensus_createentitycensus",
-      "confidence_score": 1.0
+      "target": "web_src_dev_entitycensus_createentitycensus"
     },
     {
       "relation": "contains",
@@ -30498,9 +30498,9 @@
       "source_location": "L122",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_creategamediagnostics",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_creategamediagnostics"
     },
     {
       "relation": "contains",
@@ -30509,9 +30509,9 @@
       "source_location": "L90",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_diagnosticshost",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_diagnosticshost"
     },
     {
       "relation": "contains",
@@ -30520,9 +30520,9 @@
       "source_location": "L31",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_diagnosticsobservation",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_diagnosticsobservation"
     },
     {
       "relation": "contains",
@@ -30531,9 +30531,9 @@
       "source_location": "L54",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_gamediagnostics",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_gamediagnostics"
     },
     {
       "relation": "contains",
@@ -30542,9 +30542,9 @@
       "source_location": "L106",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_getboundingclientrect",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_getboundingclientrect"
     },
     {
       "relation": "contains",
@@ -30553,9 +30553,9 @@
       "source_location": "L111",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_getcontext",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_getcontext"
     },
     {
       "relation": "contains",
@@ -30564,9 +30564,9 @@
       "source_location": "L110",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_getpixelratio",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_getpixelratio"
     },
     {
       "relation": "contains",
@@ -30575,9 +30575,9 @@
       "source_location": "L26",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_performancewithmemory",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_performancewithmemory"
     },
     {
       "relation": "contains",
@@ -30586,9 +30586,9 @@
       "source_location": "L81",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_window",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_window"
     },
     {
       "relation": "imports_from",
@@ -30598,9 +30598,9 @@
       "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_metricring",
-      "confidence_score": 1.0
+      "target": "web_src_dev_metricring"
     },
     {
       "relation": "imports",
@@ -30610,9 +30610,9 @@
       "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_metricring_metricring",
-      "confidence_score": 1.0
+      "target": "web_src_dev_metricring_metricring"
     },
     {
       "relation": "imports_from",
@@ -30622,9 +30622,9 @@
       "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_visualconsistency",
-      "confidence_score": 1.0
+      "target": "web_src_dev_visualconsistency"
     },
     {
       "relation": "imports",
@@ -30634,9 +30634,9 @@
       "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_visualconsistency_checkvisualconsistency",
-      "confidence_score": 1.0
+      "target": "web_src_dev_visualconsistency_checkvisualconsistency"
     },
     {
       "relation": "imports",
@@ -30646,9 +30646,9 @@
       "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_visualconsistency_consistencyreport",
-      "confidence_score": 1.0
+      "target": "web_src_dev_visualconsistency_consistencyreport"
     },
     {
       "relation": "imports",
@@ -30658,9 +30658,9 @@
       "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_visualconsistency_describeinconsistencies",
-      "confidence_score": 1.0
+      "target": "web_src_dev_visualconsistency_describeinconsistencies"
     },
     {
       "relation": "imports",
@@ -30670,9 +30670,9 @@
       "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_dev_visualconsistency_isconsistent",
-      "confidence_score": 1.0
+      "target": "web_src_dev_visualconsistency_isconsistent"
     },
     {
       "relation": "imports_from",
@@ -30682,9 +30682,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_game_ecs_battlesimulation",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_battlesimulation"
     },
     {
       "relation": "imports",
@@ -30694,9 +30694,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_game_ecs_battlesimulation_battlesimulation",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_battlesimulation_battlesimulation"
     },
     {
       "relation": "imports",
@@ -30706,9 +30706,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_game_ecs_battlesimulation_simulationphase",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_battlesimulation_simulationphase"
     },
     {
       "relation": "imports",
@@ -30718,9 +30718,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_game_ecs_battlesimulation_simulationprofiler",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_battlesimulation_simulationprofiler"
     },
     {
       "relation": "imports_from",
@@ -30730,9 +30730,9 @@
       "source_location": "L13",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_game_ecs_components",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_components"
     },
     {
       "relation": "imports",
@@ -30742,9 +30742,9 @@
       "source_location": "L12",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_game_ecs_components_components",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_components_components"
     },
     {
       "relation": "imports",
@@ -30754,9 +30754,9 @@
       "source_location": "L13",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_game_ecs_components_entity",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_components_entity"
     },
     {
       "relation": "imports",
@@ -30766,9 +30766,9 @@
       "source_location": "L12",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_game_ecs_components_factions",
-      "confidence_score": 1.0
+      "target": "web_src_game_ecs_components_factions"
     },
     {
       "relation": "imports_from",
@@ -30778,9 +30778,9 @@
       "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_game_match_matchstate",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_matchstate"
     },
     {
       "relation": "imports",
@@ -30790,9 +30790,9 @@
       "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_game_match_matchstate_matchstate",
-      "confidence_score": 1.0
+      "target": "web_src_game_match_matchstate_matchstate"
     },
     {
       "relation": "imports_from",
@@ -30802,9 +30802,9 @@
       "source_location": "L15",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_rendering_battlefieldview",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_battlefieldview"
     },
     {
       "relation": "imports",
@@ -30814,9 +30814,9 @@
       "source_location": "L15",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_rendering_battlefieldview_battlefieldview",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_battlefieldview_battlefieldview"
     },
     {
       "relation": "imports",
@@ -30826,9 +30826,9 @@
       "source_location": "L15",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_rendering_battlefieldview_lifecyclecounts",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_battlefieldview_lifecyclecounts"
     },
     {
       "relation": "imports_from",
@@ -30838,9 +30838,9 @@
       "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_rendering_projectileview",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_projectileview"
     },
     {
       "relation": "imports",
@@ -30850,9 +30850,9 @@
       "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_rendering_projectileview_projectileview",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_projectileview_projectileview"
     },
     {
       "relation": "imports_from",
@@ -30862,9 +30862,9 @@
       "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_rendering_threerendercoordinator",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_threerendercoordinator"
     },
     {
       "relation": "imports",
@@ -30874,9 +30874,9 @@
       "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics",
-      "target": "web_src_rendering_threerendercoordinator_threerendercoordinator",
-      "confidence_score": 1.0
+      "target": "web_src_rendering_threerendercoordinator_threerendercoordinator"
     },
     {
       "relation": "method",
@@ -30885,9 +30885,9 @@
       "source_location": "L38",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_diagnosticsobservation",
-      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_assertconsistency",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_assertconsistency"
     },
     {
       "relation": "method",
@@ -30896,9 +30896,9 @@
       "source_location": "L42",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_diagnosticsobservation",
-      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_entities",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_entities"
     },
     {
       "relation": "method",
@@ -30907,9 +30907,9 @@
       "source_location": "L36",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_diagnosticsobservation",
-      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_environment",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_environment"
     },
     {
       "relation": "method",
@@ -30918,9 +30918,9 @@
       "source_location": "L39",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_diagnosticsobservation",
-      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_lifecyclecounts",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_lifecyclecounts"
     },
     {
       "relation": "method",
@@ -30929,9 +30929,9 @@
       "source_location": "L33",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_diagnosticsobservation",
-      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_read",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_read"
     },
     {
       "relation": "method",
@@ -30940,9 +30940,9 @@
       "source_location": "L43",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_diagnosticsobservation",
-      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_readresources",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_readresources"
     },
     {
       "relation": "method",
@@ -30951,9 +30951,9 @@
       "source_location": "L35",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_diagnosticsobservation",
-      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_reset",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_reset"
     },
     {
       "relation": "method",
@@ -30962,9 +30962,9 @@
       "source_location": "L41",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_diagnosticsobservation",
-      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_screenpointfor",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_screenpointfor"
     },
     {
       "relation": "inherits",
@@ -30974,9 +30974,9 @@
       "source_location": "L54",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_diagnosticsobservation",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_diagnosticsobservation"
     },
     {
       "relation": "calls",
@@ -30986,9 +30986,9 @@
       "source_location": "L449",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_creategamediagnostics",
-      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_read",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_diagnosticsobservation_read"
     },
     {
       "relation": "method",
@@ -30997,9 +30997,9 @@
       "source_location": "L69",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_gamediagnostics_preparerewardscenario",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_gamediagnostics_preparerewardscenario"
     },
     {
       "relation": "method",
@@ -31008,9 +31008,9 @@
       "source_location": "L64",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_gamediagnostics_runcombatscenario",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_gamediagnostics_runcombatscenario"
     },
     {
       "relation": "method",
@@ -31019,9 +31019,9 @@
       "source_location": "L59",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_gamediagnostics_runmatchscenario",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_gamediagnostics_runmatchscenario"
     },
     {
       "relation": "method",
@@ -31030,9 +31030,9 @@
       "source_location": "L55",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_gamediagnostics_runstressscenario",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_gamediagnostics_runstressscenario"
     },
     {
       "relation": "method",
@@ -31041,9 +31041,9 @@
       "source_location": "L77",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_gamediagnostics_setenemyaienabled",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_gamediagnostics_setenemyaienabled"
     },
     {
       "relation": "method",
@@ -31052,9 +31052,9 @@
       "source_location": "L76",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_gamediagnostics_sethealth",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_gamediagnostics_sethealth"
     },
     {
       "relation": "method",
@@ -31063,9 +31063,9 @@
       "source_location": "L74",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "web_src_dev_gamediagnostics_gamediagnostics",
-      "target": "web_src_dev_gamediagnostics_gamediagnostics_setnexushealth",
-      "confidence_score": 1.0
+      "target": "web_src_dev_gamediagnostics_gamediagnostics_setnexushealth"
     },
     {
       "relation": "contains",
@@ -95257,5 +95257,5 @@
       "source_file": "docs/superpowers/specs/2026-11-20-r5-recompensas-en-el-reloj-de-juego-design.md"
     }
   ],
-  "built_at_commit": "4084f8af02db97fbe2e192de9badb2cf9af25fe3"
+  "built_at_commit": "ffe81576a8a97d59031cbc8ec114ba9c030fc2c6"
 }

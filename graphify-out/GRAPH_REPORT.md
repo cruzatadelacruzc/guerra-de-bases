@@ -1,7 +1,7 @@
 # Graph Report - Guerra de bases  (2027-01-01)
 
 ## Corpus Check
-- 234 files · ~280,828 words
+- 234 files · ~280,843 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4084f8af`
+- Built from commit: `ffe81576`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -602,7 +602,7 @@ Nodes (8): Batch, FactionBatches, IDENTITY_QUATERNION, removeSlot(), SoldierStat
 
 ### Community 118 - "R8 — Traspaso acumulado"
 Cohesion: 0.15
-Nodes (12): 0. Cómo usar este documento, 1. Estado actual (verificado el 2026-12-31), 2. R8.1: lo que existe y cómo usarlo, 3. Decisiones tomadas (no reabrir sin un motivo nuevo y medido), 4. Riesgos conocidos, 5. Problemas y observaciones abiertos (fuera de R8; no corregir), 6. Instrucciones para el siguiente agente, 7. Trampas ya encontradas (ahórrate el tiempo) (+4 more)
+Nodes (12): 0. Cómo usar este documento, 1. Estado actual (verificado el 2027-01-01), 2. R8.1: lo que existe y cómo usarlo, 3. Decisiones tomadas (no reabrir sin un motivo nuevo y medido), 4. Riesgos conocidos, 5. Problemas y observaciones abiertos (fuera de R8; no corregir), 6. Instrucciones para el siguiente agente, 7. Trampas ya encontradas (ahórrate el tiempo) (+4 more)
 
 ### Community 119 - "R8.3 — `SFX` → `platform/SoundEffects.ts` — Informe"
 Cohesion: 0.33
